@@ -287,6 +287,12 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <button id="btnFigs" disabled>🖼 Figures</button><button id="btnTabs" disabled>📊 Tables</button><button onclick="$('helpDlg').showModal()">❓ Help</button>
 </header>
 <div id="libBar"></div>
+<div id="ngPrepBar" style="display:none;padding:6px 12px;background:#0f172a;border-bottom:1px solid var(--line);align-items:center;gap:10px;font-size:12px">
+ <span id="ngPrepStage" style="color:#93c5fd;font-weight:600">Preparing lecture…</span>
+ <div style="flex:1;height:6px;background:#1e293b;border-radius:4px;overflow:hidden"><div id="ngPrepFill" style="height:100%;width:0%;background:#2563eb;transition:width .25s ease"></div></div>
+ <span id="ngPrepMeta" class="note"></span>
+ <button type="button" id="ngCancelPrepBtn" class="warn" style="padding:3px 8px">⏹ Cancel</button>
+</div>
 
 <!-- PART 3 OF 10 -->
 <main>
@@ -373,7 +379,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <div id="ocProf" style="display:flex;align-items:center;gap:6px"><svg width="28" height="28" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#e8b896"/><path d="M12 28c0-13 9-18 20-18s20 5 20 18c-4-7-10-10-20-10s-16 3-20 10z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2.2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M25 46q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></svg><b id="ocFacultyName" style="color:#34d399">Prof. Anna</b></div>
   <div style="flex:1;min-width:140px;text-align:center"><h2 id="ocPaperTitle" style="margin:0;font-size:14px;color:#34d399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:#94a3b8"></small></div>
   <div class="row">
-   <button id="ocStart" class="pri">🔊 Explain</button><button id="ocPrev">◀ Prev</button><button id="ocContinueBtn" class="pri">Continue ▶</button><button id="ocNext">Next ▶</button><button id="ocPause">⏸ Pause</button>
+   <button id="ocStart" class="pri">🔊 Explain</button><button id="ocPrev">◀ Prev</button><button id="ocContinueBtn" class="pri">Continue ▶</button><button id="ocNext">Next ▶</button><button id="ocPause">⏸ Pause</button><button id="ocRepeatBtn" title="Repeat current slide">↻ Repeat</button><button id="ocStopBtn" title="Stop speaking">⏹ Stop</button>
    <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="ocAutoPlay"> Auto</label>
    <button id="ocSourceBtn">📄 Show Source</button>
    <button id="ocCorrectionsBtn" class="pri" title="Edit and save lecturer corrections for this slide">✏️ Corrections</button>
@@ -560,8 +566,36 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   </div>
 
   <div id="ngLocalPanel" style="display:none;padding:10px;background:#111827;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
-   <div style="font-weight:700;color:#e2e8f0;margin-bottom:4px">Anna GARRF AI · Profile: Anna GARRF 9B</div>
-   <div id="ngLocalStatusBox" class="note" style="line-height:1.5">Checking local hardware and model weights…</div>
+   <div style="font-weight:700;color:#e2e8f0;margin-bottom:6px">Anna GARRF AI · Hardware-Adaptive Local Engine</div>
+   <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    <label style="flex:1;min-width:190px;font-size:12px;color:#cbd5e1">Optimization Preference
+     <select id="ngLocalPref" style="width:100%;margin-top:3px">
+      <option value="balanced" selected>Balanced (Performance &amp; Quality)</option>
+      <option value="fastest">Fastest Response</option>
+      <option value="highest_quality">Highest Suitable Teaching Quality</option>
+     </select>
+    </label>
+    <label style="flex:1;min-width:210px;font-size:12px;color:#cbd5e1">Local Model Profile
+     <select id="ngLocalProfile" style="width:100%;margin-top:3px">
+      <option value="auto" selected>Auto-Select Recommended Profile</option>
+      <option value="anna-garrf-nano">Anna GARRF Lite (0.8B)</option>
+      <option value="anna-garrf-lite">Anna GARRF Lite (2B)</option>
+      <option value="anna-garrf-standard">Anna GARRF Standard (4B)</option>
+      <option value="garrf-anna-9b">Anna GARRF 9B (Advanced)</option>
+      <option value="anna-garrf-professional">Anna GARRF Professional (27B)</option>
+      <option value="anna-garrf-institutional">Anna GARRF Institutional (35B MoE)</option>
+     </select>
+    </label>
+   </div>
+   <div id="ngLocalStatusBox" class="note" style="line-height:1.5;margin-bottom:6px">Checking local hardware and model profiles…</div>
+   <details id="ngLocalTechDetails" style="font-size:11.5px;color:#cbd5e1;border-top:1px solid var(--line);padding-top:6px">
+    <summary style="cursor:pointer;color:#93c5fd;font-weight:600">Advanced Hardware, Model Compatibility &amp; Benchmark</summary>
+    <div id="ngProfileTable" style="margin:6px 0;overflow:auto;max-height:165px"></div>
+    <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+     <button type="button" id="ngBenchmarkBtn">⏱ Run Quick Benchmark</button>
+     <span id="ngBenchStatus" class="note">Benchmark not run yet.</span>
+    </div>
+   </details>
   </div>
 
   <div id="ngOnlinePanel" style="padding:10px;background:#111827;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
@@ -589,6 +623,15 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
    </label>
   </div>
 
+  <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0 8px;flex-wrap:wrap;gap:8px">
+   <label style="font-size:12px;color:#cbd5e1">Lecture Preparation Strategy
+    <select id="ngPrepStrategy" style="margin-left:6px">
+     <option value="fully_prepared" selected>Fully Prepared (Default — Uninterrupted Teaching)</option>
+     <option value="balanced">Balanced (Scripts Prepared + Audio Prefetch)</option>
+     <option value="quick_start">Quick Start (Prepare Initial Buffer First)</option>
+    </select>
+   </label>
+  </div>
   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
    <button type="button" id="ngTestBtn">🧪 Test Connection</button>
    <button type="button" id="ngSaveAiBtn" class="pri">✔ Apply AI Mode</button>

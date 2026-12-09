@@ -37,6 +37,8 @@ class ProviderConnectionConfig(BaseModel):
     mode: ExecutionMode
     provider: ProviderType
     model: str = ""
+    profile_id: str = "auto"
+    optimization_preference: Literal["fastest", "balanced", "highest_quality"] = "balanced"
     base_url: str = ""
     api_key: Optional[SecretStr] = None
     timeout_seconds: float = Field(default=60.0, ge=5.0, le=300.0)

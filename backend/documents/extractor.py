@@ -1,5 +1,6 @@
 """Safe PDF, PPTX, DOCX, and TXT extraction into normalized DocumentIR."""
 
+import hashlib
 import io
 import os
 import re
@@ -320,10 +321,14 @@ def extract_document(raw_bytes: bytes, raw_filename: str) -> DocumentIR:
         )
 
     doc_id = str(uuid.uuid4())[:12]
+    checksum = hashlib.sha256(raw_bytes).hexdigest()
     if ext == ".pdf":
-        return _extract_pdf(raw_bytes, filename, doc_id)
-    if ext == ".pptx":
-        return _extract_pptx(raw_bytes, filename, doc_id)
-    if ext == ".docx":
-        return _extract_docx(raw_bytes, filename, doc_id)
-    return _extract_txt(raw_bytes, filename, doc_id)
+        ir = _extract_pdf(raw_bytes, filename, doc_id)
+    elif ext == ".pptx":
+        ir = _extract_pptx(raw_bytes, filename, doc_id)
+    elif ext == ".docx":
+        ir = _extract_docx(raw_bytes, filename, doc_id)
+    else:
+        ir = _extract_txt(raw_bytes, filename, doc_id)
+    ir.checksum = checksum
+    return ir

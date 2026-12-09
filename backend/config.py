@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     rate_limit_rpm: int = 120
     session_ttl_seconds: int = 3600
     backend_access_token: str = ""
+    local_connector_token: str = ""
     ollama_base_url: str = "http://127.0.0.1:11434"
     llamacpp_base_url: str = "http://127.0.0.1:8080/v1"
     campus_base_url: str = ""

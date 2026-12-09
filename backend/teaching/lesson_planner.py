@@ -4,6 +4,7 @@ import re
 import uuid
 from typing import Any, Optional
 
+from ..local_ai.model_config import get_model_profile
 from ..providers.base import AIProvider, ProviderError
 from ..providers.registry import create_provider
 from ..schemas.ai import ChatMessage
@@ -12,6 +13,8 @@ from ..schemas.lessons import (
     AvatarPose,
     ChapterPlan,
     ChartSpec,
+    ExplainSlideVariantRequest,
+    ExplainSlideVariantResponse,
     LayoutType,
     LessonGenerateRequest,
     LessonPlan,
@@ -23,6 +26,7 @@ from ..schemas.lessons import (
     VisualElement,
 )
 from .lesson_store import JobRecord, lesson_store
+from .playback import prepare_lesson_narration, prepare_slide_narration, verbalize_math_text
 from .prompts import PLAN_JSON_SCHEMA, PROFESSOR_SYSTEM_PROMPT, SLIDE_JSON_SCHEMA, style_guidance
 
 
@@ -389,33 +393,80 @@ async def generate_lesson_plan(
         raise ProviderError("No AI provider configured for lesson generation.", status_code=400)
 
     provider_label = (
-        f"{adapter.config.provider}:{adapter.config.model or 'default'}"
+        f"{adapter.config.provider}:{adapter.config.model or adapter.config.profile_id or 'default'}"
         if adapter
         else "deterministic_structured_planner"
     )
+    model_profile_used = (
+        adapter.config.profile_id
+        if adapter and adapter.config.mode == "garrf_anna_ai"
+        else (adapter.config.model or adapter.config.provider if adapter else "deterministic_structured")
+    )
+    compact_mode = bool(
+        adapter
+        and adapter.config.mode == "garrf_anna_ai"
+        and get_model_profile(adapter.config.profile_id).prompt_compact_mode
+    )
+    ctx_limit = 850 if compact_mode else 1400
+
+    cache_sig = lesson_store.compute_signature(
+        {
+            "doc_checksum": doc.checksum or doc.doc_id,
+            "workflow": workflow,
+            "provider_label": provider_label,
+            "profile_id": model_profile_used,
+            "audience_level": req.audience_level,
+            "teaching_style": req.teaching_style,
+            "teaching_depth": req.teaching_depth,
+            "target_slide_count": req.target_slide_count,
+            "theme": req.theme,
+            "preparation_strategy": req.preparation_strategy,
+            "language": req.language,
+            "math_depth": req.math_depth,
+            "schema_version": "2.0",
+        }
+    )
+    if not req.bypass_cache:
+        cached_plan = lesson_store.get_by_signature(req.session_id, cache_sig)
+        if cached_plan is not None:
+            if job:
+                job.stage = "ready"
+                job.completed_slides = len(cached_plan.slides)
+                job.total_slides = len(cached_plan.slides)
+                job.progress = 100
+                job.eta_seconds = 0.0
+                job.message = f"Loaded cached lecture package ({len(cached_plan.slides)} slides)."
+            return cached_plan
 
     # Workflow B: Uploaded PPTX — strictly preserve original slide order & content, generate AI teaching scripts
     if workflow == "pptx_teaching":
         if job:
-            job.stage = "analyzing_presentation"
-            job.progress = 15
-            job.message = f"Analyzing uploaded PPTX ({doc.total_pages} slides)…"
+            job.stage = "reading_document"
+            job.total_slides = len(doc.pages)
+            job.progress = 12
+            job.message = f"Reading uploaded PPTX ({doc.total_pages} slides)…"
 
         outline = _build_document_outline(doc)
         slides: list[TeachingSlide] = []
         total = max(1, len(doc.pages))
+        ai_limit = min(3, total) if req.preparation_strategy == "quick_start" else total
 
         for idx, p in enumerate(doc.pages, 1):
             if job:
-                job.stage = "generating_slide_scripts"
-                job.progress = 15 + int(75 * idx / total)
-                job.message = f"Preparing teaching narration for Slide {idx}/{total}…"
+                job.update_slide_progress(
+                    completed=idx - 1,
+                    total=total,
+                    stage="preparing_explanations",
+                    message=f"Preparing explanations for Slide {idx}/{total}…",
+                )
 
             base_slide = _deterministic_slide_from_page(
                 idx, total, p.title or f"Slide {idx}", "image_explanation" if p.images else "concept_intro",
                 [p], req, preserved_original=True
             )
-            if adapter:
+            prev_title = doc.pages[idx - 2].title if idx > 1 else "Course Introduction"
+            next_title = doc.pages[idx].title if idx < len(doc.pages) else "Lesson Wrap-Up"
+            if adapter and idx <= ai_limit:
                 try:
                     raw_slide = await _bounded_json_call(
                         adapter,
@@ -424,12 +475,11 @@ async def generate_lesson_plan(
                             ChatMessage(
                                 role="user",
                                 content=(
-                                    f"Whole Presentation Outline:\n{outline}\n\n"
-                                    f"Now generate a natural human professor teaching script for ORIGINAL Slide {idx} of {total}.\n"
+                                    f"Whole Presentation Outline:\n{outline[:2400 if compact_mode else 4500]}\n\n"
+                                    f"Context: Previous='{prev_title}' -> Current Slide {idx}/{total}='{p.title}' -> Next='{next_title}'.\n"
                                     f"Preserve the original slide content; DO NOT redesign it.\n"
-                                    f"Slide Title: {p.title}\n"
-                                    f"Slide Text:\n{p.text}\n"
-                                    f"Speaker Notes:\n{p.speaker_notes}\n"
+                                    f"Slide Text:\n{p.text[:ctx_limit]}\n"
+                                    f"Speaker Notes:\n{p.speaker_notes[:500]}\n"
                                     f"{style_guidance(req)}"
                                 ),
                             ),
@@ -464,11 +514,14 @@ async def generate_lesson_plan(
             lesson_id=lesson_id,
             session_id=req.session_id,
             source_doc_id=doc.doc_id,
+            doc_checksum=doc.checksum,
             workflow="pptx_teaching",
             lesson_title=doc.title,
             audience_level=req.audience_level,
             teaching_style=req.teaching_style,
             theme=req.theme,
+            preparation_strategy=req.preparation_strategy,
+            model_profile=model_profile_used,
             learning_objectives=[f"Master concepts in {doc.title}"],
             chapters=[ChapterPlan(chapter_id="ch_1", title=doc.title, slide_numbers=[s.slide_number for s in slides])],
             source_coverage_pages=[p.number for p in doc.pages],
@@ -478,14 +531,28 @@ async def generate_lesson_plan(
             provider_used=provider_label,
             warnings=warnings,
         )
-        lesson_store.save(plan)
+        if req.preparation_strategy == "fully_prepared":
+            if job:
+                job.stage = "preparing_narration"
+                job.message = "Pre-preparing narration segments and pointer timeline for all slides…"
+            prepare_lesson_narration(plan)
+            plan.prepared_slides_count = len(slides)
+        elif req.preparation_strategy == "balanced":
+            for s in slides[: min(3, len(slides))]:
+                prepare_slide_narration(s)
+            plan.prepared_slides_count = len(slides)
+        else:
+            for s in slides[: min(3, len(slides))]:
+                prepare_slide_narration(s)
+            plan.prepared_slides_count = min(3, len(slides))
+        lesson_store.save(plan, signature=cache_sig)
         return plan
 
     # Workflow A: PDF / DOCX / TXT -> Hierarchical Outline -> Lesson Plan -> Designed Teaching Slides
     if job:
-        job.stage = "understanding_document"
-        job.progress = 15
-        job.message = f"Analyzing document structure ({doc.total_pages} pages)…"
+        job.stage = "understanding_concepts"
+        job.progress = 12
+        job.message = f"Understanding document concepts ({doc.total_pages} pages)…"
 
     outline = _build_document_outline(doc)
     desired_slides = req.target_slide_count or min(12, max(4, len(doc.pages) + 2))
@@ -577,11 +644,16 @@ async def generate_lesson_plan(
     title_slide.speaker_notes = n0
     slides.append(title_slide)
 
+    ai_slide_limit = min(3, total_s + 1) if req.preparation_strategy == "quick_start" else (total_s + 1)
+
     for idx, spec in enumerate(slides_spec, 2):
         if job:
-            job.stage = "generating_slides"
-            job.progress = 20 + int(75 * idx / (total_s + 1))
-            job.message = f"Designing slide {idx}/{total_s + 1}: {spec['title']}…"
+            job.update_slide_progress(
+                completed=idx - 1,
+                total=total_s + 1,
+                stage="generating_presentation",
+                message=f"Preparing slide {idx}/{total_s + 1}: {spec['title']}…",
+            )
 
         src_pages = [page_map[n] for n in spec["pages"] if n in page_map] or [doc.pages[0]]
         covered_pages.update(p.number for p in src_pages)
@@ -591,8 +663,11 @@ async def generate_lesson_plan(
         if spec.get("objective"):
             slide.learning_objective = spec["objective"]
 
-        if adapter:
-            src_context = "\n\n".join(f"[Page {p.number} — {p.title}]\n{p.text[:1400]}" for p in src_pages)
+        prev_title = slides[-1].title if slides else lesson_title
+        next_title = slides_spec[idx - 1]["title"] if (idx - 1) < len(slides_spec) else "Lesson Conclusion"
+
+        if adapter and idx <= ai_slide_limit:
+            src_context = "\n\n".join(f"[Page {p.number} — {p.title}]\n{p.text[:ctx_limit]}" for p in src_pages)
             try:
                 raw_s = await _bounded_json_call(
                     adapter,
@@ -602,7 +677,7 @@ async def generate_lesson_plan(
                             role="user",
                             content=(
                                 f"Lesson Title: {lesson_title}\n"
-                                f"Slide #{idx} Title: {spec['title']} | Layout: {spec['layout']}\n"
+                                f"Continuity: Previous='{prev_title}' -> Current Slide #{idx}='{spec['title']}' (Layout: {spec['layout']}) -> Next='{next_title}'\n"
                                 f"{style_guidance(req)}\n\n"
                                 f"Source Evidence:\n{src_context}\n\n"
                                 "Produce concise, readable visible_bullets (3-5 short points, NOT paragraphs), any equations, optional diagram_nodes, practical_example, understanding_question, transition_text, and warm spoken narration_segments."
@@ -662,11 +737,14 @@ async def generate_lesson_plan(
         lesson_id=lesson_id,
         session_id=req.session_id,
         source_doc_id=doc.doc_id,
+        doc_checksum=doc.checksum,
         workflow="pdf_to_ppt",
         lesson_title=lesson_title,
         audience_level=req.audience_level,
         teaching_style=req.teaching_style,
         theme=req.theme,
+        preparation_strategy=req.preparation_strategy,
+        model_profile=model_profile_used,
         learning_objectives=objectives,
         prerequisites=prerequisites,
         chapters=[
@@ -685,7 +763,27 @@ async def generate_lesson_plan(
         provider_used=provider_label,
         warnings=warnings,
     )
-    lesson_store.save(plan)
+    if req.preparation_strategy == "fully_prepared":
+        if job:
+            job.stage = "preparing_narration"
+            job.progress = 96
+            job.message = "Pre-preparing narration, math pronunciation, and pointer targets for uninterrupted playback…"
+        prepare_lesson_narration(plan)
+        plan.prepared_slides_count = len(slides)
+    elif req.preparation_strategy == "balanced":
+        for s in slides[: min(3, len(slides))]:
+            prepare_slide_narration(s)
+        plan.prepared_slides_count = len(slides)
+    else:
+        for s in slides[: min(3, len(slides))]:
+            prepare_slide_narration(s)
+        plan.prepared_slides_count = min(3, len(slides))
+
+    if job:
+        job.stage = "validating_lecture"
+        job.progress = 99
+        job.message = "Validating lecture structure and pointer targets…"
+    lesson_store.save(plan, signature=cache_sig)
     return plan
 
 
@@ -764,3 +862,99 @@ async def regenerate_single_slide(
     lesson.slides[target_idx] = new_slide
     lesson_store.save(lesson)
     return new_slide
+
+
+async def explain_slide_variant(
+    doc: Optional[DocumentIR],
+    lesson: LessonPlan,
+    req: ExplainSlideVariantRequest,
+    provider_override: Optional[AIProvider] = None,
+) -> ExplainSlideVariantResponse:
+    """Generate a simpler or deeper on-demand explanation without altering the prepared lecture."""
+    cached = lesson_store.get_slide_variant(req.session_id, req.lesson_id, req.slide_id, req.variant)
+    if cached:
+        return ExplainSlideVariantResponse(
+            lesson_id=req.lesson_id,
+            slide_id=req.slide_id,
+            variant=req.variant,
+            explanation=cached["explanation"],
+            spoken_text=cached["spoken_text"],
+            cached=True,
+            provider_used=cached.get("provider_used", "cached"),
+        )
+
+    slide = next((s for s in lesson.slides if s.slide_id == req.slide_id), None)
+    if slide is None:
+        raise KeyError(f"Slide '{req.slide_id}' not found in lesson '{req.lesson_id}'.")
+
+    adapter: Optional[AIProvider] = provider_override
+    if adapter is None and req.config is not None:
+        adapter = create_provider(req.config)
+
+    explanation = ""
+    provider_label = "deterministic_slide_elaboration"
+
+    if adapter:
+        src_excerpt = ""
+        if doc and slide.source_refs:
+            pmap = {p.number: p for p in doc.pages}
+            src_excerpt = "\n".join(pmap[n].text[:700] for n in slide.source_refs if n in pmap)
+        mode_instr = (
+            "Explain this slide more simply using an everyday analogy and plain intuitive language (4-5 short sentences)."
+            if req.variant == "simpler"
+            else "Explain this slide in greater mathematical/engineering detail, covering underlying assumptions, derivations, and practical tradeoffs (5-7 clear sentences)."
+        )
+        try:
+            text, _ = await adapter.generate_text(
+                [
+                    ChatMessage(role="system", content=PROFESSOR_SYSTEM_PROMPT),
+                    ChatMessage(
+                        role="user",
+                        content=(
+                            f"Slide Title: {slide.title}\n"
+                            f"Bullets: {'; '.join(slide.visible_bullets)}\n"
+                            f"Equations: {'; '.join(slide.equations)}\n"
+                            f"Source Context:\n{src_excerpt}\n\n"
+                            f"Task: {mode_instr}"
+                        ),
+                    ),
+                ]
+            )
+            if text and text.strip():
+                explanation = text.strip()
+                provider_label = f"{adapter.config.provider}:{adapter.config.model or adapter.config.profile_id or 'default'}"
+        except Exception:
+            if not req.allow_deterministic_fallback:
+                raise
+
+    if not explanation:
+        bullets = "; ".join(slide.visible_bullets[:3]) or slide.title
+        if req.variant == "simpler":
+            explanation = (
+                f"In simple terms, '{slide.title}' comes down to this key idea: {bullets}. "
+                + (f"Think of it practically as: {slide.practical_example}" if slide.practical_example else "")
+            ).strip()
+        else:
+            eq_part = f" Formally, notice the governing expressions: {'; '.join(slide.equations[:2])}." if slide.equations else ""
+            explanation = (
+                f"Examining '{slide.title}' in depth: {slide.teacher_narration or bullets}.{eq_part} "
+                + (f"Engineering context: {slide.practical_example}" if slide.practical_example else "")
+            ).strip()
+
+    spoken = verbalize_math_text(explanation)
+    lesson_store.save_slide_variant(
+        req.session_id,
+        req.lesson_id,
+        req.slide_id,
+        req.variant,
+        {"explanation": explanation, "spoken_text": spoken, "provider_used": provider_label},
+    )
+    return ExplainSlideVariantResponse(
+        lesson_id=req.lesson_id,
+        slide_id=req.slide_id,
+        variant=req.variant,
+        explanation=explanation,
+        spoken_text=spoken,
+        cached=False,
+        provider_used=provider_label,
+    )

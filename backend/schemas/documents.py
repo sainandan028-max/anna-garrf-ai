@@ -52,6 +52,7 @@ class DocumentIR(BaseModel):
     file_type: Literal["pdf", "pptx", "docx", "txt"]
     title: str
     total_pages: int
+    checksum: str = ""
     pages: list[DocumentPageOrSlide] = Field(default_factory=list)
     extraction_warnings: list[str] = Field(default_factory=list)
 

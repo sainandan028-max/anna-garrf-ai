@@ -1,4 +1,4 @@
-"""Direct Hugging Face local provider for GARRF-Anna 9B (Qwen/Qwen3.5-9B)."""
+"""Direct Hugging Face local provider supporting hardware-adaptive Anna GARRF AI profiles."""
 
 import asyncio
 import threading
@@ -6,7 +6,7 @@ import time
 from typing import Any, AsyncIterator
 
 from ..local_ai.inference_engine import generate_local_response
-from ..local_ai.model_config import GARRF_ANNA_9B_PROFILE
+from ..local_ai.model_config import get_model_profile
 from ..local_ai.model_manager import LocalModelNotReadyError, model_manager
 from ..schemas.ai import (
     ChatMessage,
@@ -19,50 +19,78 @@ from .base import AIProvider, ProviderError
 
 
 class HuggingFaceProvider(AIProvider):
-    """Executes GARRF-Anna 9B locally via Hugging Face Transformers + PyTorch (offline)."""
+    """Executes the selected or recommended Anna GARRF Qwen3.5 profile locally offline."""
 
     def __init__(self, config: ProviderConnectionConfig) -> None:
         super().__init__(config)
         self._cancel_events: dict[str, threading.Event] = {}
 
+    def _effective_profile_id(self) -> str:
+        req_pid = (self.config.profile_id or "auto").strip()
+        if req_pid == "auto":
+            status = model_manager.status(
+                weights_path=self.config.base_url,
+                profile_id="auto",
+                preference=self.config.optimization_preference,
+            )
+            return status.get("recommended_profile_id") or "garrf-anna-9b"
+        return get_model_profile(req_pid).profile_id
+
     def get_capabilities(self, model_name: str | None = None) -> ModelCapabilities:
+        prof = get_model_profile(self._effective_profile_id())
         return ModelCapabilities(
-            text=GARRF_ANNA_9B_PROFILE.supports_text,
-            vision=GARRF_ANNA_9B_PROFILE.supports_vision,
-            structured_json=GARRF_ANNA_9B_PROFILE.supports_structured_json,
-            streaming=GARRF_ANNA_9B_PROFILE.supports_streaming,
+            text=prof.supports_text,
+            vision=prof.supports_vision,
+            structured_json=prof.supports_structured_json,
+            streaming=prof.supports_streaming,
             embeddings=False,
-            context_window=GARRF_ANNA_9B_PROFILE.context_limit,
+            context_window=prof.context_limit,
         )
 
     async def list_models(self) -> list[ModelInfo]:
-        status = model_manager.status(self.config.base_url)
-        label = (
-            f"{GARRF_ANNA_9B_PROFILE.model_profile_name} ({GARRF_ANNA_9B_PROFILE.base_model_id})"
-            if status["ready"]
-            else f"{GARRF_ANNA_9B_PROFILE.model_profile_name} [Setup Required]"
+        status = model_manager.status(
+            weights_path=self.config.base_url,
+            profile_id=self.config.profile_id or "auto",
+            preference=self.config.optimization_preference,
         )
-        return [
-            ModelInfo(
-                id="garrf-anna-9b",
-                name=label,
-                capabilities=self.get_capabilities(),
+        out: list[ModelInfo] = []
+        for p in status.get("profiles", []):
+            tag = "Installed & Ready" if p["installed"] else ("Not Suitable" if not p["fits_hardware"] else "Download Required")
+            if p.get("recommended"):
+                tag = "Recommended · " + tag
+            prof = get_model_profile(p["profile_id"])
+            out.append(
+                ModelInfo(
+                    id=p["profile_id"],
+                    name=f"{p['display_name']} ({p['base_model_id']}) [{tag}]",
+                    capabilities=ModelCapabilities(
+                        text=prof.supports_text,
+                        vision=prof.supports_vision,
+                        structured_json=prof.supports_structured_json,
+                        streaming=prof.supports_streaming,
+                        embeddings=False,
+                        context_window=prof.context_limit,
+                    ),
+                )
             )
-        ]
+        return out
 
     async def check_connection(self) -> ProviderTestResponse:
         t0 = time.perf_counter()
-        status = model_manager.status(self.config.base_url)
+        status = model_manager.status(
+            weights_path=self.config.base_url,
+            profile_id=self.config.profile_id or "auto",
+            preference=self.config.optimization_preference,
+        )
         models = await self.list_models()
         latency = round((time.perf_counter() - t0) * 1000, 1)
+        resolved_pid = status.get("resolved_profile_id") or "garrf-anna-9b"
+        prof = get_model_profile(resolved_pid)
 
         if status["ready"]:
-            msg = (
-                f"GARRF-Anna 9B ready on {status['device_label']} "
-                f"(weights at {status['weights_dir']})."
-            )
+            msg = f"{prof.model_profile_name} ready on {status['device_label']} (weights at {status['weights_dir']})."
         else:
-            msg = "GARRF-Anna 9B setup required: " + " ".join(status["issues"])
+            msg = f"{prof.model_profile_name}: " + " ".join(status["issues"])
 
         return ProviderTestResponse(
             ok=status["ready"],
@@ -89,18 +117,20 @@ class HuggingFaceProvider(AIProvider):
                 self.config.temperature,
                 self.config.base_url,
                 cancel_ev,
+                self.config.profile_id or "auto",
+                self.config.optimization_preference,
             )
         except LocalModelNotReadyError as exc:
             raise ProviderError(str(exc), status_code=503, code="local_model_not_ready") from exc
         except Exception as exc:
-            raise ProviderError(f"GARRF-Anna 9B inference failed: {exc}", status_code=500) from exc
+            raise ProviderError(f"Local Anna GARRF inference failed: {exc}", status_code=500) from exc
         finally:
             if request_id:
                 self._cancel_events.pop(request_id, None)
 
     async def generate_embedding(self, texts: list[str]) -> list[list[float]]:
         raise ProviderError(
-            "Local embeddings are handled by the retrieval module rather than Qwen3.5-9B generation.",
+            "Local embeddings are handled by the retrieval module rather than Qwen3.5 generation.",
             status_code=400,
             code="unsupported",
         )

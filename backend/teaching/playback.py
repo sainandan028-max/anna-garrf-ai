@@ -1,7 +1,9 @@
 """Milestone 5: Academic speech verbalizer, narration segmenter, and playback state store."""
 from __future__ import annotations
 
+from collections import OrderedDict
 from enum import Enum
+import hashlib
 import importlib.util
 import re
 from threading import Lock
@@ -231,9 +233,49 @@ def _pose_to_gesture(pose: AvatarPose) -> str:
     return "teach"
 
 
+def _narration_cache_key(slide: TeachingSlide, speed: float) -> str:
+    raw = f"{slide.slide_id}|{round(speed, 2)}|{slide.teacher_narration}|{slide.speaker_notes}|{len(slide.narration_segments)}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+class _BoundedNarrationCache:
+    """Thread-safe LRU cache avoiding redundant math-verbalization and segmentation work."""
+
+    def __init__(self, max_entries: int = 256) -> None:
+        self._lock = Lock()
+        self._max = max_entries
+        self._items: OrderedDict[str, PreparedSlideNarration] = OrderedDict()
+
+    def get(self, key: str) -> Optional[PreparedSlideNarration]:
+        with self._lock:
+            item = self._items.get(key)
+            if item is None:
+                return None
+            self._items.move_to_end(key)
+            return item.model_copy(deep=True)
+
+    def put(self, key: str, value: PreparedSlideNarration) -> None:
+        with self._lock:
+            self._items[key] = value.model_copy(deep=True)
+            self._items.move_to_end(key)
+            while len(self._items) > self._max:
+                self._items.popitem(last=False)
+
+    def size(self) -> int:
+        with self._lock:
+            return len(self._items)
+
+
+narration_cache = _BoundedNarrationCache()
+
+
 def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> PreparedSlideNarration:
-    """Build synchronized spoken segments with pointer targets and Prof. Anna poses."""
+    """Build synchronized spoken segments with pointer targets and Prof. Anna poses (cached)."""
     speed = max(0.5, min(2.0, float(speed or 1.0)))
+    ckey = _narration_cache_key(slide, speed)
+    cached = narration_cache.get(ckey)
+    if cached is not None:
+        return cached
     raw_full = (slide.teacher_narration or slide.speaker_notes or "").strip()
     if not raw_full:
         bits = [slide.title]
@@ -309,13 +351,15 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
             )
         )
 
-    return PreparedSlideNarration(
+    result = PreparedSlideNarration(
         slide_id=slide.slide_id,
         slide_number=slide.slide_number,
         title=slide.title,
         spoken_full_text=verbalize_math_text(raw_full),
         segments=prepared,
     )
+    narration_cache.put(ckey, result)
+    return result
 
 
 def prepare_lesson_narration(
@@ -334,6 +378,11 @@ def get_server_tts_capabilities() -> dict:
         "server_neural_tts_available": kokoro_py,
         "browser_engines": ["kokoro_82m_wasm", "web_speech_synthesis"],
         "recommended_client_engine": "kokoro_82m_wasm",
+        "narration_cache_entries": narration_cache.size(),
+        "audio_preparation_note": (
+            "Prepared narration segments include timing, verbalized math, pointer targets, and poses; "
+            "actual waveform audio is synthesized/prefetched in-browser (Kokoro WASM) or spoken live via Web Speech."
+        ),
     }
 
 

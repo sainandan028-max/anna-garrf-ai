@@ -14,8 +14,10 @@ from pydantic import BaseModel
 from .config import ASSETS_DIR, FRONTEND_DIR, MODEL_PROFILES, NANDU_DIR, settings
 from .documents.extractor import DocumentExtractionError, MAX_UPLOAD_BYTES, extract_document
 from .documents.session_store import document_store
-from .local_ai.model_config import GARRF_ANNA_9B_PROFILE
-from .local_ai.model_manager import model_manager
+from .local_ai.benchmark import run_lightweight_benchmark
+from .local_ai.model_config import GARRF_ANNA_9B_PROFILE, OptimizationPreference
+from .local_ai.model_manager import LocalModelNotReadyError, model_manager
+from .local_ai.recommender import recommend_models
 from .presentations.pptx_exporter import export_lesson_to_pptx
 from .presentations.themes import THEMES
 from .presentations.validator import LayoutValidationReport, validate_deck_layout
@@ -34,13 +36,15 @@ from .schemas.ai import (
 )
 from .schemas.documents import DocumentIR, QARequest, QAResponse, UploadResponse
 from .schemas.lessons import (
+    ExplainSlideVariantRequest,
+    ExplainSlideVariantResponse,
     JobStatusResponse,
     LessonGenerateRequest,
     LessonPlan,
     RegenerateSlideRequest,
     TeachingSlide,
 )
-from .teaching.lesson_planner import generate_lesson_plan, regenerate_single_slide
+from .teaching.lesson_planner import explain_slide_variant, generate_lesson_plan, regenerate_single_slide
 from .teaching.lesson_store import job_manager, lesson_store
 from .teaching.playback import (
     PlaybackCheckpoint,
@@ -67,8 +71,9 @@ _rate_buckets: dict[str, deque[float]] = defaultdict(deque)
 @app.middleware("http")
 async def security_and_rate_limit_middleware(request: Request, call_next):
     path = request.url.path
-    # Enforce optional staging/hosted Bearer token on /api/* (excluding health/deployment metadata)
+    # Enforce optional staging/hosted Bearer token or local connector token on /api/*
     expected_token = settings.backend_access_token.strip()
+    local_token = settings.local_connector_token.strip()
     if (
         expected_token
         and path.startswith("/api/")
@@ -78,6 +83,15 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
         auth = request.headers.get("Authorization", "")
         if auth != f"Bearer {expected_token}":
             return JSONResponse(status_code=401, content={"detail": "Valid backend access token required."})
+    if (
+        local_token
+        and not settings.is_cloud_hosted
+        and path.startswith("/api/garrf-anna/")
+        and request.method != "OPTIONS"
+    ):
+        conn_tok = request.headers.get("X-Anna-Connector-Token", "") or request.headers.get("Authorization", "").removeprefix("Bearer ").strip()
+        if conn_tok != local_token:
+            return JSONResponse(status_code=401, content={"detail": "Valid X-Anna-Connector-Token required for local connector."})
 
     # Per-IP sliding-window rate limit for /api/* routes
     if path.startswith("/api/") and request.method != "OPTIONS" and settings.rate_limit_rpm > 0:
@@ -106,7 +120,7 @@ app.add_middleware(
     allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.onrender\.com$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Anna-Connector-Token"],
 )
 
 
@@ -150,16 +164,77 @@ async def get_model_profiles() -> dict:
     }
 
 
+class LocalSelectRequest(BaseModel):
+    profile_id: str = "auto"
+    preference: OptimizationPreference = "balanced"
+
+
+class LocalBenchmarkRequest(BaseModel):
+    profile_id: str = "auto"
+    weights_path: str = ""
+
+
 @app.get("/api/garrf-anna/status")
-async def garrf_anna_status(weights_path: str = Query(default="")) -> dict:
-    """Return hardware detection, Anna GARRF 9B (Qwen/Qwen3.5-9B) local readiness, and library checks."""
-    status = model_manager.status(weights_path)
+async def garrf_anna_status(
+    weights_path: str = Query(default=""),
+    profile_id: str = Query(default=""),
+    preference: OptimizationPreference = Query(default="balanced"),
+) -> dict:
+    """Return hardware detection, adaptive Qwen3.5 recommendations, local readiness, and checks."""
+    status = model_manager.status(weights_path=weights_path, profile_id=profile_id, preference=preference)
     status["python_pptx_available"] = importlib.util.find_spec("pptx") is not None
     status["pdfplumber_available"] = importlib.util.find_spec("pdfplumber") is not None
     status["python_docx_available"] = importlib.util.find_spec("docx") is not None
     status["anna_assets_available"] = (ASSETS_DIR / "anna.png").exists()
     status["institutional_server_configured"] = bool(settings.campus_base_url.strip())
+    status["is_hosted_server"] = settings.is_cloud_hosted
+    status["connector_auth_required"] = bool(settings.local_connector_token.strip())
     return status
+
+
+@app.get("/api/garrf-anna/recommend")
+async def garrf_anna_recommend(
+    preference: OptimizationPreference = Query(default="balanced"),
+    weights_path: str = Query(default=""),
+) -> dict:
+    status = model_manager.status(weights_path=weights_path, profile_id="auto", preference=preference)
+    return {
+        "hardware": {
+            "os": status["os"],
+            "cpu_model": status.get("cpu_model"),
+            "cpu_physical_cores": status.get("cpu_physical_cores"),
+            "cpu_logical_threads": status.get("cpu_logical_threads"),
+            "system_ram_gb": status["system_ram_gb"],
+            "available_ram_gb": status.get("available_ram_gb"),
+            "gpu_name": status["gpu_name"],
+            "gpu_is_integrated": status.get("gpu_is_integrated"),
+            "vram_gb": status["vram_gb"],
+            "available_vram_gb": status.get("available_vram_gb"),
+            "device_label": status["device_label"],
+        },
+        "recommended_profile_id": status["recommended_profile_id"],
+        "recommendation_summary": status["recommendation_summary"],
+        "profiles": status["profiles"],
+        "is_hosted_server": settings.is_cloud_hosted,
+    }
+
+
+@app.post("/api/garrf-anna/select")
+async def select_local_profile(req: LocalSelectRequest) -> dict:
+    return model_manager.set_selection(profile_id=req.profile_id, preference=req.preference)
+
+
+@app.post("/api/garrf-anna/benchmark")
+async def benchmark_local_profile(req: LocalBenchmarkRequest) -> dict:
+    if settings.is_cloud_hosted:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot benchmark local models on the hosted Render server; connect your local companion engine.",
+        )
+    try:
+        return await asyncio.to_thread(run_lightweight_benchmark, model_manager, req.profile_id, req.weights_path)
+    except LocalModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
 
 @app.post("/api/garrf-anna/unload")
@@ -385,6 +460,18 @@ async def regenerate_slide(req: RegenerateSlideRequest) -> TeachingSlide:
         raise HTTPException(status_code=404, detail="Source document not found.")
     try:
         return await regenerate_single_slide(doc, lesson, req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/lessons/explain-slide", response_model=ExplainSlideVariantResponse)
+async def explain_slide(req: ExplainSlideVariantRequest) -> ExplainSlideVariantResponse:
+    lesson = lesson_store.get(req.session_id, req.lesson_id)
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found.")
+    doc = document_store.get_document(req.session_id, lesson.source_doc_id)
+    try:
+        return await explain_slide_variant(doc, lesson, req)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

@@ -12,6 +12,11 @@
   // In-memory state only — API keys are NEVER written to localStorage or sessionStorage
   const NG = {
     mode: "online_api",
+    localProfile: "auto",
+    localPref: "balanced",
+    prepStrategy: "fully_prepared",
+    activeJobId: null,
+    prepCancelled: false,
     onlineProvider: "",
     onlineModel: "",
     onlineBaseUrl: "",
@@ -97,7 +102,9 @@
       return {
         mode: "garrf_anna_ai",
         provider: "huggingface_qwen35_9b",
-        model: "garrf-anna-9b",
+        model: NG.localProfile || "auto",
+        profile_id: NG.localProfile || "auto",
+        optimization_preference: NG.localPref || "balanced",
         base_url: "",
         api_key: null,
         timeout_seconds: 120,
@@ -143,9 +150,10 @@
     badge.classList.remove("connected", "warn");
     if (NG.mode === "garrf_anna_ai") {
       const ready = NG.localStatus && NG.localStatus.ready;
-      badge.textContent = ready ? "🧠 Anna GARRF AI (9B Ready)" : "🧠 Anna GARRF AI (Setup Required)";
+      const label = (NG.localStatus && NG.localStatus.model_profile) || "Anna GARRF AI";
+      badge.textContent = ready ? `🧠 ${label} (Ready)` : `🧠 ${label} (Setup Required)`;
       badge.classList.add(ready ? "connected" : "warn");
-      badge.title = "Integrated Anna GARRF 9B local engine — click to configure AI settings";
+      badge.title = "Hardware-adaptive Anna GARRF local engine — click to configure AI settings";
     } else if (NG.connectionVerified && NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
       badge.textContent = `✔ Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
       badge.classList.add("connected");
@@ -160,19 +168,60 @@
     }
   }
 
+  function escTxt(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
   function renderLocalStatusBox() {
     const box = g("ngLocalStatusBox");
     if (!box) return;
     if (!NG.localStatus) {
-      box.textContent = "Checking local hardware and Anna GARRF 9B readiness…";
+      box.textContent = "Checking local hardware and compatible Anna GARRF profiles…";
       return;
     }
     const s = NG.localStatus;
+    const hwLine = `${escTxt(s.os || "")} · ${escTxt(s.cpu_model || "CPU")} (${s.cpu_physical_cores || "?"}C/${s.cpu_logical_threads || "?"}T) · RAM ${s.available_ram_gb ?? "?"}/${s.system_ram_gb ?? "?"} GB · GPU: ${s.gpu_name ? escTxt(s.gpu_name) + (s.gpu_is_integrated ? " (Integrated)" : ` (${s.available_vram_gb}/${s.vram_gb} GB VRAM)`) : "CPU-only"}`;
+    const recSummary = escTxt(s.recommendation_summary || "");
     if (s.ready) {
-      box.innerHTML = `<span style="color:#10b981;font-weight:700">✔ Engine Ready · ${s.device_label}</span><br>Profile: <b>Anna GARRF 9B</b>`;
+      box.innerHTML = `<span style="color:#10b981;font-weight:700">✔ Ready · ${escTxt(s.model_profile)}</span> on ${escTxt(s.device_label)}<br><span style="color:#94a3b8">${hwLine}</span><br><span style="color:#cbd5e1">${recSummary}</span>`;
     } else {
-      const issues = (s.issues || []).join(" ");
-      box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Setup Required</span> · Hardware: ${s.device_label}<br><span style="color:#cbd5e1">${issues}</span><br><span style="color:#94a3b8">Use <b>Online API</b> mode on limited hardware, or prepare the local engine on an institutional machine.</span>`;
+      const issues = escTxt((s.issues || []).join(" "));
+      box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Setup Required</span> · Selected: <b>${escTxt(s.model_profile)}</b><br><span style="color:#94a3b8">${hwLine}</span><br><span style="color:#cbd5e1">${recSummary}</span><br><span style="color:#cbd5e1">${issues}</span><br><span style="color:#94a3b8">Use <b>Online API</b> mode or prepare the recommended local profile with explicit download approval.</span>`;
+    }
+
+    // Update profile dropdown labels & table honestly
+    const profSel = g("ngLocalProfile");
+    const profiles = Array.isArray(s.profiles) ? s.profiles : [];
+    if (profSel && profiles.length) {
+      const curVal = profSel.value || NG.localProfile || "auto";
+      const recObj = profiles.find((p) => p.recommended);
+      const opts = [
+        `<option value="auto">Auto-Select (${recObj ? escTxt(recObj.display_name) : "Hardware Optimal"})</option>`,
+        ...profiles.map((p) => {
+          const tag = p.recommended
+            ? (p.installed ? "Recommended · Installed" : "Recommended · Download")
+            : !p.fits_hardware
+            ? "Too Large for Hardware"
+            : p.installed
+            ? "Installed"
+            : "Download Required";
+          return `<option value="${escTxt(p.profile_id)}">${escTxt(p.display_name)} — ${tag} (~${p.estimated_disk_gb} GB)</option>`;
+        }),
+      ];
+      profSel.innerHTML = opts.join("");
+      profSel.value = curVal;
+    }
+
+    const tbl = g("ngProfileTable");
+    if (tbl && profiles.length) {
+      const rows = profiles
+        .map((p) => {
+          const badge = p.recommended ? "★ Rec" : p.installed ? "✔ Installed" : p.fits_hardware ? "⬇ Download" : "✖ Unsuitable";
+          const bench = p.measured_tps ? `${p.measured_tps} tok/s` : "Not measured";
+          return `<tr><td>${escTxt(p.display_name)}</td><td>${badge}</td><td>${escTxt(p.execution_device.toUpperCase())}/${escTxt(p.recommended_precision)}</td><td>~${p.estimated_disk_gb} GB</td><td>${bench}</td><td>${escTxt(p.reason)}</td></tr>`;
+        })
+        .join("");
+      tbl.innerHTML = `<table class="ng-table" style="width:100%;font-size:11px"><tr><th>Profile</th><th>Status</th><th>Device</th><th>Disk</th><th>Benchmark</th><th>Fit Analysis</th></tr>${rows}</table>`;
     }
   }
 
@@ -181,16 +230,17 @@
       NG.localStatus = null;
       const box = g("ngLocalStatusBox");
       if (box) {
-        box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Direct HTML Access Detected</span><br><span style="color:#cbd5e1">Basic PDF Reading works offline in this file. For Anna GARRF 9B or AI Teaching, launch the local server or visit <a href="${NG.hostedAppUrl}" target="_blank" rel="noopener" style="color:#93c5fd">${NG.hostedAppUrl}</a>.</span>`;
+        box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Direct HTML Access Detected</span><br><span style="color:#cbd5e1">Basic PDF Reading works offline in this file. For Anna GARRF AI or AI Teaching, launch the local server or visit <a href="${NG.hostedAppUrl}" target="_blank" rel="noopener" style="color:#93c5fd">${NG.hostedAppUrl}</a>.</span>`;
       }
       updateBadges();
       return;
     }
     try {
+      const qs = `?profile_id=${encodeURIComponent(NG.localProfile || "auto")}&preference=${encodeURIComponent(NG.localPref || "balanced")}`;
       const targetUrl =
         NG.deploymentInfo && NG.deploymentInfo.cloud_hosted
-          ? `${NG.localCompanionUrl.replace(/\/+$/, "")}/api/garrf-anna/status`
-          : apiUrl("/api/garrf-anna/status");
+          ? `${NG.localCompanionUrl.replace(/\/+$/, "")}/api/garrf-anna/status${qs}`
+          : apiUrl(`/api/garrf-anna/status${qs}`);
       const res = await fetch(targetUrl);
       if (res.ok) {
         NG.localStatus = await res.json();
@@ -199,10 +249,12 @@
       }
     } catch {
       if (NG.deploymentInfo && NG.deploymentInfo.cloud_hosted) {
+        NG.localStatus = null;
         const box = g("ngLocalStatusBox");
         if (box) {
-          box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Local Engine Companion Not Reachable</span><br><span style="color:#cbd5e1">On hosted mode, Anna GARRF 9B requires the institutional local inference engine running at <code>${NG.localCompanionUrl}</code>, or switch to <b>Online API</b>.</span>`;
+          box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Local Engine Companion Not Reachable</span><br><span style="color:#cbd5e1">Render handles hosted services and Online API. To execute local models on your own CPU/GPU, start the local companion on <code>${NG.localCompanionUrl}</code>, or switch to <b>Online API</b>.</span>`;
         }
+        updateBadges();
       }
     }
   }
@@ -219,6 +271,9 @@
     g("ngOnlineBaseUrl").value = NG.onlineBaseUrl;
     g("ngOnlineKey").value = NG.apiKey;
     g("ngOnlineConsent").checked = NG.explicitConsent;
+    if (g("ngLocalPref")) g("ngLocalPref").value = NG.localPref || "balanced";
+    if (g("ngLocalProfile")) g("ngLocalProfile").value = NG.localProfile || "auto";
+    if (g("ngPrepStrategy")) g("ngPrepStrategy").value = NG.prepStrategy || "fully_prepared";
     const def = ONLINE_CATALOG[NG.onlineProvider];
     g("ngOnlineBaseWrap").style.display = def && def.needsBase ? "block" : "none";
     populateModelSuggestions(NG.onlineProvider);
@@ -226,6 +281,9 @@
 
   function readDialogToState() {
     NG.mode = g("ngModeSelect").value;
+    if (g("ngLocalPref")) NG.localPref = g("ngLocalPref").value || "balanced";
+    if (g("ngLocalProfile")) NG.localProfile = g("ngLocalProfile").value || "auto";
+    if (g("ngPrepStrategy")) NG.prepStrategy = g("ngPrepStrategy").value || "fully_prepared";
     NG.onlineProvider = g("ngOnlineProvider").value;
     NG.onlineModel = g("ngOnlineModel").value.trim();
     NG.onlineBaseUrl = g("ngOnlineBaseUrl").value.trim();
@@ -333,6 +391,56 @@
 
     const testBtn = g("ngTestBtn");
     if (testBtn) testBtn.addEventListener("click", testConnection);
+
+    const localPrefSel = g("ngLocalPref");
+    if (localPrefSel) {
+      localPrefSel.addEventListener("change", () => {
+        NG.localPref = localPrefSel.value;
+        refreshLocalStatus();
+      });
+    }
+
+    const localProfSel = g("ngLocalProfile");
+    if (localProfSel) {
+      localProfSel.addEventListener("change", () => {
+        NG.localProfile = localProfSel.value;
+        const pInfo = (NG.localStatus?.profiles || []).find((p) => p.profile_id === NG.localProfile);
+        if (pInfo && !pInfo.fits_hardware && typeof window.toast === "function") {
+          window.toast(`⚠ ${pInfo.display_name}: ${pInfo.reason}`, 4500);
+        }
+        refreshLocalStatus();
+      });
+    }
+
+    const benchBtn = g("ngBenchmarkBtn");
+    if (benchBtn) {
+      benchBtn.addEventListener("click", async () => {
+        const st = g("ngBenchStatus");
+        if (st) st.textContent = "Running lightweight benchmark…";
+        try {
+          const target =
+            NG.deploymentInfo && NG.deploymentInfo.cloud_hosted
+              ? `${NG.localCompanionUrl.replace(/\/+$/, "")}/api/garrf-anna/benchmark`
+              : apiUrl("/api/garrf-anna/benchmark");
+          const res = await fetch(target, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ profile_id: NG.localProfile || "auto" }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            if (st) st.textContent = data.detail || data.message || "Benchmark unavailable (weights not installed).";
+            return;
+          }
+          if (st) {
+            st.textContent = `✔ ${data.profile_id}: load ${data.load_time_seconds}s · ${data.tokens_per_second} tok/s · JSON ${data.structured_json_valid ? "OK" : "Fallback"}`;
+          }
+          refreshLocalStatus();
+        } catch (err) {
+          if (st) st.textContent = "Benchmark error: " + err.message;
+        }
+      });
+    }
 
     const saveBtn = g("ngSaveAiBtn");
     if (saveBtn) {
@@ -452,12 +560,30 @@
     }
   }
 
+  function setPrepBar(visible, stageText = "", pct = 0, metaText = "") {
+    const bar = g("ngPrepBar");
+    if (!bar) return;
+    bar.style.display = visible ? "flex" : "none";
+    const st = g("ngPrepStage");
+    const fill = g("ngPrepFill");
+    const meta = g("ngPrepMeta");
+    if (st && stageText) st.textContent = stageText;
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    if (meta) meta.textContent = metaText;
+  }
+
   async function generateLessonIfNeeded(options = {}) {
     await ensureActiveDocOnCurrentTarget();
     if (!NG.activeDocId) {
       throw new Error("Please upload a PDF, PPTX, or DOCX document first.");
     }
-    if (NG.activeLesson && NG.activeLesson.source_doc_id === NG.activeDocId && !options.force) {
+    const strategy = options.preparation_strategy || NG.prepStrategy || "fully_prepared";
+    if (
+      NG.activeLesson &&
+      NG.activeLesson.source_doc_id === NG.activeDocId &&
+      NG.activeLesson.preparation_strategy === strategy &&
+      !options.force
+    ) {
       return NG.activeLesson;
     }
 
@@ -466,24 +592,83 @@
     NG.selectedTheme = theme;
 
     const statusBadge = g("ngRagStatus");
-    if (statusBadge) statusBadge.textContent = "Generating structured AI lesson plan…";
+    if (statusBadge) statusBadge.textContent = "Preparing lecture…";
+    setPrepBar(true, "Preparing lecture…", 8, strategy.replace("_", " "));
 
+    NG.prepCancelled = false;
     const cfg = hasConfiguredAI() ? buildProviderConfig() : null;
+    const payload = {
+      session_id: SESSION_ID,
+      doc_id: NG.activeDocId,
+      audience_level: options.level || "ug",
+      teaching_style: options.style || "indian",
+      teaching_depth: options.depth || "standard",
+      duration_minutes: options.duration || 20,
+      theme,
+      preparation_strategy: strategy,
+      config: cfg,
+      allow_deterministic_fallback: true,
+      bypass_cache: Boolean(options.force),
+    };
+
+    try {
+      const asyncRes = await apiFetch("/api/lessons/generate-async", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (asyncRes.ok) {
+        const jobInfo = await asyncRes.json();
+        NG.activeJobId = jobInfo.job_id;
+        let lessonId = jobInfo.lesson_id;
+        while (!NG.prepCancelled) {
+          const stRes = await apiFetch(`/api/jobs/${encodeURIComponent(NG.activeJobId)}`);
+          if (!stRes.ok) break;
+          const st = await stRes.json();
+          const etaPart = st.eta_seconds != null && st.eta_seconds > 0 ? ` · ETA ~${Math.round(st.eta_seconds)}s` : "";
+          const slidePart = st.total_slides ? ` · ${st.completed_slides}/${st.total_slides} slides` : "";
+          setPrepBar(true, st.message || st.stage || "Preparing…", st.progress || 10, `${st.elapsed_seconds || 0}s${slidePart}${etaPart}`);
+          if (st.status === "completed" && st.lesson_id) {
+            lessonId = st.lesson_id;
+            break;
+          }
+          if (st.status === "cancelled") {
+            throw new Error("Lecture preparation cancelled.");
+          }
+          if (st.status === "failed") {
+            throw new Error(st.error || st.message || "Lecture preparation failed.");
+          }
+          await new Promise((r) => setTimeout(r, 350));
+        }
+        if (NG.prepCancelled) throw new Error("Lecture preparation cancelled.");
+        if (lessonId) {
+          const lRes = await apiFetch(`/api/lessons/${encodeURIComponent(SESSION_ID)}/${encodeURIComponent(lessonId)}`);
+          if (lRes.ok) {
+            const lesson = await lRes.json();
+            NG.activeLesson = lesson;
+            if (statusBadge) {
+              const cacheNote = lesson.cache_hit ? " · Cached" : "";
+              statusBadge.textContent = `Ready: ${lesson.slides.length} slides (${lesson.provider_used}${cacheNote})`;
+            }
+            setPrepBar(false);
+            NG.activeJobId = null;
+            return lesson;
+          }
+        }
+      }
+    } catch (err) {
+      setPrepBar(false);
+      NG.activeJobId = null;
+      if (String(err?.message || "").includes("cancelled")) throw err;
+    }
+
+    // Fallback to direct synchronous endpoint
     const res = await apiFetch("/api/lessons/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        session_id: SESSION_ID,
-        doc_id: NG.activeDocId,
-        audience_level: options.level || "ug",
-        teaching_style: options.style || "indian",
-        teaching_depth: options.depth || "standard",
-        duration_minutes: options.duration || 20,
-        theme,
-        config: cfg,
-        allow_deterministic_fallback: true,
-      }),
+      body: JSON.stringify(payload),
     });
+    setPrepBar(false);
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
       throw new Error(errData.detail || "Lesson generation failed");
@@ -491,7 +676,7 @@
     const lesson = await res.json();
     NG.activeLesson = lesson;
     if (statusBadge) {
-      statusBadge.textContent = `Lesson Ready: ${lesson.slides.length} slides (${lesson.provider_used})`;
+      statusBadge.textContent = `Ready: ${lesson.slides.length} slides (${lesson.provider_used})`;
     }
     return lesson;
   }
@@ -655,6 +840,47 @@
         },
         true
       );
+    }
+
+    const ocRepeatBtn = g("ocRepeatBtn");
+    if (ocRepeatBtn) {
+      ocRepeatBtn.addEventListener(
+        "click",
+        (e) => {
+          if (ctrl() && ctrl().hasActiveLesson()) {
+            e.stopImmediatePropagation();
+            ctrl().repeatSlide();
+          }
+        },
+        true
+      );
+    }
+
+    const ocStopBtn = g("ocStopBtn");
+    if (ocStopBtn) {
+      ocStopBtn.addEventListener(
+        "click",
+        (e) => {
+          if (ctrl() && ctrl().hasActiveLesson()) {
+            e.stopImmediatePropagation();
+            ctrl().stop();
+          }
+        },
+        true
+      );
+    }
+
+    const cancelPrepBtn = g("ngCancelPrepBtn");
+    if (cancelPrepBtn) {
+      cancelPrepBtn.addEventListener("click", async () => {
+        NG.prepCancelled = true;
+        if (NG.activeJobId) {
+          try {
+            await apiFetch(`/api/jobs/${encodeURIComponent(NG.activeJobId)}/cancel`, { method: "POST" });
+          } catch {}
+        }
+        setPrepBar(false);
+      });
     }
 
     const ocExit = g("ocExit");
@@ -839,11 +1065,22 @@
       }
       return null;
     };
+    const origQuick = window.ocQuickAction;
+    if (typeof origQuick === "function") {
+      window.ocQuickAction = async (action) => {
+        const ctrl = window.AnnaTeachingController;
+        if (ctrl && ctrl.hasActiveLesson() && (action === "simplify" || action === "deepdive")) {
+          return ctrl.explainVariant(action === "simplify" ? "simpler" : "deeper");
+        }
+        return origQuick(action);
+      };
+    }
   }
 
   window.AnnaNextGenBridge = {
     getSessionId: () => SESSION_ID,
     getState: () => NG,
+    getConfig: buildProviderConfig,
     apiUrl,
     apiFetch,
     generateLessonIfNeeded,

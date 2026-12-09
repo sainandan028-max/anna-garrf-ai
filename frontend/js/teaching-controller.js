@@ -486,6 +486,11 @@
         if (nextSeg && document.getElementById("useNeuralLive")?.checked) {
           this._prefetchKokoro(nextSeg.spoken_text);
         }
+        // In balanced/quick_start/fully_prepared, pre-warm first segment of upcoming slide cleanly
+        if (i === 0 && this.slideIdx + 1 < this.lesson.slides.length && document.getElementById("useNeuralLive")?.checked) {
+          const nextSlideSegs = this._getSegmentsForSlide(this.slideIdx + 1);
+          if (nextSlideSegs[0]) this._prefetchKokoro(nextSlideSegs[0].spoken_text);
+        }
 
         const cap = document.getElementById("ocCaption");
         if (cap) cap.textContent = "🔊 " + seg.raw_text;
@@ -531,6 +536,83 @@
     resume() {
       if (!this.hasActiveLesson()) return;
       this.playFrom(this.slideIdx, this.segmentIdx);
+    }
+
+    stop() {
+      this.cancelAllAudio();
+      this.segmentIdx = 0;
+      const cap = document.getElementById("ocCaption");
+      if (cap) cap.textContent = "";
+      this._setState("idle");
+      this._persistCheckpoint("paused");
+    }
+
+    repeatSlide() {
+      if (!this.hasActiveLesson()) return;
+      this.playFrom(this.slideIdx, 0);
+    }
+
+    async explainVariant(variant = "simpler") {
+      if (!this.hasActiveLesson()) return false;
+      this.interruptedAt = { slideIdx: this.slideIdx, segmentIdx: this.segmentIdx };
+      this.cancelAllAudio();
+      const myToken = ++this.playToken;
+
+      const sl = this.lesson.slides[this.slideIdx];
+      const qaPanel = document.getElementById("ocQA");
+      const qaTitle = document.getElementById("ocQATitle");
+      const qaBody = document.getElementById("ocQABody");
+      if (qaPanel) qaPanel.classList.add("on");
+      if (qaTitle) {
+        qaTitle.textContent =
+          variant === "simpler"
+            ? `👶 Simpler Explanation — ${sl?.title || "Current Slide"}`
+            : `🔬 Detailed Explanation — ${sl?.title || "Current Slide"}`;
+      }
+      if (qaBody) qaBody.innerHTML = '<p style="color:#93c5fd">Preparing tailored explanation…</p>';
+
+      this._setState("answering");
+      this.applyAvatarPose("think", false, null);
+
+      const cfg = typeof window.AnnaNextGenBridge?.getConfig === "function" ? window.AnnaNextGenBridge.getConfig() : null;
+      let text = "";
+      let spoken = "";
+      try {
+        const res = await (window.ngApiFetch || fetch)("/api/lessons/explain-slide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            session_id: this.sessionId,
+            lesson_id: this.lesson.lesson_id,
+            slide_id: sl.slide_id,
+            variant,
+            config: cfg,
+            allow_deterministic_fallback: true,
+          }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          text = data.explanation || "";
+          spoken = data.spoken_text || text;
+        }
+      } catch {}
+
+      if (!text) {
+        text =
+          variant === "simpler"
+            ? `In simple terms: ${(sl?.visible_bullets || [sl?.title]).join("; ")}.`
+            : `In detail: ${sl?.teacher_narration || (sl?.visible_bullets || []).join(" ")}`;
+        spoken = text;
+      }
+
+      if (qaBody) qaBody.innerHTML = `<div style="white-space:pre-wrap">${escHtml(text)}</div>`;
+      if (typeof window.renderMathIn === "function" && qaBody) window.renderMathIn(qaBody);
+      this.applyAvatarPose("explain", true, null);
+      await this._speakOneText(spoken, Math.min(9000, spoken.length * 55), myToken);
+      if (myToken === this.playToken) {
+        this.applyAvatarPose("wait", false, null);
+      }
+      return true;
     }
 
     nextSlide() {
