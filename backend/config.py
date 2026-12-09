@@ -1,6 +1,7 @@
 """Application settings, hardware-aware model profiles, and capability inference."""
 
 import ipaddress
+import os
 from pathlib import Path
 from urllib.parse import urlparse
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -34,7 +35,10 @@ class Settings(BaseSettings):
 
     @property
     def is_cloud_hosted(self) -> bool:
-        return self.deployment_profile.strip().lower() == "cloud_hosted"
+        return (
+            self.deployment_profile.strip().lower() == "cloud_hosted"
+            or os.environ.get("RENDER", "").strip().lower() == "true"
+        )
 
     model_config = SettingsConfigDict(
         env_file=str(NEXTGEN_DIR / ".env"),

@@ -36,6 +36,10 @@ def test_cors_and_security_headers():
     assert res.headers.get("x-content-type-options") == "nosniff"
     assert res.headers.get("x-frame-options") == "SAMEORIGIN"
 
+    render_ok = client.get("/api/health", headers={"Origin": "https://teacher-ai.onrender.com"})
+    assert render_ok.status_code == 200
+    assert render_ok.headers.get("access-control-allow-origin") == "https://teacher-ai.onrender.com"
+
     disallowed = client.get("/api/health", headers={"Origin": "https://evil.example.com"})
     assert "access-control-allow-origin" not in disallowed.headers
 

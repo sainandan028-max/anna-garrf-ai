@@ -25,6 +25,9 @@
     hostedAppUrl: "https://garrf.in",
     backendStatus: window.location.protocol === "file:" ? "direct_file" : "checking",
     uploadedDocs: new Map(), // filename -> { doc_id, file_type, title }
+    uploadedFiles: new Map(), // filename -> File
+    syncedDocsByTarget: new Map(), // targetKey -> Set(docKey)
+    activeFilename: null,
     activeDocId: null,
     activeLesson: null,
     selectedTheme: "garrf_institutional",
@@ -32,7 +35,18 @@
 
   const g = (id) => document.getElementById(id);
 
+  function useLocalCompanion() {
+    return Boolean(NG.deploymentInfo && NG.deploymentInfo.cloud_hosted && NG.mode === "garrf_anna_ai");
+  }
+
+  function currentApiTargetKey() {
+    return useLocalCompanion() ? "local_companion" : "hosted_or_default";
+  }
+
   function apiUrl(path) {
+    if (useLocalCompanion() && path !== "/api/deployment-info") {
+      return `${NG.localCompanionUrl.replace(/\/+$/, "")}${path}`;
+    }
     const base = (NG.backendUrl || "").trim().replace(/\/+$/, "");
     return base ? `${base}${path}` : path;
   }
@@ -347,6 +361,8 @@
     if (!file) return null;
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!["pdf", "pptx", "docx", "txt"].includes(ext)) return null;
+    NG.uploadedFiles.set(file.name, file);
+    NG.activeFilename = file.name;
 
     const badge = g("ngRagStatus");
     if (badge) {
@@ -373,6 +389,9 @@
       }
       const data = await res.json();
       if (data && data.document) {
+        const targetKey = currentApiTargetKey();
+        if (!NG.syncedDocsByTarget.has(targetKey)) NG.syncedDocsByTarget.set(targetKey, new Set());
+        NG.syncedDocsByTarget.get(targetKey).add(file.name);
         NG.uploadedDocs.set(file.name, {
           doc_id: data.document.doc_id,
           file_type: data.document.file_type,
@@ -418,7 +437,23 @@
     });
   }
 
+  async function ensureActiveDocOnCurrentTarget() {
+    if (!NG.activeFilename) return;
+    const targetKey = currentApiTargetKey();
+    const synced = NG.syncedDocsByTarget.get(targetKey);
+    if (synced && synced.has(NG.activeFilename)) return;
+    const file = NG.uploadedFiles.get(NG.activeFilename);
+    if (!file) return;
+    const doc = await syncFileToBackend(file);
+    if (!doc && useLocalCompanion()) {
+      throw new Error(
+        `Local Anna GARRF 9B engine is not reachable at ${NG.localCompanionUrl}. Start it locally or switch to Online API.`
+      );
+    }
+  }
+
   async function generateLessonIfNeeded(options = {}) {
+    await ensureActiveDocOnCurrentTarget();
     if (!NG.activeDocId) {
       throw new Error("Please upload a PDF, PPTX, or DOCX document first.");
     }
@@ -728,6 +763,7 @@
 
       try {
         if (payload && payload.mode === "qa" && payload.question && NG.uploadedDocs.size > 0) {
+          await ensureActiveDocOnCurrentTarget();
           const curSlideNum =
             window.OC && Array.isArray(window.OC.slides) && window.OC.slides[window.OC.idx]
               ? window.OC.slides[window.OC.idx].page || window.OC.idx + 1
@@ -783,10 +819,7 @@
           msg.image_mime_type = mime;
         }
 
-        const chatTarget =
-          cfg.mode === "garrf_anna_ai" && NG.deploymentInfo && NG.deploymentInfo.cloud_hosted
-            ? `${NG.localCompanionUrl.replace(/\/+$/, "")}/api/chat`
-            : apiUrl("/api/chat");
+        const chatTarget = apiUrl("/api/chat");
         const chatRes = await fetch(chatTarget, {
           method: "POST",
           headers: { "Content-Type": "application/json" },

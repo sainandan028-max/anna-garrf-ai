@@ -92,6 +92,8 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
         bucket.append(now)
 
     response = await call_next(request)
+    if request.headers.get("Access-Control-Request-Private-Network", "").lower() == "true":
+        response.headers.setdefault("Access-Control-Allow-Private-Network", "true")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
@@ -101,6 +103,7 @@ async def security_and_rate_limit_middleware(request: Request, call_next):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_allow_origins_list,
+    allow_origin_regex=r"^https://[a-zA-Z0-9-]+\.onrender\.com$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
