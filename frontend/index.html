@@ -13,27 +13,37 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1120;--panel:#131b2e;--surface-dialog:#162033;--line:#26334d;--ink:#f1f5f9;--ink-sec:#cbd5e1;--mut:#94a3b8;--acc:#2563eb;--acc-hover:#3b82f6;--acc-subtle:rgba(37,99,235,.16);--ok:#10b981;--gold:#d97706;--err:#dc2626;--wall1:#f6efe0;--wall2:#e7dac1;--floor1:#6b4835;--floor2:#462d20;--oak1:#9c6635;--oak2:#6d421e;--chalk:#1e4d3b;--flipX:1}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
+:root{--bg:#141310;--hdr:#201E1A;--panel:#1A1815;--doc:#24211D;--surface-dialog:#201E1A;--elev:#2B2823;--hov:#332E27;--line:#38332B;--line-strong:#51483A;--ink:#F1E9DB;--ink-sec:#B8AEA0;--mut:#A99D88;--acc:#C4A46B;--acc-hover:#D6B77E;--acc-ink:#171410;--acc-subtle:rgba(196,164,107,.16);--ok:#2e8b57;--gold:#C4A46B;--err:#dc2626;--wall1:#f6efe0;--wall2:#e7dac1;--floor1:#6b4835;--floor2:#462d20;--oak1:#9c6635;--oak2:#6d421e;--chalk:#1e4d3b;--flipX:1}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--line-strong) var(--bg)}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track{background:var(--bg)}
+*::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:999px;border:2px solid var(--bg)}
+*::-webkit-scrollbar-thumb:hover{background:#6e624f}
+*::-webkit-scrollbar-corner{background:var(--bg)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column;height:100vh}button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:7px;padding:5px 10px;font-weight:600;font-size:12px;color:var(--ink);transition:border-color .15s,background .15s}
-button:hover:not(:disabled){border-color:#60a5fa;background:#24324a}button:disabled{opacity:.42;cursor:not-allowed}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #60a5fa;outline-offset:1px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#ffffff}button.pri:hover:not(:disabled){background:var(--acc-hover);border-color:var(--acc-hover)}
-button.warn{background:#78350f;border-color:#d97706;color:#fef3c7}
-button.auto-red{background:#dc2626!important;border-color:#ef4444!important;color:#fff!important}
-button.listening{background:#dc2626!important;border-color:#f87171!important;color:#fff!important}
-select,input[type=text],input[type=number],input[type=password],input[type=url],textarea{background:#0b1120;border:1px solid #334155;border-radius:7px;padding:5px 9px;color:var(--ink)}
-header,.bar,#ctl,#setRow,#secStrip{display:flex;gap:6px;align-items:center;padding:6px 10px;background:#0f172a;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.bar,#ctl,#setRow,#secStrip{flex-wrap:nowrap;overflow-x:auto;height:40px;background:var(--panel);flex:none}
+button{cursor:pointer;background:var(--elev);border:1px solid var(--line);border-radius:7px;padding:5px 10px;min-height:28px;font-weight:600;font-size:12px;color:var(--ink);transition:border-color .16s ease,background .16s ease,color .16s ease}
+button:hover:not(:disabled){border-color:var(--acc);background:var(--hov);color:#ffffff}button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}button.pri:hover:not(:disabled){background:var(--acc-hover);border-color:var(--acc-hover);color:var(--acc-ink)}
+button.warn{background:#342616;border-color:#785d37;color:#E8D3A5}button.warn:hover:not(:disabled){background:#44321d;border-color:var(--acc);color:#F1E9DB}
+button.auto-red{background:#991b1b!important;border-color:#ef4444!important;color:#fff!important}
+button.listening{background:#991b1b!important;border-color:#f87171!important;color:#fff!important}
+select,input[type=text],input[type=number],input[type=password],input[type=url],textarea{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:5px 9px;color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--mut)}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+input[type=range]{accent-color:var(--acc)}
+header,.bar,#ctl,#setRow,#secStrip{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar,#ctl,#secStrip{flex-wrap:nowrap;overflow-x:auto;min-height:40px;background:var(--panel);flex:none}
+#setRow{flex-wrap:wrap;min-height:40px;height:auto;background:var(--panel);flex:none}
 .bar>*,.row>*,#ctl>*,#setRow>*,#secStrip>*{flex:none}#ctl,#setRow{background:var(--bg)}
-.logo{height:44px;display:flex;align-items:center}.logo img{height:44px;border-radius:6px}
-.hdr-txt{line-height:1.25}.hdr-org{font-size:12px;font-weight:700;color:var(--ink)}.hdr-course{font-size:13.5px;font-weight:700;color:#93c5fd}.hdr-sub{font-size:11px;color:var(--mut)}
-.hdr-sub a{color:#93c5fd;text-decoration:none}.fl{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin:0 2px;border:1px solid #475569;border-radius:2px}
+.logo{height:44px;display:flex;align-items:center}.logo img{height:44px;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--line-strong)}
+.hdr-txt{line-height:1.28}.hdr-org{font-size:12px;font-weight:700;color:var(--ink)}.hdr-course{font-size:13.5px;font-weight:700;color:#E8D3A5}.hdr-sub{font-size:11px;color:var(--mut)}
+.hdr-sub a{color:var(--acc);text-decoration:none}.hdr-sub a:hover{color:#E8D3A5;text-decoration:underline}.fl{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin:0 2px;border:1px solid var(--line-strong);border-radius:2px}
 .sp{flex:1}#title{min-width:100px;flex:1;max-width:170px}#status{font:11px monospace;color:var(--ink-sec)}
-footer{padding:4px 10px;background:#0f172a;border-top:1px solid var(--line);color:var(--mut);font-size:11px;text-align:center}
+footer{padding:5px 10px;background:var(--hdr);border-top:1px solid var(--line);color:var(--mut);font-size:11px;text-align:center}
 main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr)}.pane{min-width:0;min-height:0;display:flex;flex-direction:column}#left{border-right:2px solid var(--line)}
-#scroll{flex:1;overflow:auto;background:#1e293b;padding:12px;position:relative}#empty{margin:10vh auto;max-width:410px;text-align:center;color:var(--mut)}
+#scroll{flex:1;overflow:auto;background:var(--doc);padding:12px;position:relative}#empty{margin:10vh auto;max-width:410px;text-align:center;color:var(--mut)}
 #wrap{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 20px #0008;display:none}#wrap.snip{cursor:crosshair}
 #cv{position:absolute;left:0;top:0}#hl{position:absolute;inset:0;pointer-events:none;z-index:1}
 .hlbox{position:absolute;background:rgba(250,204,21,.28);border:2px solid #f59e0b}.snipbox{position:absolute;background:rgba(16,185,129,.22);border:2px dashed #10b981;z-index:6}
@@ -64,12 +74,12 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-templat
 #bTitle{color:#fde68a;font-size:22px;margin-bottom:6px;text-shadow:0 1px 2px #0006}.sbody{font-size:19px;line-height:1.45;color:#f8fafc}#bStep ul{margin:4px 0;padding-left:1.3em}#bStep li{margin-bottom:10px;font-size:19px;line-height:1.42;padding:3px 6px;border-radius:6px;overflow-wrap:break-word}#bStep li.active-step{background:rgba(251,191,36,.12);border-left:3px solid #fbbf24}#bStep li::marker{color:#6ee7b7}
 .cutimg{display:block;max-width:100%;max-height:42vh;object-fit:contain;margin:8px auto;background:#fff;border:3px solid #fbbf24;border-radius:6px}
 .note{color:var(--mut);font-size:12px}#sum{margin:8px 12px;padding:10px;border:1px solid var(--line);background:var(--surface-dialog);border-radius:8px;display:none}
-.ask{display:flex;gap:6px}.ask input{flex:1}#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#0f172a;border:1px solid #475569;border-radius:8px;padding:8px 14px;display:none;z-index:25000;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-#libBar{display:none;align-items:center;gap:6px;padding:4px 10px;background:#0d1526;border-bottom:1px solid var(--line);overflow-x:auto;font-size:12px}#libBar.on{display:flex}
-.libchip{display:inline-flex;align-items:center;gap:5px;border:1px solid #334155;background:#16223a;border-radius:999px;padding:3px 8px;cursor:pointer}.libchip.act{border-color:#60a5fa;background:var(--acc-subtle);color:#dbeafe}
-.libchip button{border:0;background:transparent;padding:0 3px;color:#94a3b8}
-dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:94vw;box-shadow:0 20px 44px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(2,6,23,.72)}dialog input[type=text],dialog input[type=password],dialog input[type=url]{width:100%;margin:4px 0}
-.access-dialog{max-width:520px}.access-notice{padding:11px;background:#111827;border:1px solid #334155;border-radius:8px;color:var(--ink-sec);margin:10px 0}.access-input{width:100%;padding:10px!important;margin:6px 0 10px!important}.access-status{font-size:12px;color:#93c5fd;min-height:18px}
+.ask{display:flex;gap:6px}.ask input{flex:1}#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--hdr);border:1px solid var(--line-strong);color:var(--ink);border-radius:8px;padding:8px 14px;display:none;z-index:25000;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+#libBar{display:none;align-items:center;gap:6px;padding:4px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;font-size:12px}#libBar.on{display:flex}
+.libchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--elev);border-radius:999px;padding:3px 9px;cursor:pointer;color:var(--ink-sec)}.libchip.act{border-color:var(--acc);background:var(--acc-subtle);color:#E8D3A5}
+.libchip button{border:0;background:transparent;padding:0 3px;min-height:0;color:var(--mut)}
+dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;max-width:640px;width:94vw;box-shadow:0 24px 52px rgba(0,0,0,.62)}dialog::backdrop{background:rgba(10,9,7,.76)}dialog input[type=text],dialog input[type=password],dialog input[type=url]{width:100%;margin:4px 0}
+.access-dialog{max-width:520px}.access-notice{padding:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink-sec);margin:10px 0}.access-input{width:100%;padding:10px!important;margin:6px 0 10px!important}.access-status{font-size:12px;color:#E8D3A5;min-height:18px}
 #pwGate{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 34%,#221e17 0%,#141310 68%,#0d0c0a 100%);display:flex;align-items:center;justify-content:center;padding:16px}#pwGate.ok{display:none}
 #pwCard{width:min(420px,92vw);background:#201E1A;border:1px solid #3A342B;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 24px 52px rgba(0,0,0,.62);opacity:1;transform:translateY(0);transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1)}
 #pwGate.pw-waiting #pwCard{opacity:0;transform:translateY(8px);pointer-events:none}
@@ -115,17 +125,17 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   .acharya-ambient,.acharya-ring,.acharya-spine,.acharya-wing-l,.acharya-wing-r,.acharya-page-line,.acharya-flame-group,.acharya-halo,.acharya-title,.acharya-tagline,.acharya-rule,.acharya-powered,.acharya-skip{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
   .acharya-rule{width:76px}
 }
-.ov{display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.93);align-items:center;justify-content:center;padding:1vh 1vw}.ov.on{display:flex}
-.ov-box{position:relative;width:97vw;height:96vh;background:#0b1120;border:1px solid #334155;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.ov{display:none;position:fixed;inset:0;z-index:10000;background:rgba(12,11,9,.94);align-items:center;justify-content:center;padding:1vh 1vw}.ov.on{display:flex}
+.ov-box{position:relative;width:97vw;height:96vh;background:var(--bg);border:1px solid var(--line-strong);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
 #ocOverlay.max{padding:0}#ocOverlay.max .ov-box{width:100vw;height:100vh;max-width:none;border-radius:0;border:0}
 #ocOverlay.max #ocSlideTitle{font-size:26px}#ocOverlay.max #ocSlideBody{font-size:18.5px}
 
 <!-- PART 2 OF 10 -->
 /* LIVE CLASSROOM STAGE */
 #ocMain{flex:1;min-height:0;display:grid;grid-template-columns:1.28fr .72fr;grid-template-rows:minmax(0,1fr)}#ocMain.no-src{grid-template-columns:1fr}#ocMain.no-src #ocPdfSide{display:none}
-#ocTop,#stTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:#0f172a;border-bottom:1px solid #243049;position:relative;z-index:30}
+#ocTop,#stTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--hdr);border-bottom:1px solid var(--line);position:relative;z-index:30}
 .oc-tools-wrap{position:relative}
-#ocToolsDrop{display:none;position:absolute;right:0;top:110%;background:var(--surface-dialog);border:1px solid var(--line);border-radius:8px;padding:8px;box-shadow:0 12px 28px rgba(0,0,0,.55);z-index:50;min-width:215px;flex-direction:column;gap:6px}
+#ocToolsDrop{display:none;position:absolute;right:0;top:110%;background:var(--surface-dialog);border:1px solid var(--line-strong);border-radius:8px;padding:8px;box-shadow:0 12px 28px rgba(0,0,0,.6);z-index:50;min-width:215px;flex-direction:column;gap:6px}
 #ocToolsDrop.on{display:flex}#ocToolsDrop button{width:100%;text-align:left}
 
 #ocStage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(circle at 38% 35%,var(--wall1),var(--wall2) 78%);display:flex;flex-direction:column;padding:12px 14px 28px}
@@ -211,26 +221,27 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 @keyframes ngLaserPulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.28)}}
 #ocLaserDot.ng-laser-pulse{animation:ngLaserPulse 1.1s ease-in-out infinite}
 #ocProf.talking svg{animation:talk .45s infinite alternate}@keyframes talk{to{transform:translateY(-3px)}}
-#ocCaption{flex:none;padding:6px 14px;background:#07110d;border-top:1px solid #1e3a2f;color:#fde68a;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:32px;z-index:10}
-#ocPdfSide{min-width:0;min-height:0;overflow:hidden;background:#1e293b;padding:8px;display:flex;flex-direction:column;border-left:3px solid #334155}#ocScrollBox{flex:1;min-height:0;overflow:auto;background:#334155;border-radius:6px;padding:8px;text-align:center}
+#ocCaption{flex:none;padding:6px 14px;background:#10100d;border-top:1px solid var(--line);color:#E8D3A5;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:32px;z-index:10}
+#ocPdfSide{min-width:0;min-height:0;overflow:hidden;background:var(--panel);padding:8px;display:flex;flex-direction:column;border-left:3px solid var(--line)}#ocScrollBox{flex:1;min-height:0;overflow:auto;background:var(--doc);border-radius:6px;padding:8px;text-align:center}
 #ocDocView{display:none;background:#fff;color:#111;padding:20px;text-align:left;font:15px/1.6 Georgia,serif;border-radius:6px}
-#ocLoupe{display:none;position:fixed;width:150px;height:150px;border-radius:50%;border:3px solid #fbbf24;pointer-events:none;z-index:10050;overflow:hidden;background:#fff}
-#ocAskBar{display:flex;gap:6px;padding:6px 12px;background:#0d1526;border-top:1px solid #243049;align-items:center;z-index:10}#ocAskBar input{flex:1}
-#ocQA{display:none;position:absolute;left:18px;bottom:92px;width:min(62%,740px);max-height:60%;overflow:auto;background:var(--surface-dialog);border:1px solid #475569;border-radius:10px;padding:14px;z-index:20;box-shadow:0 16px 36px rgba(0,0,0,.55)}#ocQA.on{display:block}
-#ocProgress{display:flex;align-items:center;gap:10px;padding:5px 12px;background:#0f172a;border-top:1px solid #243049;font-size:12px;color:#94a3b8;z-index:10}
-#ocBar{flex:1;height:6px;background:#1e293b;border-radius:4px;overflow:hidden}#ocBar>i{display:block;height:100%;background:var(--acc);width:0}
-#stBody{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}#stList{border-right:1px solid #243049;overflow:auto;padding:8px;background:#0d1526;display:flex;flex-direction:column;gap:5px}
-.st-item{padding:7px;border:1px solid #243049;border-radius:8px;background:#111a2e;cursor:pointer;display:flex;gap:7px}.st-item.act{border-color:#60a5fa;background:var(--acc-subtle)}
+#ocLoupe{display:none;position:fixed;width:150px;height:150px;border-radius:50%;border:3px solid #C4A46B;pointer-events:none;z-index:10050;overflow:hidden;background:#fff}
+#ocAskBar{display:flex;gap:6px;padding:6px 12px;background:var(--hdr);border-top:1px solid var(--line);align-items:center;z-index:10}#ocAskBar input{flex:1}
+#ocQA{display:none;position:absolute;left:18px;bottom:92px;width:min(62%,740px);max-height:60%;overflow:auto;background:var(--surface-dialog);border:1px solid var(--line-strong);border-radius:10px;padding:14px;z-index:20;box-shadow:0 16px 36px rgba(0,0,0,.62)}#ocQA.on{display:block}
+#ocProgress{display:flex;align-items:center;gap:10px;padding:5px 12px;background:var(--hdr);border-top:1px solid var(--line);font-size:12px;color:var(--mut);z-index:10}
+#ocBar{flex:1;height:6px;background:var(--elev);border-radius:4px;overflow:hidden}#ocBar>i{display:block;height:100%;background:var(--acc);width:0}
+#stBody{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}#stList{border-right:1px solid var(--line);overflow:auto;padding:8px;background:var(--panel);display:flex;flex-direction:column;gap:5px}
+.st-item{padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--elev);cursor:pointer;display:flex;gap:7px}.st-item.act{border-color:var(--acc);background:var(--acc-subtle)}
 #stEdit{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.st-field label{display:block;font-size:11px;text-transform:uppercase;color:#93c5fd;font-weight:700}.st-field input,.st-field textarea{width:100%}.st-field textarea{min-height:76px}
-#stImgPreview{max-height:140px;max-width:100%;border:2px solid #fbbf24;border-radius:6px;background:#fff;display:none;margin-top:6px}
-.ex-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:#0f172a}#exProgWrap{display:none;padding:10px;background:#111827;border:1px solid var(--line);border-radius:8px}
-#exBar{height:8px;background:#1e293b;border-radius:4px;overflow:hidden;margin:6px 0}#exBar>i{display:block;height:100%;width:0;background:var(--acc)}
-.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.plan-btn{padding:11px;text-align:left;border:1px solid #334155;border-radius:8px;background:#0f172a}.plan-btn:hover{border-color:#60a5fa;background:var(--acc-subtle)}.plan-btn b{display:block;color:#93c5fd;font-size:13.5px}.plan-btn small{color:#94a3b8;font-size:11.5px;font-weight:400}
-.ai-badge{font-size:11px;padding:4px 10px;border-radius:999px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;cursor:pointer}
-.ai-badge.connected{background:rgba(16,185,129,.14);color:#6ee7b7;border-color:#10b981}
-.ai-badge.warn{background:rgba(217,119,6,.16);color:#fcd34d;border-color:#d97706}
-.style-box{background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.st-field label{display:block;font-size:11px;text-transform:uppercase;color:#E8D3A5;font-weight:700}.st-field input,.st-field textarea{width:100%}.st-field textarea{min-height:76px}
+#stImgPreview{max-height:140px;max-width:100%;border:2px solid var(--acc);border-radius:6px;background:#fff;display:none;margin-top:6px}
+.ex-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--bg)}#exProgWrap{display:none;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#exBar{height:8px;background:var(--elev);border-radius:4px;overflow:hidden;margin:6px 0}#exBar>i{display:block;height:100%;width:0;background:var(--acc)}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.plan-btn{padding:11px;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.plan-btn:hover{border-color:var(--acc);background:var(--acc-subtle)}.plan-btn b{display:block;color:#E8D3A5;font-size:13.5px}.plan-btn small{color:var(--mut);font-size:11.5px;font-weight:400}
+.ai-badge{font-size:11px;padding:4px 10px;border-radius:999px;background:var(--elev);color:var(--ink-sec);border:1px solid var(--line-strong);cursor:pointer;transition:border-color .16s,background .16s}
+.ai-badge:hover{border-color:var(--acc);color:var(--ink)}
+.ai-badge.connected{background:rgba(46,139,87,.16);color:#86efac;border-color:#2e8b57}
+.ai-badge.warn{background:rgba(196,164,107,.14);color:#E8D3A5;border-color:#8c6e3b}
+.style-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
 @media(max-width:1180px){#ocMain:not(.no-src) .slide-grid.has-img{grid-template-columns:1fr}}
 @media(max-width:900px){
   body{height:auto;min-height:100vh}
@@ -413,7 +424,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <button id="founderAccessBtn" class="warn" type="button" style="display:none">👑 Founder’s Access</button>
   <button id="teacherAccessBtn" type="button" style="display:none">👩‍🏫 Teachers’ Access</button>
   <span id="accessState" class="note" style="display:none" aria-live="polite"></span>
-  <span id="ngRagStatus" class="note" style="color:#93c5fd"></span>
+  <span id="ngRagStatus" class="note" style="color:var(--acc-hover)"></span>
  <span id="aiModeBadge" class="ai-badge" title="Click to configure AI mode or test connection">⚙ Configure AI (Not Connected)</span>
  <input id="title" type="text" placeholder="Course title"><span id="status">No document</span>
  <button onclick="clearDoc()">Clear</button><button onclick="clearAllDocs()">Clear all</button><button onclick="lockApp()">🔒 Lock</button>
@@ -423,9 +434,9 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <button id="btnFigs" disabled>🖼 Figures</button><button id="btnTabs" disabled>📊 Tables</button><button onclick="$('helpDlg').showModal()">❓ Help</button>
 </header>
 <div id="libBar"></div>
-<div id="ngPrepBar" style="display:none;padding:6px 12px;background:#0f172a;border-bottom:1px solid var(--line);align-items:center;gap:10px;font-size:12px">
- <span id="ngPrepStage" style="color:#93c5fd;font-weight:600">Preparing lecture…</span>
- <div style="flex:1;height:6px;background:#1e293b;border-radius:4px;overflow:hidden"><div id="ngPrepFill" style="height:100%;width:0%;background:#2563eb;transition:width .25s ease"></div></div>
+<div id="ngPrepBar" style="display:none;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;gap:10px;font-size:12px">
+ <span id="ngPrepStage" style="color:var(--acc-hover);font-weight:600">Preparing lecture…</span>
+ <div style="flex:1;height:6px;background:var(--elev);border-radius:4px;overflow:hidden"><div id="ngPrepFill" style="height:100%;width:0%;background:var(--acc);transition:width .25s ease"></div></div>
  <span id="ngPrepMeta" class="note"></span>
  <button type="button" id="ngCancelPrepBtn" class="warn" style="padding:3px 8px">⏹ Cancel</button>
 </div>
@@ -440,7 +451,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   </div>
   <div id="secStrip"><div id="nav"><span class="note">Sections, Figures &amp; Tables appear here after upload.</span></div></div>
   <div id="scroll">
-   <div id="empty"><div style="font-size:36px;margin-bottom:8px">📄</div><p style="font-weight:600;color:#e2e8f0;margin:0 0 6px">No document selected</p><p style="margin:0;font-size:13px">Upload a PDF, PowerPoint (.pptx), or Word (.docx) file using the toolbar above to inspect pages, generate slides, or begin continuous teaching.</p></div>
+   <div id="empty"><div style="font-size:36px;margin-bottom:8px">📄</div><p style="font-weight:600;color:var(--ink);margin:0 0 6px">No document selected</p><p style="margin:0;font-size:13px">Upload a PDF, PowerPoint (.pptx), or Word (.docx) file using the toolbar above to inspect pages, generate slides, or begin continuous teaching.</p></div>
    <div id="wrap"><canvas id="cv"></canvas><div id="hl"></div><div class="tl" id="tl"></div><div id="prof"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#f5c9a0"/><path d="M12 30c0-14 10-20 20-20s20 6 20 20c-4-8-10-11-20-11s-16 3-20 11z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M26 46q6 5 12 0" stroke="#7c2d12" stroke-width="2" fill="none"/><path d="M14 62q18-14 36 0z" fill="#93c5fd"/></svg></div></div>
    <div id="docView"></div>
   </div>
@@ -470,7 +481,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
         • Or upload a <b>PowerPoint (.pptx)</b> deck to start slide-by-slide teaching immediately.<br>
         • Configure your <b>Anna GARRF AI</b> local engine or <b>Online API</b> settings via <b>⚙ Setup</b>.
        </div>
-       <p style="font-size:.78em;color:#cbd5e1;margin:0">Prof. Anna will highlight concepts, guide the live pointer, and answer student questions once a document is loaded.</p>
+       <p style="font-size:.78em;color:var(--ink-sec);margin:0">Prof. Anna will highlight concepts, guide the live pointer, and answer student questions once a document is loaded.</p>
       </div>
      </div>
     </div>
@@ -484,20 +495,20 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 <div id="toast"></div>
 
 <dialog id="timePlanDlg">
- <h3 style="margin:0 0 8px;color:#f1f5f9">⏱ Class Plan, AI Enrichment &amp; Teaching Style</h3>
- <div id="timePlanAnalysis" style="font-size:13.5px;line-height:1.55;background:#0f172a;border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"></div>
+ <h3 style="margin:0 0 8px;color:var(--ink)">⏱ Class Plan, AI Enrichment &amp; Teaching Style</h3>
+ <div id="timePlanAnalysis" style="font-size:13.5px;line-height:1.55;background:var(--doc);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"></div>
  <div class="style-box">
-  <b style="color:#93c5fd;font-size:13.5px">🇮🇳 Teaching Style</b>
+  <b style="color:var(--acc-hover);font-size:13.5px">🇮🇳 Teaching Style</b>
   <div class="row" style="font-size:12.5px;gap:14px;margin-top:5px">
-   <label style="cursor:pointer;color:#e2e8f0;font-weight:600"><input type="radio" name="indianStyle" value="yes" checked> 🇮🇳 Indian Classroom Style (Warm, Non-Verbatim)</label>
-   <label style="cursor:pointer;color:#cbd5e1"><input type="radio" name="indianStyle" value="no"> 🌍 International Academic Style</label>
+   <label style="cursor:pointer;color:var(--ink);font-weight:600"><input type="radio" name="indianStyle" value="yes" checked> 🇮🇳 Indian Classroom Style (Warm, Non-Verbatim)</label>
+   <label style="cursor:pointer;color:var(--ink-sec)"><input type="radio" name="indianStyle" value="no"> 🌍 International Academic Style</label>
   </div>
  </div>
  <div class="style-box">
-  <b style="color:#93c5fd;font-size:13.5px">🧠 AI Knowledge Depth</b>
+  <b style="color:var(--acc-hover);font-size:13.5px">🧠 AI Knowledge Depth</b>
   <div class="row" style="font-size:12.5px;gap:14px;margin-top:5px">
-   <label style="cursor:pointer;color:#fde68a;font-weight:600"><input type="radio" name="enrichMode" value="rich" checked> ✨ Enriched Masterclass (Uploaded Material + Extra Background, Intuition &amp; Real-World Examples)</label>
-   <label style="cursor:pointer;color:#cbd5e1"><input type="radio" name="enrichMode" value="strict"> 📄 Uploaded Material Focus</label>
+   <label style="cursor:pointer;color:#E8D3A5;font-weight:600"><input type="radio" name="enrichMode" value="rich" checked> ✨ Enriched Masterclass (Uploaded Material + Extra Background, Intuition &amp; Real-World Examples)</label>
+   <label style="cursor:pointer;color:var(--ink-sec)"><input type="radio" name="enrichMode" value="strict"> 📄 Uploaded Material Focus</label>
   </div>
  </div>
  <div class="row" style="margin-bottom:6px;font-size:12.5px">
@@ -512,8 +523,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 <!-- PART 4 OF 10 -->
 <div id="ocOverlay" class="ov"><div class="ov-box">
  <div id="ocTop">
-  <div id="ocProf" style="display:flex;align-items:center;gap:6px"><svg width="28" height="28" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#e8b896"/><path d="M12 28c0-13 9-18 20-18s20 5 20 18c-4-7-10-10-20-10s-16 3-20 10z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2.2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M25 46q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></svg><b id="ocFacultyName" style="color:#34d399">Prof. Anna</b></div>
-  <div style="flex:1;min-width:140px;text-align:center"><h2 id="ocPaperTitle" style="margin:0;font-size:14px;color:#34d399;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:#94a3b8"></small></div>
+  <div id="ocProf" style="display:flex;align-items:center;gap:6px"><svg width="28" height="28" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#e8b896"/><path d="M12 28c0-13 9-18 20-18s20 5 20 18c-4-7-10-10-20-10s-16 3-20 10z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2.2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M25 46q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></svg><b id="ocFacultyName" style="color:var(--acc-hover)">Prof. Anna</b></div>
+  <div style="flex:1;min-width:140px;text-align:center"><h2 id="ocPaperTitle" style="margin:0;font-size:14px;color:var(--acc-hover);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:var(--mut)"></small></div>
   <div class="row">
    <button id="ocStart" class="pri">🔊 Explain</button><button id="ocPrev">◀ Prev</button><button id="ocContinueBtn" class="pri">Continue ▶</button><button id="ocNext">Next ▶</button><button id="ocPause">⏸ Pause</button><button id="ocRepeatBtn" title="Repeat current slide">↻ Repeat</button><button id="ocStopBtn" title="Stop speaking">⏹ Stop</button>
    <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="ocAutoPlay"> Auto</label>
@@ -585,13 +596,13 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  </div>
  <div id="ocCaption"></div>
  <div id="ocAskBar"><span>✋ Raise Hand:</span><input id="ocQ" type="text" placeholder="Ask by text or voice: explain, compare, show figures, tables, equations, references…"><select id="ocVoiceLang" title="Voice language"><option value="en-IN">EN</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="kn-IN">ಕನ್ನಡ</option></select><button id="ocQGo" class="pri">Ask AI</button><button id="ocMic" title="Speak your question">🎤</button></div>
- <div id="ocQA"><h4 id="ocQATitle" style="margin:0 0 6px;color:#34d399">Answer</h4><div id="ocQABody" style="font-size:14.5px;line-height:1.55"></div><div class="row" style="margin-top:10px"><button id="ocQAResume" class="pri">▶ Resume Class</button><button onclick="stopSpeech();$('ocQA').classList.remove('on')">✕ Close</button></div></div>
- <div id="ocProgress"><span id="ocIdx">Slide 0/0</span><span id="ocTimerLbl" style="color:#fbbf24">⏱ 00:00</span><div id="ocBar"><i id="ocBarFill"></i></div><span id="ocStatus">Ready</span></div>
+ <div id="ocQA"><h4 id="ocQATitle" style="margin:0 0 6px;color:var(--acc-hover)">Answer</h4><div id="ocQABody" style="font-size:14.5px;line-height:1.55"></div><div class="row" style="margin-top:10px"><button id="ocQAResume" class="pri">▶ Resume Class</button><button onclick="stopSpeech();$('ocQA').classList.remove('on')">✕ Close</button></div></div>
+ <div id="ocProgress"><span id="ocIdx">Slide 0/0</span><span id="ocTimerLbl" style="color:#E8D3A5">⏱ 00:00</span><div id="ocBar"><i id="ocBarFill"></i></div><span id="ocStatus">Ready</span></div>
 </div></div>
 <div id="ocLoupe"><canvas id="ocLoupeCv" width="150" height="150"></canvas></div>
 
 <div id="studioOverlay" class="ov"><div class="ov-box">
- <div id="stTop"><h2 style="margin:0;font-size:15px;color:#34d399">🎬 Slide Studio</h2><select id="stModeSel"><option value="ug">UG</option><option value="pg">PG</option></select><select id="stThemeSel"><option value="chalk">Green Chalkboard</option><option value="dark">Dark Smartboard</option><option value="light">Light Whiteboard</option></select><div class="sp"></div><button id="stResetDeck">↻ Rebuild</button><button id="stPlayClass" class="pri">▶ Teach</button><button id="stGoExport" class="pri">🎥 Export</button><button onclick="stClose()">✕ Close</button></div>
+ <div id="stTop"><h2 style="margin:0;font-size:15px;color:var(--acc-hover)">🎬 Slide Studio</h2><select id="stModeSel"><option value="ug">UG</option><option value="pg">PG</option></select><select id="stThemeSel"><option value="chalk">Green Chalkboard</option><option value="dark">Dark Smartboard</option><option value="light">Light Whiteboard</option></select><div class="sp"></div><button id="stResetDeck">↻ Rebuild</button><button id="stPlayClass" class="pri">▶ Teach</button><button id="stGoExport" class="pri">🎥 Export</button><button onclick="stClose()">✕ Close</button></div>
  <div id="stBody">
   <div id="stList"><div class="row"><button id="stAddSlide" class="pri" style="flex:1">+ Add</button><button id="stDupSlide">⎘</button><button id="stDelSlide">🗑</button></div><div class="row"><button id="stMoveUp" style="flex:1">▲</button><button id="stMoveDn" style="flex:1">▼</button></div><div id="stSlideItems"></div></div>
   <div id="stEdit">
@@ -607,7 +618,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 
 <dialog id="customFacultyDlg" style="width:min(620px,95vw)">
  <div style="padding:14px">
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:#34d399">👨‍🏫 Custom Faculty</h3><button id="customFacultyClose">✕</button></div>
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:var(--acc-hover)">👨‍🏫 Custom Faculty</h3><button id="customFacultyClose">✕</button></div>
   <p class="note">Personalise the presenter. Upload one or more professor photographs or pose images. For best results, use filenames such as teach.png, listen.png, point.png, open.png and appreciate.png.</p>
   <label class="note" for="customFacultyName">Professor display name</label>
   <input id="customFacultyName" type="text" maxlength="60" placeholder="e.g. Prof. Annamdas" style="width:100%;margin:4px 0 10px">
@@ -619,7 +630,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 <dialog id="ocCorrectionsDlg" style="width:min(760px,96vw);max-height:90vh;overflow:auto">
  <div style="padding:14px">
   <div class="row" style="justify-content:space-between;align-items:center">
-   <h3 style="margin:0;color:#f1f5f9">✏️ Lecturer Corrections · Presentation Editor</h3>
+   <h3 style="margin:0;color:var(--ink)">✏️ Lecturer Corrections · Presentation Editor</h3>
    <button type="button" id="ocCorrectionsClose">✕</button>
   </div>
   <p class="note">Copy the current board text, paste or rewrite it below, and apply your corrections. The board updates immediately. Save the corrected presentation only when you are satisfied.</p>
@@ -651,7 +662,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 
 <dialog id="ocVisualDlg" style="width:min(760px,96vw);max-height:90vh;overflow:auto">
  <div style="padding:14px">
-  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:#34d399">🖼 Figure · Equation · Table Corrections</h3><button type="button" id="ocVisualClose">✕</button></div>
+  <div class="row" style="justify-content:space-between"><h3 style="margin:0;color:var(--acc-hover)">🖼 Figure · Equation · Table Corrections</h3><button type="button" id="ocVisualClose">✕</button></div>
   <p class="note">Select the item on the board, correct its caption or equation/table text, replace its image if needed, and adjust its displayed width and height. The original source file is not altered.</p>
   <label class="note" for="ocVisualText">Figure caption / equation / table content</label>
   <textarea id="ocVisualText" rows="5" style="width:100%;margin:4px 0 10px"></textarea>
@@ -670,48 +681,48 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  </div>
 </dialog>
 
-<dialog id="exportDlg"><h3 style="margin:0 0 10px;color:#f1f5f9">🎥 Export Lesson &amp; PowerPoint</h3>
- <div class="ex-card"><h4 style="margin:0 0 4px;color:#93c5fd">0. Editable PowerPoint Presentation (.pptx)</h4>
+<dialog id="exportDlg"><h3 style="margin:0 0 10px;color:var(--ink)">🎥 Export Lesson &amp; PowerPoint</h3>
+ <div class="ex-card"><h4 style="margin:0 0 4px;color:var(--acc-hover)">0. Editable PowerPoint Presentation (.pptx)</h4>
   <p class="note" style="margin:2px 0 6px">Exports structured slides with editable textboxes, tables, charts, flowcharts, and Prof. Anna speaker notes.</p>
   <div class="row" style="margin:6px 0"><label style="font-size:12px">Theme <select id="ngPptxThemeSel"><option value="garrf_institutional" selected>GARRF Institutional</option><option value="modern_academic">Modern Academic</option><option value="engineering_technical">Engineering Technical</option><option value="dark_classroom">Dark Classroom</option><option value="minimal_professional">Minimal Professional</option></select></label><button id="ngExportPptxDlgBtn" class="pri" disabled>📊 Download Editable .pptx</button></div>
  </div>
- <div class="ex-card"><h4 style="margin:0 0 4px;color:#e2e8f0">1. Classroom Video (.mp4 / .webm)</h4>
+ <div class="ex-card"><h4 style="margin:0 0 4px;color:var(--ink)">1. Classroom Video (.mp4 / .webm)</h4>
   <p class="note" style="margin:2px 0 6px">Includes oak-framed Green Board, non-verbatim AI bullets, added insights, diagrams &amp; 2× Prof. Anna beside the board.</p>
   <div class="row" style="margin:6px 0"><label style="font-size:12px">Voice <select id="exVoice"><option value="am_michael" selected>Michael (M)</option><option value="bm_george">George (UK M)</option><option value="af_heart">Heart (F)</option><option value="af_bella">Bella (F)</option><option value="bf_emma">Emma (UK F)</option></select></label><label style="font-size:12px">Deck <select id="exDeck"><option value="ug">UG</option><option value="pg">PG</option></select></label><label style="font-size:12px"><input type="checkbox" id="exUseKokoro" checked> Neural Voice</label></div>
   <button id="exRunVideo">🎬 Render Video</button></div>
- <div class="ex-card"><h4 style="margin:0 0 4px;color:#e2e8f0">2. Portable Offline HTML</h4><button id="exRunHtml">📦 Download HTML</button></div>
- <div class="ex-card"><h4 style="margin:0 0 4px;color:#e2e8f0">3. Notes &amp; Anki</h4><div class="row"><button id="exRunMd">📝 .md</button><button id="exRunCsv">🃏 .csv</button></div></div>
- <div id="exProgWrap"><div id="exStatus" style="font-size:12px;color:#cbd5e1">Starting…</div><div id="exBar"><i id="exBarFill"></i></div></div>
+ <div class="ex-card"><h4 style="margin:0 0 4px;color:var(--ink)">2. Portable Offline HTML</h4><button id="exRunHtml">📦 Download HTML</button></div>
+ <div class="ex-card"><h4 style="margin:0 0 4px;color:var(--ink)">3. Notes &amp; Anki</h4><div class="row"><button id="exRunMd">📝 .md</button><button id="exRunCsv">🃏 .csv</button></div></div>
+ <div id="exProgWrap"><div id="exStatus" style="font-size:12px;color:var(--ink-sec)">Starting…</div><div id="exBar"><i id="exBarFill"></i></div></div>
  <div class="row" style="margin-top:8px;justify-content:flex-end"><button onclick="$('exportDlg').close()">Close</button></div>
 </dialog>
 
-<dialog id="dlg"><form method="dialog"><h3 style="margin:0 0 10px;color:#f1f5f9;font-size:16px">⚙ AI Mode (Anna GARRF AI / Online API) &amp; 5-Pose Anna Setup</h3>
- <div style="padding:12px;background:#0f172a;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
-  <b style="color:#e2e8f0">👤 Prof. Anna 5 Gesture Files</b>
+<dialog id="dlg"><form method="dialog"><h3 style="margin:0 0 10px;color:var(--ink);font-size:16px">⚙ AI Mode (Anna GARRF AI / Online API) &amp; 5-Pose Anna Setup</h3>
+ <div style="padding:12px;background:var(--doc);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
+  <b style="color:var(--ink)">👤 Prof. Anna 5 Gesture Files</b>
   <p class="note" style="margin:4px 0 8px">Loads the five Prof. Anna pose assets from the application folder, or lets you upload custom replacement pictures stored locally in this browser.</p>
   <div class="row" style="gap:8px"><button type="button" onclick="$('teacherFilesInput').click()">📁 Upload / Replace Pictures</button><button type="button" id="resetTeacherBtn">↺ Reload Folder Poses</button><span id="teacherImgStatus" class="note">Verifying pose assets…</span></div>
  </div>
 
- <div style="padding:12px;background:#0f172a;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
+ <div style="padding:12px;background:var(--doc);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
   <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
-   <b style="color:#e2e8f0;font-size:14px">🧠 AI Execution Mode</b>
+   <b style="color:var(--ink);font-size:14px">🧠 AI Execution Mode</b>
    <select id="ngModeSelect" style="min-width:240px">
     <option value="online_api">☁ Online API (External Provider)</option>
     <option value="garrf_anna_ai">🧠 Anna GARRF AI (Anna GARRF 9B Local Engine)</option>
    </select>
   </div>
 
-  <div id="ngLocalPanel" style="display:none;padding:10px;background:#111827;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
-   <div style="font-weight:700;color:#e2e8f0;margin-bottom:6px">Anna GARRF AI · Hardware-Adaptive Local Engine</div>
+  <div id="ngLocalPanel" style="display:none;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
+   <div style="font-weight:700;color:var(--ink);margin-bottom:6px">Anna GARRF AI · Hardware-Adaptive Local Engine</div>
    <div class="row" style="gap:8px;margin-bottom:8px;flex-wrap:wrap">
-    <label style="flex:1;min-width:190px;font-size:12px;color:#cbd5e1">Optimization Preference
+    <label style="flex:1;min-width:190px;font-size:12px;color:var(--ink-sec)">Optimization Preference
      <select id="ngLocalPref" style="width:100%;margin-top:3px">
       <option value="balanced" selected>Balanced (Performance &amp; Quality)</option>
       <option value="fastest">Fastest Response</option>
       <option value="highest_quality">Highest Suitable Teaching Quality</option>
      </select>
     </label>
-    <label style="flex:1;min-width:210px;font-size:12px;color:#cbd5e1">Local Model Profile
+    <label style="flex:1;min-width:210px;font-size:12px;color:var(--ink-sec)">Local Model Profile
      <select id="ngLocalProfile" style="width:100%;margin-top:3px">
       <option value="auto" selected>Auto-Select Recommended Profile</option>
       <option value="anna-garrf-nano">Anna GARRF Lite (0.8B)</option>
@@ -724,8 +735,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
     </label>
    </div>
    <div id="ngLocalStatusBox" class="note" style="line-height:1.5;margin-bottom:6px">Checking local hardware and model profiles…</div>
-   <details id="ngLocalTechDetails" style="font-size:11.5px;color:#cbd5e1;border-top:1px solid var(--line);padding-top:6px">
-    <summary style="cursor:pointer;color:#93c5fd;font-weight:600">Advanced Hardware, Model Compatibility &amp; Benchmark</summary>
+   <details id="ngLocalTechDetails" style="font-size:11.5px;color:var(--ink-sec);border-top:1px solid var(--line);padding-top:6px">
+    <summary style="cursor:pointer;color:var(--acc-hover);font-weight:600">Advanced Hardware, Model Compatibility &amp; Benchmark</summary>
     <div id="ngProfileTable" style="margin:6px 0;overflow:auto;max-height:165px"></div>
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
      <button type="button" id="ngBenchmarkBtn">⏱ Run Quick Benchmark</button>
@@ -734,8 +745,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
    </details>
   </div>
 
-  <div id="ngOnlinePanel" style="padding:10px;background:#111827;border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
-   <label class="note" style="display:block;color:#cbd5e1;font-weight:600" for="ngOnlineProvider">AI Provider</label>
+  <div id="ngOnlinePanel" style="padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-bottom:10px">
+   <label class="note" style="display:block;color:var(--ink-sec);font-weight:600" for="ngOnlineProvider">AI Provider</label>
    <select id="ngOnlineProvider" style="width:100%;margin:4px 0 8px">
     <option value="">Select an AI provider…</option>
     <option value="gemini">Google Gemini</option>
@@ -744,23 +755,23 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
     <option value="openrouter">OpenRouter</option>
     <option value="custom_openai">Custom OpenAI-Compatible</option>
    </select>
-   <label class="note" style="display:block;color:#cbd5e1;font-weight:600" for="ngOnlineModel">Model Identifier</label>
+   <label class="note" style="display:block;color:var(--ink-sec);font-weight:600" for="ngOnlineModel">Model Identifier</label>
    <input id="ngOnlineModel" type="text" list="ngModelSuggestions" placeholder="Select or enter a model" autocomplete="off" style="width:100%;margin:4px 0 8px">
    <datalist id="ngModelSuggestions"></datalist>
    <div id="ngOnlineBaseWrap" style="display:none">
-    <label class="note" style="display:block;color:#cbd5e1;font-weight:600" for="ngOnlineBaseUrl">Custom API Endpoint (Base URL)</label>
+    <label class="note" style="display:block;color:var(--ink-sec);font-weight:600" for="ngOnlineBaseUrl">Custom API Endpoint (Base URL)</label>
     <input id="ngOnlineBaseUrl" type="url" placeholder="Enter API base URL (e.g. https://.../v1)" autocomplete="off" style="width:100%;margin:4px 0 8px">
    </div>
-   <label class="note" style="display:block;color:#cbd5e1;font-weight:600" for="ngOnlineKey">API Key <span style="color:#94a3b8;font-weight:400">(session memory only — never stored)</span></label>
+   <label class="note" style="display:block;color:var(--ink-sec);font-weight:600" for="ngOnlineKey">API Key <span style="color:var(--mut);font-weight:400">(session memory only — never stored)</span></label>
    <input id="ngOnlineKey" type="password" autocomplete="new-password" placeholder="Enter your API key" style="width:100%;margin:4px 0 8px">
-   <label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#cbd5e1;cursor:pointer">
+   <label style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--ink-sec);cursor:pointer">
     <input id="ngOnlineConsent" type="checkbox" style="margin-top:2px">
     <span>I consent to sending uploaded document excerpts and questions to the selected external AI provider.</span>
    </label>
   </div>
 
   <div class="row" style="justify-content:space-between;align-items:center;margin:8px 0 8px;flex-wrap:wrap;gap:8px">
-   <label style="font-size:12px;color:#cbd5e1">Lecture Preparation Strategy
+   <label style="font-size:12px;color:var(--ink-sec)">Lecture Preparation Strategy
     <select id="ngPrepStrategy" style="margin-left:6px">
      <option value="fully_prepared" selected>Fully Prepared (Default — Uninterrupted Teaching)</option>
      <option value="balanced">Balanced (Scripts Prepared + Audio Prefetch)</option>
@@ -790,7 +801,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 </dialog>
 
 <dialog id="teacherAccessDlg" class="access-dialog">
- <h3 style="margin-top:0;color:#34d399">👩‍🏫 Teachers’ Access</h3>
+ <h3 style="margin-top:0;color:var(--acc-hover)">👩‍🏫 Teachers’ Access</h3>
  <p class="note">Enter your own Cloudflare Worker URL. It will remain saved in this browser on this computer until you remove or replace it.</p>
  <label class="note" for="teacherWorkerUrl">Your Cloudflare Worker URL</label>
  <input id="teacherWorkerUrl" class="access-input" type="text" placeholder="https://your-worker.workers.dev/" autocomplete="url">
@@ -801,8 +812,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 </dialog>
 
 <dialog id="helpDlg"><div style="padding:12px">
- <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;color:#f1f5f9">❓ Help — Anna GARRF AI</h3><button onclick="$('helpDlg').close()">✕</button></div>
- <ul style="font-size:13px;line-height:1.6;color:#cbd5e1;padding-left:18px;margin:0">
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;color:var(--ink)">❓ Help — Anna GARRF AI</h3><button onclick="$('helpDlg').close()">✕</button></div>
+ <ul style="font-size:13px;line-height:1.6;color:var(--ink-sec);padding-left:18px;margin:0">
   <li><b>AI Modes (Two Options)</b>: Open <b>AI &amp; Picture Setup</b> to choose either <b>Anna GARRF AI</b> (integrated local engine on capable institutional machines) or <b>Online API</b> (with explicit consent and session-only API keys).</li>
   <li><b>Document &amp; Slide Teaching</b>: Upload a PDF or Word document to generate structured slides and export an editable <code>.pptx</code> file, or upload an existing <code>.pptx</code> deck for continuous Prof. Anna classroom teaching.</li>
   <li><b>5 Anna Poses</b>: Loads <code>anna.png</code>, <code>anna_attention.jpeg</code>, <code>anna_thumbs.jpeg</code>, <code>anna_point.jpeg</code>, and <code>anna_open.jpeg</code>, or custom uploaded portraits saved locally in your browser.</li>
@@ -1642,7 +1653,7 @@ function adaptiveRetrieve(q,sc,task){
  return arr.sort((a,b)=>b.rerank-a.rerank).slice(0,task.complexity==='multi-hop'?18:12);
 }
 function libRegister(meta){const e={id:'d'+(++LIBID),name:meta.name,size:meta.size,kind:S.kind,pdf:S.pdf,pdfBytes:meta.pdfBytes||null,sourceBytes:meta.sourceBytes||null,imgDataUrls:meta.imgDataUrls||null,pages:S.pages,doc:S.doc,html:S.kind==='docx'?$('docView').innerHTML:'',page:1,title:S.doc.title||meta.name,customDecks:null,theme:'chalk'};e.chunks=kbChunksFor(e);LIB.push(e);LIBACT=LIB.length-1;kbRebuild();renderLib();StudioDB.save(e)}
-function renderLib(){const b=$('libBar');if(!LIB.length){b.className='';b.innerHTML='';return}b.className='on';b.innerHTML='<b style="color:#34d399">📚 Library ('+LIB.length+')</b>'+LIB.map((e,i)=>'<span class="libchip'+(i===LIBACT?' act':'')+'" onclick="activateDoc('+i+')">'+esc(shortenLabel(e.title,34))+' <button onclick="event.stopPropagation();removeDoc('+i+')">✕</button></span>').join('')}
+function renderLib(){const b=$('libBar');if(!LIB.length){b.className='';b.innerHTML='';return}b.className='on';b.innerHTML='<b style="color:var(--acc-hover)">📚 Library ('+LIB.length+')</b>'+LIB.map((e,i)=>'<span class="libchip'+(i===LIBACT?' act':'')+'" onclick="activateDoc('+i+')">'+esc(shortenLabel(e.title,34))+' <button onclick="event.stopPropagation();removeDoc('+i+')">✕</button></span>').join('')}
 async function activateDoc(i,force,keepSpeech=false){
   const e=LIB[i];if(!e||(!force&&LIBACT===i))return;
   if(!keepSpeech)stopSpeech();

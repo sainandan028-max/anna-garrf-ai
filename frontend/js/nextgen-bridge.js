@@ -183,10 +183,10 @@
     const hwLine = `${escTxt(s.os || "")} · ${escTxt(s.cpu_model || "CPU")} (${s.cpu_physical_cores || "?"}C/${s.cpu_logical_threads || "?"}T) · RAM ${s.available_ram_gb ?? "?"}/${s.system_ram_gb ?? "?"} GB · GPU: ${s.gpu_name ? escTxt(s.gpu_name) + (s.gpu_is_integrated ? " (Integrated)" : ` (${s.available_vram_gb}/${s.vram_gb} GB VRAM)`) : "CPU-only"}`;
     const recSummary = escTxt(s.recommendation_summary || "");
     if (s.ready) {
-      box.innerHTML = `<span style="color:#10b981;font-weight:700">✔ Ready · ${escTxt(s.model_profile)}</span> on ${escTxt(s.device_label)}<br><span style="color:#94a3b8">${hwLine}</span><br><span style="color:#cbd5e1">${recSummary}</span>`;
+      box.innerHTML = `<span style="color:#10b981;font-weight:700">✔ Ready · ${escTxt(s.model_profile)}</span> on ${escTxt(s.device_label)}<br><span style="color:var(--mut)">${hwLine}</span><br><span style="color:var(--ink-sec)">${recSummary}</span>`;
     } else {
       const issues = escTxt((s.issues || []).join(" "));
-      box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Setup Required</span> · Selected: <b>${escTxt(s.model_profile)}</b><br><span style="color:#94a3b8">${hwLine}</span><br><span style="color:#cbd5e1">${recSummary}</span><br><span style="color:#cbd5e1">${issues}</span><br><span style="color:#94a3b8">Use <b>Online API</b> mode or prepare the recommended local profile with explicit download approval.</span>`;
+      box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Setup Required</span> · Selected: <b>${escTxt(s.model_profile)}</b><br><span style="color:var(--mut)">${hwLine}</span><br><span style="color:var(--ink-sec)">${recSummary}</span><br><span style="color:var(--ink-sec)">${issues}</span><br><span style="color:var(--mut)">Use <b>Online API</b> mode or prepare the recommended local profile with explicit download approval.</span>`;
     }
 
     // Update profile dropdown labels & table honestly
@@ -230,7 +230,7 @@
       NG.localStatus = null;
       const box = g("ngLocalStatusBox");
       if (box) {
-        box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Direct HTML Access Detected</span><br><span style="color:#cbd5e1">Basic PDF Reading works offline in this file. For Anna GARRF AI or AI Teaching, launch the local server or visit <a href="${NG.hostedAppUrl}" target="_blank" rel="noopener" style="color:#93c5fd">${NG.hostedAppUrl}</a>.</span>`;
+        box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Direct HTML Access Detected</span><br><span style="color:var(--ink-sec)">Basic PDF Reading works offline in this file. For Anna GARRF AI or AI Teaching, launch the local server or visit <a href="${NG.hostedAppUrl}" target="_blank" rel="noopener" style="color:var(--acc-hover)">${NG.hostedAppUrl}</a>.</span>`;
       }
       updateBadges();
       return;
@@ -252,7 +252,7 @@
         NG.localStatus = null;
         const box = g("ngLocalStatusBox");
         if (box) {
-          box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Local Engine Companion Not Reachable</span><br><span style="color:#cbd5e1">Render handles hosted services and Online API. To execute local models on your own CPU/GPU, start the local companion on <code>${NG.localCompanionUrl}</code>, or switch to <b>Online API</b>.</span>`;
+          box.innerHTML = `<span style="color:#f59e0b;font-weight:700">⚠ Local Engine Companion Not Reachable</span><br><span style="color:var(--ink-sec)">Render handles hosted services and Online API. To execute local models on your own CPU/GPU, start the local companion on <code>${NG.localCompanionUrl}</code>, or switch to <b>Online API</b>.</span>`;
         }
         updateBadges();
       }
@@ -313,7 +313,7 @@
       }
     }
     out.textContent = "Testing connection…";
-    out.style.color = "#93c5fd";
+    out.style.color = "#E8D3A5";
     try {
       const res = await apiFetch("/api/providers/test", {
         method: "POST",
@@ -383,7 +383,7 @@
         const ts = g("ngTestStatus");
         if (ts) {
           ts.textContent = NG.onlineProvider ? "Connection not tested." : "Select an AI provider.";
-          ts.style.color = "#94a3b8";
+          ts.style.color = "#A99D88";
         }
         syncDialogFromState();
       });
@@ -475,7 +475,7 @@
     const badge = g("ngRagStatus");
     if (badge) {
       badge.textContent = `Processing ${file.name}…`;
-      badge.style.color = "#93c5fd";
+      badge.style.color = "#E8D3A5";
     }
     const fd = new FormData();
     fd.append("file", file);
