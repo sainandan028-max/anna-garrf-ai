@@ -14,10 +14,16 @@ def sanitize_session_id(session_id: str) -> str:
     return cleaned[:64] or "default"
 
 
+def sanitize_asset_id(asset_id: str) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", asset_id or "")
+    return cleaned[:96] or "asset"
+
+
 @dataclass
 class SessionWorkspace:
     documents: dict[str, DocumentIR] = field(default_factory=dict)
     chunks: list[DocumentChunk] = field(default_factory=list)
+    assets: dict[str, dict[str, tuple[bytes, str]]] = field(default_factory=dict)  # doc_id -> {asset_id -> (bytes, mime)}
     last_accessed: float = field(default_factory=time.time)
 
 
@@ -41,14 +47,42 @@ class SessionDocumentStore:
             self._evict_expired_locked()
             return before - len(self._sessions)
 
-    def add_document(self, session_id: str, doc: DocumentIR, chunks: list[DocumentChunk]) -> None:
+    def add_document(
+        self,
+        session_id: str,
+        doc: DocumentIR,
+        chunks: list[DocumentChunk],
+        visual_assets: dict[str, tuple[bytes, str]] | None = None,
+    ) -> None:
         sid = sanitize_session_id(session_id)
+        doc_assets: dict[str, tuple[bytes, str]] = {}
+        if visual_assets:
+            for k, val in visual_assets.items():
+                doc_assets[sanitize_asset_id(k)] = val
+        for p in doc.pages:
+            for im in p.images:
+                if im.asset_id and sanitize_asset_id(im.asset_id) in doc_assets:
+                    aid = sanitize_asset_id(im.asset_id)
+                    im.asset_id = aid
+                    im.asset_url = f"/api/documents/{sid}/{doc.doc_id}/visual/{aid}"
         with self._lock:
             self._evict_expired_locked()
             ws = self._sessions.setdefault(sid, SessionWorkspace())
             ws.documents[doc.doc_id] = doc
             ws.chunks.extend(chunks)
+            if doc_assets:
+                ws.assets[doc.doc_id] = doc_assets
             ws.last_accessed = time.time()
+
+    def get_visual_asset(self, session_id: str, doc_id: str, asset_id: str) -> tuple[bytes, str] | None:
+        sid = sanitize_session_id(session_id)
+        aid = sanitize_asset_id(asset_id)
+        with self._lock:
+            ws = self._sessions.get(sid)
+            if not ws:
+                return None
+            ws.last_accessed = time.time()
+            return ws.assets.get(doc_id, {}).get(aid)
 
     def list_documents(self, session_id: str) -> list[DocumentIR]:
         sid = sanitize_session_id(session_id)
@@ -80,6 +114,7 @@ class SessionDocumentStore:
                 return False
             del ws.documents[doc_id]
             ws.chunks = [c for c in ws.chunks if c.doc_id != doc_id]
+            ws.assets.pop(doc_id, None)
             return True
 
     def delete_session(self, session_id: str) -> bool:

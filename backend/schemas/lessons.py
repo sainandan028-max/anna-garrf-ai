@@ -61,6 +61,9 @@ class VisualElement(BaseModel):
     content: str = ""
     rows: list[list[str]] = Field(default_factory=list)
     bbox: Optional[BoundingBox] = None
+    asset_url: str = ""
+    caption: str = ""
+    page_or_slide: Optional[int] = None
 
 
 class PointerTarget(BaseModel):

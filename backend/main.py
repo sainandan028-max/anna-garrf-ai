@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .config import ASSETS_DIR, FRONTEND_DIR, MODEL_PROFILES, NANDU_DIR, settings
-from .documents.extractor import DocumentExtractionError, MAX_UPLOAD_BYTES, extract_document
+from .documents.extractor import DocumentExtractionError, MAX_UPLOAD_BYTES, extract_document, extract_document_with_assets
 from .documents.session_store import document_store
 from .local_ai.benchmark import run_lightweight_benchmark
 from .local_ai.model_config import GARRF_ANNA_9B_PROFILE, OptimizationPreference
@@ -345,10 +345,19 @@ async def upload_document(
             f"Uploaded file exceeds maximum allowed size ({MAX_UPLOAD_BYTES // (1024 * 1024)} MB).",
             413,
         )
-    doc_ir = extract_document(raw, file.filename or "upload.pdf")
+    doc_ir, visual_assets = extract_document_with_assets(raw, file.filename or "upload.pdf")
     chunks = chunk_document(doc_ir)
-    document_store.add_document(session_id, doc_ir, chunks)
+    document_store.add_document(session_id, doc_ir, chunks, visual_assets=visual_assets)
     return UploadResponse(session_id=session_id, document=doc_ir, chunk_count=len(chunks))
+
+
+@app.get("/api/documents/{session_id}/{doc_id}/visual/{asset_id}")
+async def get_document_visual_asset(session_id: str, doc_id: str, asset_id: str) -> Response:
+    found = document_store.get_visual_asset(session_id, doc_id, asset_id)
+    if not found:
+        raise HTTPException(status_code=404, detail="Visual asset not found.")
+    raw_bytes, media_type = found
+    return Response(content=raw_bytes, media_type=media_type or "image/png")
 
 
 @app.get("/api/documents/{session_id}")
@@ -505,7 +514,12 @@ async def export_pptx(req: ExportPptxRequest):
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     logo = KALAM_LOGO if KALAM_LOGO.exists() else None
-    pptx_bytes, _ = export_lesson_to_pptx(lesson, theme_override=req.theme, logo_path=logo)
+    pptx_bytes, _ = export_lesson_to_pptx(
+        lesson,
+        theme_override=req.theme,
+        logo_path=logo,
+        asset_lookup=document_store.get_visual_asset,
+    )
     safe_title = "".join(c if c.isalnum() or c in "-_" else "_" for c in lesson.lesson_title)[:48] or "Anna_GARRF_Lesson"
     return Response(
         content=pptx_bytes,

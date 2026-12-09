@@ -31,6 +31,20 @@ class DocumentImageInfo(BaseModel):
     bbox: Optional[BoundingBox] = None
     width: Optional[float] = None
     height: Optional[float] = None
+    kind: Literal["raster", "vector_diagram", "figure_region", "slide_image", "diagram_group"] = "raster"
+    caption: str = ""
+    asset_id: str = ""
+    asset_url: str = ""
+
+
+class DocumentChartInfo(BaseModel):
+    chart_index: int
+    page_or_slide: int
+    title: str = ""
+    chart_type: Literal["bar", "line", "column"] = "column"
+    categories: list[str] = Field(default_factory=list)
+    series_name: str = "Values"
+    values: list[float] = Field(default_factory=list)
 
 
 class DocumentPageOrSlide(BaseModel):
@@ -43,6 +57,8 @@ class DocumentPageOrSlide(BaseModel):
     tables: list[DocumentTable] = Field(default_factory=list)
     equations: list[DocumentEquation] = Field(default_factory=list)
     images: list[DocumentImageInfo] = Field(default_factory=list)
+    charts: list[DocumentChartInfo] = Field(default_factory=list)
+    diagram_groups: list[list[str]] = Field(default_factory=list)
     needs_ocr: bool = False
 
 

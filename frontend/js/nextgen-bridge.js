@@ -32,6 +32,7 @@
     uploadedDocs: new Map(), // filename -> { doc_id, file_type, title }
     uploadedFiles: new Map(), // filename -> File
     syncedDocsByTarget: new Map(), // targetKey -> Set(docKey)
+    visualAssetCache: new Map(), // key -> resolved data/asset URL
     activeFilename: null,
     activeDocId: null,
     activeLesson: null,
@@ -507,6 +508,7 @@
         });
         NG.activeDocId = data.document.doc_id;
         NG.activeLesson = null;
+        NG.visualAssetCache.clear();
         if (window.AnnaTeachingController) {
           window.AnnaTeachingController.lesson = null;
           window.AnnaTeachingController.preparedSlides = [];
@@ -744,6 +746,91 @@
     }
   }
 
+  async function resolveVisualAsset(slide, ve) {
+    if (!ve) return "";
+    if (ve.data_url) return ve.data_url;
+    const key = `${NG.activeDocId || "doc"}::${slide?.slide_id || "sl"}::${ve.element_id || ""}`;
+    if (NG.visualAssetCache.has(key)) return NG.visualAssetCache.get(key);
+
+    if (ve.asset_url) {
+      const fullUrl = /^https?:|^data:/.test(ve.asset_url) ? ve.asset_url : apiUrl(ve.asset_url);
+      NG.visualAssetCache.set(key, fullUrl);
+      return fullUrl;
+    }
+
+    const pgNum = ve.page_or_slide || (slide?.source_refs && slide.source_refs[0]) || 1;
+    // Try browser PDF.js normalized bbox crop (handles both raster images & vector diagrams on Render/local)
+    if (ve.bbox && window.S && window.S.kind === "pdf" && window.S.pdf && typeof window.cropPageRegion === "function") {
+      try {
+        const P = (window.S.pages && window.S.pages[pgNum]) || { W: 612, H: 792 };
+        const rect = {
+          x: Math.max(0, ve.bbox.x0 * P.W),
+          y: Math.max(0, ve.bbox.y0 * P.H),
+          w: Math.max(20, (ve.bbox.x1 - ve.bbox.x0) * P.W),
+          h: Math.max(20, (ve.bbox.y1 - ve.bbox.y0) * P.H),
+        };
+        const cropped = await window.cropPageRegion(pgNum, rect, 10, 2.2);
+        if (cropped) {
+          NG.visualAssetCache.set(key, cropped);
+          return cropped;
+        }
+      } catch {}
+    }
+
+    // Try matching figure/slide image extracted in S.doc.figs (for PPTX/PDF fallback)
+    if (window.S && window.S.doc && Array.isArray(window.S.doc.figs)) {
+      const cap = (ve.caption || ve.title || "").toLowerCase();
+      const figMatch =
+        window.S.doc.figs.find((f) => f.page === pgNum && cap && (f.text || "").toLowerCase().includes(cap.slice(0, 12))) ||
+        window.S.doc.figs.find((f) => f.page === pgNum);
+      if (figMatch) {
+        try {
+          const url = figMatch.dataUrl || (typeof window.smartMediaCrop === "function" ? await window.smartMediaCrop(figMatch) : "");
+          if (url) {
+            NG.visualAssetCache.set(key, url);
+            return url;
+          }
+        } catch {}
+      }
+    }
+    return "";
+  }
+  window.ngResolveVisualAsset = resolveVisualAsset;
+
+  window.ngSyncEditedSlideFromOC = async (idx, ocSlide) => {
+    const ctrl = window.AnnaTeachingController;
+    if (!ctrl || !ctrl.hasActiveLesson()) return;
+    const target = ctrl.lesson.slides[idx];
+    if (!target || !ocSlide) return;
+    target.title = ocSlide.title || target.title;
+    target.visible_bullets = Array.isArray(ocSlide.bullets) ? [...ocSlide.bullets] : target.visible_bullets;
+    target.practical_example = ocSlide.insight ?? target.practical_example;
+    target.understanding_question = ocSlide.tip ?? target.understanding_question;
+    target.teacher_narration = ocSlide.narration || target.teacher_narration;
+    target.speaker_notes = ocSlide.narration || target.speaker_notes;
+    target.narration_segments = (target.visible_bullets || []).map((b, bi) => ({
+      segment_id: `${target.slide_id}_edit_seg${bi + 1}`,
+      spoken_text: b,
+      target_element_id: `${target.slide_id}_b${bi + 1}`,
+      pose: bi % 2 === 0 ? "point" : "explain",
+      pause_ms: 250,
+    }));
+    ctrl.preparedSlides[idx] = null;
+    if (idx === ctrl.slideIdx) {
+      await ctrl.renderCurrentSlide();
+    }
+    try {
+      await apiFetch(
+        `/api/lessons/${encodeURIComponent(SESSION_ID)}/${encodeURIComponent(ctrl.lesson.lesson_id)}/slides/${encodeURIComponent(target.slide_id)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(target),
+        }
+      );
+    } catch {}
+  };
+
   function wireClassroomAndExportButtons() {
     const startBtn = g("ngStartTeachingBtn");
     if (startBtn) startBtn.addEventListener("click", startIntelligentTeaching);
@@ -835,12 +922,76 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
-            ctrl().nextSlide();
+            ctrl().continueTeaching();
           }
         },
         true
       );
     }
+
+    const ocAutoPlay = g("ocAutoPlay");
+    if (ocAutoPlay) {
+      ocAutoPlay.addEventListener(
+        "change",
+        (e) => {
+          if (ctrl() && ctrl().hasActiveLesson()) {
+            e.stopImmediatePropagation();
+            ctrl().onAutoToggle(Boolean(ocAutoPlay.checked));
+          }
+        },
+        true
+      );
+    }
+
+    const ocReEnrichBtn = g("ocReEnrichBtn");
+    if (ocReEnrichBtn) {
+      ocReEnrichBtn.addEventListener(
+        "click",
+        async (e) => {
+          if (ctrl() && ctrl().hasActiveLesson()) {
+            e.stopImmediatePropagation();
+            const drop = g("ocToolsDrop");
+            if (drop) drop.classList.remove("on");
+            const sl = ctrl().lesson.slides[ctrl().slideIdx];
+            if (!sl) return;
+            try {
+              const res = await apiFetch("/api/lessons/regenerate-slide", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  session_id: SESSION_ID,
+                  lesson_id: ctrl().lesson.lesson_id,
+                  slide_id: sl.slide_id,
+                  config: hasConfiguredAI() ? buildProviderConfig() : null,
+                  allow_deterministic_fallback: true,
+                }),
+              });
+              if (res.ok) {
+                const updated = await res.json();
+                ctrl().lesson.slides[ctrl().slideIdx] = updated;
+                ctrl().preparedSlides[ctrl().slideIdx] = null;
+                ctrl()._syncLegacyOCSlides();
+                await ctrl().playFrom(ctrl().slideIdx, 0);
+                if (typeof window.toast === "function") window.toast("✔ Slide re-generated via AI.");
+              }
+            } catch (err) {
+              if (typeof window.toast === "function") window.toast("Slide regenerate error: " + err.message);
+            }
+          }
+        },
+        true
+      );
+    }
+
+    const ocMaxBtn = g("ocMaxBtn");
+    if (ocMaxBtn) {
+      ocMaxBtn.addEventListener("click", () => {
+        setTimeout(() => ctrl()?.fitBoardContent(), 140);
+      });
+    }
+    document.addEventListener("fullscreenchange", () => {
+      setTimeout(() => ctrl()?.fitBoardContent(), 140);
+    });
 
     const ocRepeatBtn = g("ocRepeatBtn");
     if (ocRepeatBtn) {

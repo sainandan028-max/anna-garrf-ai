@@ -1,4 +1,4 @@
-/* Anna GARRF AI — Milestone 5 & 6 Continuous Teaching, Avatar Sync & Student Q&A State Machine */
+/* Anna GARRF AI — Milestone 5 & 6 Continuous Teaching, Visual Fitting, Playback & Student Q&A */
 (() => {
   const POSE_TO_ANNA_KEY = {
     welcome: "open",
@@ -21,16 +21,16 @@
       .replace(/"/g, "&quot;");
   }
 
-  function renderChartSvg(chart) {
+  function renderChartSvg(chart, elementId = "chart-0") {
     if (!chart || !Array.isArray(chart.categories) || !chart.categories.length) return "";
     const vals = (chart.values || []).map((v) => Number(v) || 0);
     const maxV = Math.max(1, ...vals.map((v) => Math.abs(v)));
     const w = 360;
-    const h = 165;
+    const h = 158;
     const padL = 32;
-    const padB = 34;
+    const padB = 32;
     const innerW = w - padL - 12;
-    const innerH = h - padB - 20;
+    const innerH = h - padB - 18;
     const count = chart.categories.length;
     const step = innerW / Math.max(1, count);
 
@@ -68,9 +68,9 @@
       .join("");
 
     return `
-      <div class="ng-visual-card" data-el-id="chart-0">
+      <div class="ng-visual-card" data-el-id="${escHtml(elementId)}">
         <div class="ng-visual-title">📊 ${escHtml(chart.title || chart.series_name || "Data Chart")}</div>
-        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:190px;display:block">
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:175px;display:block">
           <line x1="${padL}" y1="16" x2="${padL}" y2="${16 + innerH}" stroke="#64748b" stroke-width="1"/>
           <line x1="${padL}" y1="${16 + innerH}" x2="${w - 8}" y2="${16 + innerH}" stroke="#64748b" stroke-width="1"/>
           ${shapes}
@@ -87,11 +87,13 @@
       this.slideIdx = 0;
       this.segmentIdx = 0;
       this.playToken = 0;
+      this.renderToken = 0;
       this.activeAudio = null;
       this.advanceTimer = null;
       this.silentTimer = null;
       this.prefetchCache = new Map();
       this.interruptedAt = null;
+      window.addEventListener("resize", () => this.fitBoardContent());
     }
 
     _setState(next) {
@@ -101,7 +103,7 @@
         const labels = {
           idle: "Ready",
           preparing: "Preparing lesson narration…",
-          speaking: "Prof. Anna Teaching…",
+          speaking: document.getElementById("ocAutoPlay")?.checked ? "Auto-Playing…" : "Prof. Anna Teaching…",
           paused: "Paused",
           listening: "Listening to student question…",
           answering: "Answering student question…",
@@ -110,6 +112,10 @@
           error: "Playback notice",
         };
         badge.textContent = labels[next] || next;
+      }
+      const pauseBtn = document.getElementById("ocPause");
+      if (pauseBtn) {
+        pauseBtn.textContent = next === "paused" ? "▶ Resume" : "⏸ Pause";
       }
       document.body.dataset.ngPlaybackState = next;
     }
@@ -151,7 +157,6 @@
         } catch {}
       }
       if (typeof window.stopSpeech === "function") {
-        // Sync baseline speech token cleanly without touching OC state unexpectedly
         window.speakTok = (window.speakTok || 0) + 1;
       }
       this.applyAvatarPose("idle", false, null);
@@ -167,6 +172,7 @@
       this.sessionId = sessionId;
       this.slideIdx = 0;
       this.segmentIdx = 0;
+      this.interruptedAt = null;
       this.prefetchCache.clear();
       this._setState("preparing");
 
@@ -193,6 +199,12 @@
 
       this._syncLegacyOCSlides();
       this._setState("idle");
+      this._prefetchSlideVisuals(0);
+      if (lesson.preparation_strategy === "fully_prepared") {
+        for (let i = 1; i < Math.min(lesson.slides.length, 6); i++) {
+          this._prefetchSlideVisuals(i);
+        }
+      }
     }
 
     _syncLegacyOCSlides() {
@@ -212,7 +224,109 @@
       window.OC.indianStyle = this.lesson.teaching_style !== "international";
     }
 
-    openClassroomAndStart(startTeaching = true) {
+    async _prefetchSlideVisuals(idx) {
+      if (!this.hasActiveLesson() || idx < 0 || idx >= this.lesson.slides.length) return;
+      if (typeof window.ngResolveVisualAsset !== "function") return;
+      const sl = this.lesson.slides[idx];
+      for (const ve of sl.visual_elements || []) {
+        if (ve.kind === "image" && !ve.data_url) {
+          window.ngResolveVisualAsset(sl, ve).catch(() => null);
+        }
+      }
+    }
+
+    async _resolveSlideVisuals(sl) {
+      const resolved = new Map();
+      const imgEls = (sl.visual_elements || []).filter((ve) => ve.kind === "image");
+      for (const ve of imgEls) {
+        let src = ve.data_url || ve.asset_url || "";
+        if (typeof window.ngResolveVisualAsset === "function") {
+          try {
+            const best = await window.ngResolveVisualAsset(sl, ve);
+            if (best) src = best;
+          } catch {}
+        }
+        if (src) {
+          ve.data_url = src;
+          resolved.set(ve.element_id, src);
+        }
+      }
+      return resolved;
+    }
+
+    fitBoardContent() {
+      const board = document.getElementById("ocBoard");
+      const ov = document.getElementById("ocOverlay");
+      if (!board || !ov || !ov.classList.contains("on")) return;
+
+      board.classList.remove("ng-fit-compact", "ng-fit-ultra");
+      const drawCv = document.getElementById("ocDrawCv");
+      if (drawCv) {
+        drawCv.width = 0;
+        drawCv.height = 0;
+      }
+      const frames = [...board.querySelectorAll(".ng-img-frame")];
+      const svgs = [...board.querySelectorAll(".ng-visual-card svg")];
+      const resetFrames = (vh) => {
+        frames.forEach((fr) => {
+          fr.style.maxHeight = vh ? `${vh}px` : "";
+        });
+      };
+      const resetSvgs = (vh) => {
+        svgs.forEach((sv) => {
+          sv.style.maxHeight = vh ? `${vh}px` : "175px";
+        });
+      };
+      resetFrames(null);
+      resetSvgs(null);
+
+      // Reserve clear right lane so Prof. Anna never overlaps slide text or visuals
+      const teacher = document.getElementById("ocTeacherStage");
+      const mainEl = document.getElementById("ocMain");
+      if (teacher && teacher.offsetParent !== null) {
+        const tw = Math.ceil(teacher.getBoundingClientRect().width || 228);
+        const minPad = mainEl && !mainEl.classList.contains("no-src") ? Math.max(210, tw + 12) : Math.max(255, tw + 18);
+        board.style.paddingRight = `${minPad}px`;
+      }
+
+      const availH = board.clientHeight;
+      if (!availH || availH < 220) return;
+
+      // Step 1: Constrain figure/chart frames proportionally so aspect ratio holds without overflow
+      if (board.scrollHeight > availH + 2 && (frames.length || svgs.length)) {
+        const imgTargetH = Math.max(155, Math.floor(availH * (frames.length > 1 ? 0.24 : 0.42)));
+        resetFrames(imgTargetH);
+        resetSvgs(Math.max(120, Math.floor(availH * 0.28)));
+      }
+      // Step 2: Mildly compact board spacing if needed
+      if (board.scrollHeight > availH + 2) {
+        board.classList.add("ng-fit-compact");
+        if (frames.length) {
+          resetFrames(Math.max(135, Math.floor(availH * (frames.length > 1 ? 0.21 : 0.36))));
+        }
+        if (svgs.length) {
+          resetSvgs(Math.max(105, Math.floor(availH * 0.24)));
+        }
+      }
+      // Step 3: Extra compact threshold for dense research tables/equations (never unreadable < 14px)
+      if (board.scrollHeight > availH + 2) {
+        board.classList.add("ng-fit-ultra");
+        if (frames.length) {
+          resetFrames(Math.max(120, Math.floor(availH * 0.30)));
+        }
+        if (svgs.length) {
+          resetSvgs(Math.max(95, Math.floor(availH * 0.20)));
+        }
+      }
+
+      if (drawCv) {
+        drawCv.width = Math.max(board.clientWidth, board.scrollWidth);
+        drawCv.height = Math.max(board.clientHeight, board.scrollHeight);
+      }
+      if (window.PointerEngine) window.PointerEngine.reposition();
+    }
+
+    async openClassroomAndStart(startTeaching = true) {
       if (!this.hasActiveLesson()) return;
       const ov = document.getElementById("ocOverlay");
       if (!ov) return;
@@ -234,28 +348,52 @@
       if (mb && typeof window.activeAiLabel === "function") {
         mb.textContent = window.activeAiLabel();
       }
+      if (window.OC) {
+        window.OC.startTime = Date.now();
+        window.OC.targetMinutes = this.lesson.estimated_duration_minutes || 20;
+        if (typeof window.startClassTimer === "function") window.startClassTimer();
+        if (typeof window.ocSyncDocSel === "function") window.ocSyncDocSel();
+      }
       ov.classList.add("on");
       if (typeof window.triggerTeacherEntrance === "function") {
         window.triggerTeacherEntrance();
       }
-      this.renderCurrentSlide();
+      await this.renderCurrentSlide();
       if (startTeaching) {
-        setTimeout(() => this.playFrom(this.slideIdx, 0), 950);
+        const startToken = this.playToken;
+        setTimeout(() => {
+          if (startToken === this.playToken) {
+            this.playFrom(this.slideIdx, 0);
+          }
+        }, 900);
       }
     }
 
-    renderCurrentSlide() {
+    async renderCurrentSlide() {
       if (!this.hasActiveLesson()) return;
+      const myRender = ++this.renderToken;
       const sl = this.lesson.slides[this.slideIdx];
       if (!sl) return;
-      if (window.OC) window.OC.idx = this.slideIdx;
+      if (window.OC) {
+        window.OC.idx = this.slideIdx;
+        if (sl.source_refs && sl.source_refs.length) {
+          window.OC.page = sl.source_refs[0];
+          if (window.OC.showSrc && typeof window.ocRenderPage === "function") {
+            window.ocRenderPage(window.OC.page);
+          }
+        }
+      }
       if (window.PointerEngine) window.PointerEngine.clearHighlight();
 
+      const resolvedImages = await this._resolveSlideVisuals(sl);
+      if (myRender !== this.renderToken) return;
+
       const total = this.lesson.slides.length;
+      const sid = sl.slide_id || `sl_${this.slideIdx + 1}`;
       const titleEl = document.getElementById("ocSlideTitle");
       if (titleEl) {
         titleEl.textContent = sl.title;
-        titleEl.setAttribute("data-el-id", "slide-title");
+        titleEl.setAttribute("data-el-id", `${sid}_heading`);
       }
       const metaEl = document.getElementById("ocSlideMeta");
       if (metaEl) {
@@ -278,7 +416,7 @@
       const bodyEl = document.getElementById("ocSlideBody");
       if (bodyEl) {
         const bulletsHtml = (sl.visible_bullets || [])
-          .map((b, i) => `<li data-b="${i}" data-el-id="bullet-${i}">${escHtml(b)}</li>`)
+          .map((b, i) => `<li data-b="${i}" data-el-id="${escHtml(`${sid}_b${i + 1}`)}">${escHtml(b)}</li>`)
           .join("");
 
         let visualsHtml = "";
@@ -291,8 +429,14 @@
               .map((r, rIdx) => `<tr>${r.map((c) => (rIdx === 0 ? `<th>${escHtml(c)}</th>` : `<td>${escHtml(c)}</td>`)).join("")}</tr>`)
               .join("");
             visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">📋 ${escHtml(ve.title || "Table")}</div><table class="ng-table">${rowsHtml}</table></div>`;
-          } else {
-            visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">${escHtml(ve.title || ve.kind)}</div><div>${escHtml(ve.content)}</div></div>`;
+          } else if (ve.kind === "image") {
+            const imgSrc = resolvedImages.get(id) || ve.data_url || ve.asset_url || "";
+            const cap = ve.caption || ve.title || `Source Visual (p./Slide ${ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1})`;
+            if (imgSrc) {
+              visualsHtml += `<div class="ng-visual-card ng-img-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">🖼 ${escHtml(cap)}</div><div class="ng-img-frame"><img class="ng-board-img" src="${escHtml(imgSrc)}" data-el-id="${escHtml(id)}" alt="${escHtml(cap)}"></div></div>`;
+            } else {
+              visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">🖼 ${escHtml(cap)}</div><div style="font-size:12.5px;color:#cbd5e1">Visual region referenced from source p./Slide ${escHtml(ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1)} (use Show Source for full context).</div></div>`;
+            }
           }
         });
 
@@ -300,16 +444,16 @@
           const nodes = sl.diagram_nodes
             .map((n, i) => `<span class="ng-flow-node" data-el-id="node-${i}">${escHtml(n)}</span>${i < sl.diagram_nodes.length - 1 ? '<span class="ng-flow-arrow">→</span>' : ""}`)
             .join("");
-          visualsHtml += `<div class="ng-visual-card" data-el-id="diagram-0"><div class="ng-visual-title">🔀 Concept Flow</div><div class="ng-flow-row">${nodes}</div></div>`;
+          visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(`${sid}_diag1`)}"><div class="ng-visual-title">🔀 Concept Flow</div><div class="ng-flow-row">${nodes}</div></div>`;
         }
 
         if (sl.chart_spec) {
-          visualsHtml += renderChartSvg(sl.chart_spec);
+          visualsHtml += renderChartSvg(sl.chart_spec, `${sid}_chart_0`);
         }
 
         if (!visualsHtml && sl.equations && sl.equations.length) {
           visualsHtml += sl.equations
-            .map((eq, i) => `<div class="ng-visual-card ng-eq-card" data-el-id="eq-${i + 1}"><div class="ng-visual-title">∑ Equation ${i + 1}</div><div class="ng-eq-math">${escHtml(eq)}</div></div>`)
+            .map((eq, i) => `<div class="ng-visual-card ng-eq-card" data-el-id="${escHtml(`${sid}_eq${i + 1}`)}"><div class="ng-visual-title">∑ Equation ${i + 1}</div><div class="ng-eq-math">${escHtml(eq)}</div></div>`)
             .join("");
         }
 
@@ -322,13 +466,37 @@
         if (typeof window.renderMathIn === "function") {
           window.renderMathIn(bodyEl);
         }
+
+        // Wait for all rendered <img> elements to decode so visuals appear complete BEFORE narration begins
+        const domImgs = [...bodyEl.querySelectorAll("img.ng-board-img")];
+        if (domImgs.length) {
+          await Promise.all(
+            domImgs.map(
+              (im) =>
+                new Promise((res) => {
+                  if (im.complete) return res();
+                  const done = () => res();
+                  im.addEventListener("load", done, { once: true });
+                  im.addEventListener("error", () => {
+                    const card = im.closest(".ng-img-card");
+                    if (card) {
+                      const f = card.querySelector(".ng-img-frame");
+                      if (f) f.innerHTML = '<div style="padding:10px;color:#475569;font-size:12px">Image failed to load — open Show Source to view page.</div>';
+                    }
+                    res();
+                  }, { once: true });
+                  setTimeout(res, 1500);
+                })
+            )
+          );
+        }
       }
 
       const enrichEl = document.getElementById("ocEnrichBox");
       if (enrichEl) {
         if (sl.practical_example) {
           enrichEl.style.display = "block";
-          enrichEl.setAttribute("data-el-id", "example-box");
+          enrichEl.setAttribute("data-el-id", `${sid}_ex1`);
           enrichEl.innerHTML = `<b>🌍 Practical Application:</b> ${escHtml(sl.practical_example)}`;
         } else {
           enrichEl.style.display = "none";
@@ -345,6 +513,9 @@
           tipEl.style.display = "none";
         }
       }
+
+      this.fitBoardContent();
+      this._prefetchSlideVisuals(this.slideIdx + 1);
     }
 
     _getSegmentsForSlide(idx) {
@@ -361,7 +532,7 @@
           spoken_text: fallbackText,
           estimated_duration_ms: 2800,
           pause_ms: 250,
-          target_element_id: "slide-title",
+          target_element_id: `${sl.slide_id}_heading`,
           pose: "explain",
         },
       ];
@@ -442,9 +613,8 @@
         }
       }
 
-      // Deterministic visual pacing fallback (e.g. muted browser or headless test environment)
       await new Promise((resolve) => {
-        this.silentTimer = setTimeout(resolve, Math.min(1800, Math.max(500, estMs * 0.3)));
+        this.silentTimer = setTimeout(resolve, Math.min(1600, Math.max(450, estMs * 0.28)));
       });
     }
 
@@ -473,8 +643,9 @@
 
       this.slideIdx = Math.max(0, Math.min(this.lesson.slides.length - 1, slideIndex));
       this.segmentIdx = Math.max(0, segmentIndex);
-      this.renderCurrentSlide();
       this._setState("speaking");
+      await this.renderCurrentSlide();
+      if (myToken !== this.playToken || this.state === "paused") return;
 
       const segments = this._getSegmentsForSlide(this.slideIdx);
       for (let i = this.segmentIdx; i < segments.length; i++) {
@@ -486,7 +657,6 @@
         if (nextSeg && document.getElementById("useNeuralLive")?.checked) {
           this._prefetchKokoro(nextSeg.spoken_text);
         }
-        // In balanced/quick_start/fully_prepared, pre-warm first segment of upcoming slide cleanly
         if (i === 0 && this.slideIdx + 1 < this.lesson.slides.length && document.getElementById("useNeuralLive")?.checked) {
           const nextSlideSegs = this._getSegmentsForSlide(this.slideIdx + 1);
           if (nextSlideSegs[0]) this._prefetchKokoro(nextSlideSegs[0].spoken_text);
@@ -502,25 +672,29 @@
         if (myToken !== this.playToken || this.state === "paused") return;
 
         await new Promise((r) => {
-          this.advanceTimer = setTimeout(r, Math.min(600, seg.pause_ms || 200));
+          this.advanceTimer = setTimeout(r, Math.min(550, seg.pause_ms || 200));
         });
       }
 
       if (myToken !== this.playToken) return;
       this.applyAvatarPose("appreciate", false, null);
       if (window.PointerEngine) window.PointerEngine.clearHighlight();
+      this.segmentIdx = Math.max(0, segments.length - 1);
       this._persistCheckpoint("completed");
 
       const autoOn = document.getElementById("ocAutoPlay")?.checked;
       if (autoOn && this.slideIdx < this.lesson.slides.length - 1) {
         this._setState("transitioning");
         this.advanceTimer = setTimeout(() => {
-          if (myToken === this.playToken) {
+          if (myToken === this.playToken && document.getElementById("ocAutoPlay")?.checked) {
             this.playFrom(this.slideIdx + 1, 0);
           }
-        }, 700);
+        }, 650);
       } else {
-        this._setState(this.slideIdx >= this.lesson.slides.length - 1 ? "completed" : "idle");
+        const cap = document.getElementById("ocCaption");
+        const isLast = this.slideIdx >= this.lesson.slides.length - 1;
+        if (cap) cap.textContent = isLast ? "✔ End of lecture reached." : "✔ Slide finished — press Continue ▶ for next slide.";
+        this._setState(isLast ? "completed" : "idle");
       }
     }
 
@@ -530,12 +704,75 @@
         this._setState("paused");
         this.applyAvatarPose("listen", false, null);
         this._persistCheckpoint("paused");
+      } else if (typeof window.toast === "function" && this.state === "idle") {
+        window.toast("Press Explain or Continue ▶ to start teaching.");
       }
     }
 
     resume() {
       if (!this.hasActiveLesson()) return;
       this.playFrom(this.slideIdx, this.segmentIdx);
+    }
+
+    continueTeaching() {
+      if (!this.hasActiveLesson()) return;
+      const qaPanel = document.getElementById("ocQA");
+      if ((qaPanel && qaPanel.classList.contains("on")) || this.state === "listening" || this.state === "answering") {
+        this.resumeAfterQuestion();
+        return;
+      }
+      if (this.state === "paused") {
+        this.resume();
+        return;
+      }
+      if (this.state === "transitioning") {
+        this.nextSlide();
+        return;
+      }
+      const segs = this._getSegmentsForSlide(this.slideIdx);
+      if (this.state === "speaking") {
+        if (this.segmentIdx + 1 < segs.length) {
+          this.playFrom(this.slideIdx, this.segmentIdx + 1);
+        } else if (this.slideIdx < this.lesson.slides.length - 1) {
+          this.playFrom(this.slideIdx + 1, 0);
+        } else {
+          this.stop();
+          this._setState("completed");
+          this.applyAvatarPose("appreciate", false, null);
+          if (typeof window.toast === "function") window.toast("Final slide reached. Press Repeat to replay this slide.");
+        }
+        return;
+      }
+      // idle / completed / error state
+      if (this.slideIdx < this.lesson.slides.length - 1) {
+        this.playFrom(this.slideIdx + 1, 0);
+      } else {
+        this.applyAvatarPose("appreciate", false, null);
+        this._setState("completed");
+        if (typeof window.toast === "function") window.toast("End of lecture reached. Press Repeat to replay this slide.");
+      }
+    }
+
+    onAutoToggle(checked) {
+      if (typeof window.ocSyncAutoUI === "function") window.ocSyncAutoUI();
+      if (!this.hasActiveLesson()) return;
+      if (!checked) {
+        if (this.state === "transitioning") {
+          clearTimeout(this.advanceTimer);
+          this._setState("idle");
+        } else if (this.state === "speaking") {
+          this._setState("speaking");
+        }
+        return;
+      }
+      if (this.state === "paused") {
+        this.resume();
+      } else if (this.state === "idle") {
+        const nextIdx = this.slideIdx < this.lesson.slides.length - 1 ? this.slideIdx + 1 : this.slideIdx;
+        this.playFrom(nextIdx, 0);
+      } else if (this.state === "speaking") {
+        this._setState("speaking");
+      }
     }
 
     stop() {
@@ -569,7 +806,7 @@
             ? `👶 Simpler Explanation — ${sl?.title || "Current Slide"}`
             : `🔬 Detailed Explanation — ${sl?.title || "Current Slide"}`;
       }
-      if (qaBody) qaBody.innerHTML = '<p style="color:#93c5fd">Preparing tailored explanation…</p>';
+      if (qaBody) qaBody.innerHTML = '<p style="color:var(--acc-hover)">Preparing tailored explanation…</p>';
 
       this._setState("answering");
       this.applyAvatarPose("think", false, null);
@@ -619,6 +856,8 @@
       if (!this.hasActiveLesson()) return;
       if (this.slideIdx < this.lesson.slides.length - 1) {
         this.playFrom(this.slideIdx + 1, 0);
+      } else if (typeof window.toast === "function") {
+        window.toast("Already on the last slide.");
       }
     }
 
@@ -626,6 +865,8 @@
       if (!this.hasActiveLesson()) return;
       if (this.slideIdx > 0) {
         this.playFrom(this.slideIdx - 1, 0);
+      } else if (typeof window.toast === "function") {
+        window.toast("Already on the first slide.");
       }
     }
 
@@ -706,7 +947,15 @@
         answerText = `Based on "${sl?.title || "this slide"}": ${(sl?.visible_bullets || []).join("; ")}.`;
       }
 
-      if (qaBody) qaBody.innerHTML = `<div style="white-space:pre-wrap">${escHtml(answerText)}</div>`;
+      if (qaBody) {
+        let imgExtra = "";
+        const imgVe = (sl?.visual_elements || []).find((v) => v.kind === "image" && (v.data_url || v.asset_url));
+        if (imgVe && /\b(fig|figure|diagram|chart|graph|image|picture|show)\b/i.test(question)) {
+          const src = imgVe.data_url || imgVe.asset_url;
+          imgExtra = `<div style="margin-top:8px"><img src="${escHtml(src)}" alt="${escHtml(imgVe.caption || imgVe.title)}" style="max-width:100%;max-height:220px;object-fit:contain;background:#fff;border-radius:6px;border:1px solid var(--acc);padding:3px"></div>`;
+        }
+        qaBody.innerHTML = `<div style="white-space:pre-wrap">${escHtml(answerText)}</div>${imgExtra}`;
+      }
       if (typeof window.renderMathIn === "function" && qaBody) window.renderMathIn(qaBody);
 
       this._setState("answering");

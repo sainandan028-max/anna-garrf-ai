@@ -85,6 +85,7 @@ def _build_visual_elements_for_slide(
     diagram_nodes: list[str],
     example: str,
     page: Optional[DocumentPageOrSlide] = None,
+    pages: Optional[list[DocumentPageOrSlide]] = None,
 ) -> tuple[list[VisualElement], list[PointerTarget]]:
     elements: list[VisualElement] = []
     targets: list[PointerTarget] = []
@@ -120,24 +121,41 @@ def _build_visual_elements_for_slide(
         )
         targets.append(PointerTarget(target_element_id=did, label="Diagram"))
 
-    if page and page.images:
-        for im in page.images[:2]:
+    page_list = pages or ([page] if page else [])
+    seen_imgs: set[tuple[int, int]] = set()
+    img_added = 0
+    for pg in page_list:
+        for im in pg.images:
+            key = (pg.number, im.image_index)
+            if key in seen_imgs:
+                continue
+            seen_imgs.add(key)
             iid = f"{slide_id}_img{im.image_index}"
+            cap = im.caption or f"Source Visual {im.image_index} (p./Slide {pg.number})"
             elements.append(
                 VisualElement(
                     element_id=iid,
                     kind="image",
-                    title=f"Source Visual {im.image_index} (p./Slide {page.number})",
+                    title=cap,
+                    caption=cap,
+                    content=im.asset_id or "",
+                    asset_url=im.asset_url or "",
+                    page_or_slide=pg.number,
                     bbox=im.bbox,
                 )
             )
             targets.append(
                 PointerTarget(
                     target_element_id=iid,
-                    label=f"Visual {im.image_index}",
+                    label=cap[:60],
                     bbox=im.bbox,
                 )
             )
+            img_added += 1
+            if img_added >= 2:
+                break
+        if img_added >= 2:
+            break
 
     if example:
         cid = f"{slide_id}_ex1"
@@ -283,12 +301,19 @@ def _deterministic_slide_from_page(
                 combined_lines.append(s)
         equations.extend(e.text for e in p.equations[:3])
         for tbl in p.tables[:1]:
-            tables.append(tbl.rows[:8])
+            tables.append(tbl.rows[:18])
         if p.speaker_notes and not notes:
             notes = p.speaker_notes
 
     bullets = _clean_bullets(combined_lines, limit=4) or [f"Core concept from page/slide {', '.join(map(str, src_refs))}."]
-    diag_nodes = [b[:38] for b in bullets[:4]] if layout in ("process_flowchart", "architecture_diagram", "timeline") else []
+    diag_nodes: list[str] = []
+    for p in pages:
+        if getattr(p, "diagram_groups", None):
+            diag_nodes = list(p.diagram_groups[0][:6])
+            break
+    if not diag_nodes and layout in ("process_flowchart", "architecture_diagram", "timeline"):
+        diag_nodes = [b[:38] for b in bullets[:4]]
+
     example = (
         notes
         if notes
@@ -298,12 +323,26 @@ def _deterministic_slide_from_page(
             else ""
         )
     )
-    chart = _chart_from_tables(tables, title) if layout == "data_chart" or (tables and len(tables[0]) >= 3) else None
+    chart: Optional[ChartSpec] = None
+    for p in pages:
+        if getattr(p, "charts", None):
+            c0 = p.charts[0]
+            chart = ChartSpec(
+                title=c0.title,
+                chart_type=c0.chart_type,
+                categories=c0.categories,
+                series_name=c0.series_name,
+                values=c0.values,
+            )
+            break
+    if chart is None and (layout == "data_chart" or (tables and len(tables[0]) >= 3)):
+        chart = _chart_from_tables(tables, title)
 
-    first_page = pages[0] if pages else None
     elements, targets = _build_visual_elements_for_slide(
-        sid, title, bullets, equations[:3], tables[:1], diag_nodes, example, first_page
+        sid, title, bullets, equations[:3], tables[:1], diag_nodes, example, pages=pages
     )
+    if any(el.kind == "image" for el in elements) and layout not in ("comparison_table", "mathematical_derivation", "data_chart"):
+        layout = "image_explanation"
 
     intro = (
         f"Look closely at Slide {slide_num}, {title}. Let us understand why this concept matters first."
@@ -318,6 +357,17 @@ def _deterministic_slide_from_page(
                 spoken_text=f"Notice this key idea: {b}",
                 target_element_id=f"{sid}_b{bi}",
                 pose="point" if bi % 2 == 1 else "explain",
+            )
+        )
+    img_els = [el for el in elements if el.kind == "image"]
+    if img_els:
+        first_img = img_els[0]
+        raw_segs.append(
+            NarrationSegment(
+                segment_id=f"{sid}_seg_img",
+                spoken_text=f"Examine {first_img.caption or first_img.title} on the board carefully, paying attention to every component and label.",
+                target_element_id=first_img.element_id,
+                pose="point",
             )
         )
     if equations:
@@ -374,6 +424,63 @@ def _deterministic_slide_from_page(
     return slide
 
 
+def _split_dense_table_slides(slide: TeachingSlide, req: LessonGenerateRequest) -> list[TeachingSlide]:
+    """Divide oversized tables across consecutive slides repeating the header row so no rows are lost."""
+    if not slide.tables or len(slide.tables[0]) <= 6:
+        return [slide]
+    full_rows = slide.tables[0]
+    header = full_rows[0]
+    data_rows = full_rows[1:]
+    chunk_size = 5
+    if len(data_rows) <= chunk_size:
+        return [slide]
+
+    chunks = [data_rows[i : i + chunk_size] for i in range(0, min(len(data_rows), 15), chunk_size)]
+    out: list[TeachingSlide] = []
+    for part_i, chunk in enumerate(chunks, 1):
+        part_rows = [header] + chunk
+        if part_i == 1:
+            s_copy = slide.model_copy(deep=True)
+            s_copy.title = f"{slide.title} (Part 1/{len(chunks)})"
+            s_copy.tables = [part_rows]
+            for ve in s_copy.visual_elements:
+                if ve.kind == "table":
+                    ve.rows = part_rows
+            out.append(s_copy)
+        else:
+            cont_id = f"{slide.slide_id}_p{part_i}"
+            cont_bullets = [f"Continuation of table data (rows {((part_i - 1) * chunk_size) + 1}–{((part_i - 1) * chunk_size) + len(chunk)})."]
+            els, targs = _build_visual_elements_for_slide(
+                cont_id, f"{slide.title} (Part {part_i}/{len(chunks)})", cont_bullets, [], [part_rows], [], ""
+            )
+            cont_slide = TeachingSlide(
+                slide_id=cont_id,
+                slide_number=slide.slide_number,
+                title=f"{slide.title} (Part {part_i}/{len(chunks)})",
+                learning_objective=slide.learning_objective,
+                source_refs=list(slide.source_refs),
+                layout_type="comparison_table",
+                visible_bullets=cont_bullets,
+                visual_elements=els,
+                tables=[part_rows],
+                narration_segments=[
+                    NarrationSegment(
+                        segment_id=f"{cont_id}_seg1",
+                        spoken_text=f"Continuing with {slide.title}, part {part_i} of {len(chunks)}, notice the remaining rows under the same column headings.",
+                        target_element_id=f"{cont_id}_tbl1",
+                        pose="point",
+                    )
+                ],
+                pointer_targets=targs,
+                preserved_original=slide.preserved_original,
+            )
+            segs, actions, full_narr = _segments_to_actions(cont_slide)
+            cont_slide.narration_segments, cont_slide.teaching_actions, cont_slide.teacher_narration = segs, actions, full_narr
+            cont_slide.speaker_notes = full_narr
+            out.append(cont_slide)
+    return out
+
+
 async def generate_lesson_plan(
     doc: DocumentIR,
     req: LessonGenerateRequest,
@@ -423,7 +530,7 @@ async def generate_lesson_plan(
             "preparation_strategy": req.preparation_strategy,
             "language": req.language,
             "math_depth": req.math_depth,
-            "schema_version": "2.0",
+            "schema_version": "2.1",
         }
     )
     if not req.bypass_cache:
@@ -702,7 +809,7 @@ async def generate_lesson_plan(
 
                 els, targs = _build_visual_elements_for_slide(
                     slide.slide_id, slide.title, slide.visible_bullets, slide.equations,
-                    slide.tables, slide.diagram_nodes, slide.practical_example, src_pages[0]
+                    slide.tables, slide.diagram_nodes, slide.practical_example, pages=src_pages
                 )
                 slide.visual_elements = els
                 slide.pointer_targets = targs
@@ -726,7 +833,10 @@ async def generate_lesson_plan(
             except Exception as exc:
                 warnings.append(f"Slide {idx} used deterministic fallback: {exc}")
 
-        slides.append(slide)
+        slides.extend(_split_dense_table_slides(slide, req))
+
+    for seq_i, sl_item in enumerate(slides, 1):
+        sl_item.slide_number = seq_i
 
     # Check source coverage
     missing_pages = [p.number for p in doc.pages if p.number not in covered_pages]
@@ -841,7 +951,7 @@ async def regenerate_single_slide(
             new_slide.practical_example = str(raw_s["practical_example"])
         els, targs = _build_visual_elements_for_slide(
             new_slide.slide_id, new_slide.title, new_slide.visible_bullets, new_slide.equations,
-            new_slide.tables, new_slide.diagram_nodes, new_slide.practical_example, src_pages[0]
+            new_slide.tables, new_slide.diagram_nodes, new_slide.practical_example, pages=src_pages
         )
         new_slide.visual_elements, new_slide.pointer_targets = els, targs
         ai_segs = [

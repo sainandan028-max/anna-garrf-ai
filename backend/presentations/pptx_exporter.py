@@ -258,10 +258,46 @@ def _render_two_column_layout(slide, sl: TeachingSlide, theme: SlideThemeSpec) -
     _add_bullets_box(slide, Inches(8.35), Inches(2.18), Inches(4.05), Inches(4.4), right_pts, theme, font_size=14)
 
 
+def _render_image_layout(
+    slide,
+    sl: TeachingSlide,
+    theme: SlideThemeSpec,
+    img_bytes: bytes,
+    caption: str,
+) -> None:
+    """Render left explanation bullets + right aspect-ratio-preserved extracted figure card."""
+    _add_card(slide, Inches(0.65), Inches(1.45), Inches(6.05), Inches(5.35), theme.surface, theme.border)
+    _add_textbox(slide, Inches(0.9), Inches(1.65), Inches(5.55), Inches(0.4), "Key Explanations", theme.title_font, 17, theme.accent, bold=True)
+    pts = list(sl.visible_bullets[:5])
+    if sl.practical_example:
+        pts.append(f"Example: {sl.practical_example}")
+    _add_bullets_box(slide, Inches(0.9), Inches(2.18), Inches(5.55), Inches(4.4), pts, theme, font_size=15)
+
+    card_l, card_t, card_w, card_h = 6.95, 1.45, 5.7, 5.35
+    _add_card(slide, Inches(card_l), Inches(card_t), Inches(card_w), Inches(card_h), RGBColor(255, 255, 255), theme.accent)
+    _add_textbox(slide, Inches(card_l + 0.2), Inches(card_t + 0.14), Inches(card_w - 0.4), Inches(0.4), caption[:72] or "Source Figure", theme.title_font, 13, theme.header_bg, bold=True)
+
+    box_w = card_w - 0.5
+    box_h = card_h - 0.85
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(img_bytes)) as im:
+            iw, ih = im.size
+        scale = min(box_w / max(1, iw), box_h / max(1, ih))
+        draw_w = max(0.5, iw * scale)
+        draw_h = max(0.5, ih * scale)
+        pic_l = card_l + (card_w - draw_w) / 2.0
+        pic_t = card_t + 0.65 + (box_h - draw_h) / 2.0
+        slide.shapes.add_picture(io.BytesIO(img_bytes), Inches(pic_l), Inches(pic_t), width=Inches(draw_w), height=Inches(draw_h))
+    except Exception:
+        slide.shapes.add_picture(io.BytesIO(img_bytes), Inches(card_l + 0.25), Inches(card_t + 0.7), width=Inches(box_w))
+
+
 def export_lesson_to_pptx(
     lesson: LessonPlan,
     theme_override: Optional[str] = None,
     logo_path: Optional[Path] = None,
+    asset_lookup=None,
 ) -> tuple[bytes, LayoutValidationReport]:
     """Render a validated LessonPlan into an editable widescreen .pptx presentation."""
     report = validate_deck_layout(lesson)
@@ -279,7 +315,18 @@ def export_lesson_to_pptx(
             _render_title_slide(slide, sl, lesson, theme, logo_path)
         else:
             _add_chrome(slide, sl, total, lesson, theme, logo_path)
-            if sl.layout_type in ("process_flowchart", "architecture_diagram", "timeline"):
+            img_payload: tuple[bytes, str] | None = None
+            if asset_lookup is not None:
+                for ve in sl.visual_elements:
+                    if ve.kind == "image" and ve.content:
+                        img_payload = asset_lookup(lesson.session_id, lesson.source_doc_id, ve.content)
+                        if img_payload:
+                            img_cap = ve.caption or ve.title
+                            break
+
+            if img_payload and sl.layout_type not in ("comparison_table", "table", "data_chart"):
+                _render_image_layout(slide, sl, theme, img_payload[0], img_cap)
+            elif sl.layout_type in ("process_flowchart", "architecture_diagram", "timeline"):
                 _render_flowchart_layout(slide, sl, theme)
             elif sl.layout_type in ("comparison_table", "table"):
                 _render_table_layout(slide, sl, theme)
