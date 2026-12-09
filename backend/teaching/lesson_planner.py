@@ -1,0 +1,766 @@
+"""Staged AI lesson planner, PPTX slide script generator, and slide validator."""
+
+import re
+import uuid
+from typing import Any, Optional
+
+from ..providers.base import AIProvider, ProviderError
+from ..providers.registry import create_provider
+from ..schemas.ai import ChatMessage
+from ..schemas.documents import DocumentIR, DocumentPageOrSlide
+from ..schemas.lessons import (
+    AvatarPose,
+    ChapterPlan,
+    ChartSpec,
+    LayoutType,
+    LessonGenerateRequest,
+    LessonPlan,
+    NarrationSegment,
+    PointerTarget,
+    RegenerateSlideRequest,
+    TeachingAction,
+    TeachingSlide,
+    VisualElement,
+)
+from .lesson_store import JobRecord, lesson_store
+from .prompts import PLAN_JSON_SCHEMA, PROFESSOR_SYSTEM_PROMPT, SLIDE_JSON_SCHEMA, style_guidance
+
+
+VALID_LAYOUTS: set[str] = {
+    "title_slide", "section_divider", "learning_objectives", "concept_intro",
+    "definition_card", "two_column", "comparison_table", "process_flowchart",
+    "architecture_diagram", "timeline", "mathematical_derivation", "worked_example",
+    "image_explanation", "research_findings", "data_chart", "table",
+    "case_study", "summary", "quiz", "references",
+}
+
+VALID_POSES: set[str] = {
+    "welcome", "idle", "speak", "explain", "point",
+    "emphasize", "listen", "think", "appreciate", "wait",
+}
+
+
+def _clean_bullets(lines: list[str], limit: int = 5) -> list[str]:
+    out: list[str] = []
+    for ln in lines:
+        s = re.sub(r"\s+", " ", str(ln or "")).strip(" •-\t")
+        if len(s) >= 4:
+            out.append(s[:220])
+        if len(out) >= limit:
+            break
+    return out
+
+
+def _pick_layout(idx: int, total: int, page: DocumentPageOrSlide, prev_layout: str) -> LayoutType:
+    if idx == 1:
+        return "learning_objectives"
+    if idx == total:
+        return "summary"
+    if page.tables and prev_layout != "comparison_table":
+        return "comparison_table"
+    if page.equations and prev_layout != "mathematical_derivation":
+        return "mathematical_derivation"
+    if page.images and prev_layout != "image_explanation":
+        return "image_explanation"
+    cycle: list[LayoutType] = [
+        "concept_intro", "two_column", "process_flowchart",
+        "definition_card", "worked_example", "research_findings",
+    ]
+    cand = cycle[(idx - 2) % len(cycle)]
+    if cand == prev_layout:
+        cand = cycle[(idx - 1) % len(cycle)]
+    return cand
+
+
+def _build_visual_elements_for_slide(
+    slide_id: str,
+    title: str,
+    bullets: list[str],
+    equations: list[str],
+    tables: list[list[list[str]]],
+    diagram_nodes: list[str],
+    example: str,
+    page: Optional[DocumentPageOrSlide] = None,
+) -> tuple[list[VisualElement], list[PointerTarget]]:
+    elements: list[VisualElement] = []
+    targets: list[PointerTarget] = []
+
+    h_id = f"{slide_id}_heading"
+    elements.append(VisualElement(element_id=h_id, kind="heading", content=title))
+    targets.append(PointerTarget(target_element_id=h_id, label=title))
+
+    for bi, b in enumerate(bullets, 1):
+        bid = f"{slide_id}_b{bi}"
+        elements.append(VisualElement(element_id=bid, kind="bullet", content=b))
+        targets.append(PointerTarget(target_element_id=bid, label=f"Point {bi}"))
+
+    for ei, eq in enumerate(equations, 1):
+        eid = f"{slide_id}_eq{ei}"
+        elements.append(VisualElement(element_id=eid, kind="equation", title=f"Equation {ei}", content=eq))
+        targets.append(PointerTarget(target_element_id=eid, label=f"Equation {ei}"))
+
+    for ti, tbl in enumerate(tables, 1):
+        tid = f"{slide_id}_tbl{ti}"
+        elements.append(VisualElement(element_id=tid, kind="table", title=f"Table {ti}", rows=tbl))
+        targets.append(PointerTarget(target_element_id=tid, label=f"Table {ti}"))
+
+    if diagram_nodes:
+        did = f"{slide_id}_diag1"
+        elements.append(
+            VisualElement(
+                element_id=did,
+                kind="diagram",
+                title="Concept Flow",
+                content=" -> ".join(diagram_nodes[:6]),
+            )
+        )
+        targets.append(PointerTarget(target_element_id=did, label="Diagram"))
+
+    if page and page.images:
+        for im in page.images[:2]:
+            iid = f"{slide_id}_img{im.image_index}"
+            elements.append(
+                VisualElement(
+                    element_id=iid,
+                    kind="image",
+                    title=f"Source Visual {im.image_index} (p./Slide {page.number})",
+                    bbox=im.bbox,
+                )
+            )
+            targets.append(
+                PointerTarget(
+                    target_element_id=iid,
+                    label=f"Visual {im.image_index}",
+                    bbox=im.bbox,
+                )
+            )
+
+    if example:
+        cid = f"{slide_id}_ex1"
+        elements.append(VisualElement(element_id=cid, kind="callout", title="Practical Example", content=example))
+        targets.append(PointerTarget(target_element_id=cid, label="Practical Example"))
+
+    return elements, targets
+
+
+def _segments_to_actions(
+    slide: TeachingSlide,
+) -> tuple[list[NarrationSegment], list[TeachingAction], str]:
+    segs: list[NarrationSegment] = []
+    actions: list[TeachingAction] = []
+    el_ids = [el.element_id for el in slide.visual_elements]
+    fallback_target = el_ids[0] if el_ids else None
+
+    for idx, seg in enumerate(slide.narration_segments, 1):
+        target = seg.target_element_id or (el_ids[min(idx, len(el_ids) - 1)] if el_ids else fallback_target)
+        pose: AvatarPose = seg.pose if seg.pose in VALID_POSES else ("point" if idx % 2 == 1 else "explain")
+        clean_seg = NarrationSegment(
+            segment_id=seg.segment_id or f"{slide.slide_id}_seg{idx}",
+            spoken_text=seg.spoken_text.strip(),
+            target_element_id=target,
+            pose=pose,
+            pause_ms=seg.pause_ms,
+        )
+        segs.append(clean_seg)
+        if target:
+            actions.append(TeachingAction(action_type="point", target_element_id=target, pose=pose, pause_ms=120))
+            actions.append(TeachingAction(action_type="highlight", target_element_id=target, pose=pose, pause_ms=0))
+        actions.append(
+            TeachingAction(
+                action_type="speak",
+                target_element_id=target,
+                pose=pose,
+                pause_ms=clean_seg.pause_ms,
+                caption=clean_seg.spoken_text,
+            )
+        )
+
+    if slide.transition_text:
+        actions.append(
+            TeachingAction(
+                action_type="transition",
+                pose="appreciate",
+                pause_ms=300,
+                caption=slide.transition_text,
+            )
+        )
+
+    full_narration = " ".join(s.spoken_text for s in segs).strip()
+    return segs, actions, full_narration
+
+
+async def _bounded_json_call(
+    adapter: AIProvider,
+    messages: list[ChatMessage],
+    schema: dict[str, Any],
+    retries: int = 2,
+) -> dict[str, Any]:
+    last_err: Exception | None = None
+    for attempt in range(retries + 1):
+        try:
+            data, _ = await adapter.generate_structured_output(messages, schema)
+            return data
+        except ProviderError as exc:
+            last_err = exc
+            if exc.code != "malformed_json" or attempt >= retries:
+                raise
+            messages = [
+                *messages,
+                ChatMessage(role="user", content="Your previous output was not valid JSON. Return ONLY valid JSON matching the schema."),
+            ]
+    raise last_err  # type: ignore[misc]
+
+
+def _build_document_outline(doc: DocumentIR) -> str:
+    lines: list[str] = [f"Title: {doc.title} ({doc.file_type.upper()}, {doc.total_pages} pages/slides)"]
+    for p in doc.pages[:40]:
+        snippet = re.sub(r"\s+", " ", p.text)[:240]
+        extras = []
+        if p.equations:
+            extras.append(f"{len(p.equations)} eq")
+        if p.tables:
+            extras.append(f"{len(p.tables)} tbl")
+        if p.images:
+            extras.append(f"{len(p.images)} img")
+        if p.speaker_notes:
+            extras.append("notes")
+        tag = f" [{' ,'.join(extras)}]" if extras else ""
+        lines.append(f"- Page/Slide {p.number}: {p.title}{tag} — {snippet}")
+    return "\n".join(lines)
+
+
+def _chart_from_tables(tables: list[list[list[str]]], title: str) -> Optional[ChartSpec]:
+    if not tables:
+        return None
+    rows = tables[0]
+    if len(rows) < 2 or len(rows[0]) < 2:
+        return None
+    cats: list[str] = []
+    vals: list[float] = []
+    for r in rows[1:8]:
+        if len(r) < 2:
+            continue
+        num_m = re.search(r"-?\d+(?:\.\d+)?", r[1].replace(",", ""))
+        if num_m:
+            cats.append(r[0][:28] or f"Item {len(cats)+1}")
+            vals.append(float(num_m.group(0)))
+    if len(vals) >= 2:
+        return ChartSpec(
+            title=f"{title} — {rows[0][1][:30]}",
+            chart_type="column",
+            categories=cats,
+            series_name=rows[0][1][:30] or "Value",
+            values=vals,
+        )
+    return None
+
+
+def _deterministic_slide_from_page(
+    slide_num: int,
+    total_slides: int,
+    title: str,
+    layout: LayoutType,
+    pages: list[DocumentPageOrSlide],
+    req: LessonGenerateRequest,
+    preserved_original: bool = False,
+) -> TeachingSlide:
+    sid = f"sl_{slide_num:02d}"
+    combined_lines: list[str] = []
+    equations: list[str] = []
+    tables: list[list[list[str]]] = []
+    src_refs: list[int] = []
+    notes = ""
+
+    for p in pages:
+        src_refs.append(p.number)
+        for ln in p.text.splitlines():
+            s = ln.strip()
+            if s and s != p.title:
+                combined_lines.append(s)
+        equations.extend(e.text for e in p.equations[:3])
+        for tbl in p.tables[:1]:
+            tables.append(tbl.rows[:8])
+        if p.speaker_notes and not notes:
+            notes = p.speaker_notes
+
+    bullets = _clean_bullets(combined_lines, limit=4) or [f"Core concept from page/slide {', '.join(map(str, src_refs))}."]
+    diag_nodes = [b[:38] for b in bullets[:4]] if layout in ("process_flowchart", "architecture_diagram", "timeline") else []
+    example = (
+        notes
+        if notes
+        else (
+            f"Think about how {title} applies when engineers inspect real physical structures or signals."
+            if not preserved_original
+            else ""
+        )
+    )
+    chart = _chart_from_tables(tables, title) if layout == "data_chart" or (tables and len(tables[0]) >= 3) else None
+
+    first_page = pages[0] if pages else None
+    elements, targets = _build_visual_elements_for_slide(
+        sid, title, bullets, equations[:3], tables[:1], diag_nodes, example, first_page
+    )
+
+    intro = (
+        f"Look closely at Slide {slide_num}, {title}. Let us understand why this concept matters first."
+        if req.teaching_style == "indian"
+        else f"In Slide {slide_num}, let us examine {title} and its underlying principle."
+    )
+    raw_segs = [NarrationSegment(segment_id=f"{sid}_seg1", spoken_text=intro, target_element_id=f"{sid}_heading", pose="welcome" if slide_num == 1 else "explain")]
+    for bi, b in enumerate(bullets, 1):
+        raw_segs.append(
+            NarrationSegment(
+                segment_id=f"{sid}_seg{bi+1}",
+                spoken_text=f"Notice this key idea: {b}",
+                target_element_id=f"{sid}_b{bi}",
+                pose="point" if bi % 2 == 1 else "explain",
+            )
+        )
+    if equations:
+        raw_segs.append(
+            NarrationSegment(
+                segment_id=f"{sid}_seq_eq",
+                spoken_text=f"Look at the mathematical relation {equations[0]}, which links the governing quantities cleanly.",
+                target_element_id=f"{sid}_eq1",
+                pose="point",
+            )
+        )
+    if notes and preserved_original:
+        raw_segs.append(
+            NarrationSegment(
+                segment_id=f"{sid}_seq_notes",
+                spoken_text=f"As highlighted in the speaker notes: {notes}",
+                target_element_id=f"{sid}_ex1" if example else f"{sid}_heading",
+                pose="emphasize",
+            )
+        )
+
+    transition = (
+        f"Next, let us build on {title} as we move to the following topic."
+        if slide_num < total_slides
+        else "Let us pause here and summarize what we learned in this lesson."
+    )
+    slide = TeachingSlide(
+        slide_id=sid,
+        slide_number=slide_num,
+        title=title,
+        learning_objective=f"Understand and explain {title}",
+        source_refs=src_refs,
+        layout_type=layout,
+        visible_bullets=bullets,
+        visual_elements=elements,
+        equations=equations[:3],
+        tables=tables[:1],
+        chart_spec=chart,
+        diagram_nodes=diag_nodes,
+        speaker_notes=notes,
+        narration_segments=raw_segs,
+        pointer_targets=targets,
+        practical_example=example,
+        understanding_question=f"In your own words, why is {title} significant here?",
+        transition_text=transition,
+        preserved_original=preserved_original,
+    )
+    segs, actions, full_narr = _segments_to_actions(slide)
+    slide.narration_segments = segs
+    slide.teaching_actions = actions
+    slide.teacher_narration = full_narr
+    if not slide.speaker_notes:
+        slide.speaker_notes = full_narr
+    return slide
+
+
+async def generate_lesson_plan(
+    doc: DocumentIR,
+    req: LessonGenerateRequest,
+    job: Optional[JobRecord] = None,
+    provider_override: Optional[AIProvider] = None,
+) -> LessonPlan:
+    """Execute staged lesson planning for Workflow A (PDF/DOCX) and Workflow B (PPTX)."""
+    lesson_id = f"les_{uuid.uuid4().hex[:10]}"
+    workflow = "pptx_teaching" if doc.file_type == "pptx" else "pdf_to_ppt"
+    warnings: list[str] = list(doc.extraction_warnings)
+    page_map = {p.number: p for p in doc.pages}
+
+    adapter: Optional[AIProvider] = provider_override
+    if adapter is None and req.config is not None:
+        adapter = create_provider(req.config)
+    elif adapter is None and not req.allow_deterministic_fallback:
+        raise ProviderError("No AI provider configured for lesson generation.", status_code=400)
+
+    provider_label = (
+        f"{adapter.config.provider}:{adapter.config.model or 'default'}"
+        if adapter
+        else "deterministic_structured_planner"
+    )
+
+    # Workflow B: Uploaded PPTX — strictly preserve original slide order & content, generate AI teaching scripts
+    if workflow == "pptx_teaching":
+        if job:
+            job.stage = "analyzing_presentation"
+            job.progress = 15
+            job.message = f"Analyzing uploaded PPTX ({doc.total_pages} slides)…"
+
+        outline = _build_document_outline(doc)
+        slides: list[TeachingSlide] = []
+        total = max(1, len(doc.pages))
+
+        for idx, p in enumerate(doc.pages, 1):
+            if job:
+                job.stage = "generating_slide_scripts"
+                job.progress = 15 + int(75 * idx / total)
+                job.message = f"Preparing teaching narration for Slide {idx}/{total}…"
+
+            base_slide = _deterministic_slide_from_page(
+                idx, total, p.title or f"Slide {idx}", "image_explanation" if p.images else "concept_intro",
+                [p], req, preserved_original=True
+            )
+            if adapter:
+                try:
+                    raw_slide = await _bounded_json_call(
+                        adapter,
+                        [
+                            ChatMessage(role="system", content=PROFESSOR_SYSTEM_PROMPT),
+                            ChatMessage(
+                                role="user",
+                                content=(
+                                    f"Whole Presentation Outline:\n{outline}\n\n"
+                                    f"Now generate a natural human professor teaching script for ORIGINAL Slide {idx} of {total}.\n"
+                                    f"Preserve the original slide content; DO NOT redesign it.\n"
+                                    f"Slide Title: {p.title}\n"
+                                    f"Slide Text:\n{p.text}\n"
+                                    f"Speaker Notes:\n{p.speaker_notes}\n"
+                                    f"{style_guidance(req)}"
+                                ),
+                            ),
+                        ],
+                        SLIDE_JSON_SCHEMA,
+                    )
+                    nar_list = [
+                        NarrationSegment(
+                            segment_id=f"{base_slide.slide_id}_seg{si}",
+                            spoken_text=str(item.get("spoken_text", "")).strip(),
+                            pose=(item.get("pose") if item.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
+                        )
+                        for si, item in enumerate(raw_slide.get("narration_segments", []), 1)
+                        if str(item.get("spoken_text", "")).strip()
+                    ]
+                    if nar_list:
+                        base_slide.narration_segments = nar_list
+                        base_slide.understanding_question = str(raw_slide.get("understanding_question") or base_slide.understanding_question)
+                        base_slide.transition_text = str(raw_slide.get("transition_text") or base_slide.transition_text)
+                        segs, actions, full_narr = _segments_to_actions(base_slide)
+                        base_slide.narration_segments = segs
+                        base_slide.teaching_actions = actions
+                        base_slide.teacher_narration = full_narr
+                        if not base_slide.speaker_notes:
+                            base_slide.speaker_notes = full_narr
+                except Exception as exc:
+                    warnings.append(f"Slide {idx} used fallback script: {exc}")
+
+            slides.append(base_slide)
+
+        plan = LessonPlan(
+            lesson_id=lesson_id,
+            session_id=req.session_id,
+            source_doc_id=doc.doc_id,
+            workflow="pptx_teaching",
+            lesson_title=doc.title,
+            audience_level=req.audience_level,
+            teaching_style=req.teaching_style,
+            theme=req.theme,
+            learning_objectives=[f"Master concepts in {doc.title}"],
+            chapters=[ChapterPlan(chapter_id="ch_1", title=doc.title, slide_numbers=[s.slide_number for s in slides])],
+            source_coverage_pages=[p.number for p in doc.pages],
+            total_pages_or_slides=len(doc.pages),
+            estimated_duration_minutes=max(5, len(slides) * 2),
+            slides=slides,
+            provider_used=provider_label,
+            warnings=warnings,
+        )
+        lesson_store.save(plan)
+        return plan
+
+    # Workflow A: PDF / DOCX / TXT -> Hierarchical Outline -> Lesson Plan -> Designed Teaching Slides
+    if job:
+        job.stage = "understanding_document"
+        job.progress = 15
+        job.message = f"Analyzing document structure ({doc.total_pages} pages)…"
+
+    outline = _build_document_outline(doc)
+    desired_slides = req.target_slide_count or min(12, max(4, len(doc.pages) + 2))
+    plan_json: Optional[dict[str, Any]] = None
+
+    if adapter:
+        try:
+            plan_json = await _bounded_json_call(
+                adapter,
+                [
+                    ChatMessage(role="system", content=PROFESSOR_SYSTEM_PROMPT),
+                    ChatMessage(
+                        role="user",
+                        content=(
+                            f"Create a structured university lesson plan for this document.\n"
+                            f"{style_guidance(req)}\n"
+                            f"Target approximately {desired_slides} teaching slides (including a learning objectives slide and summary/quiz).\n"
+                            f"Vary layout_type across slides using: learning_objectives, concept_intro, definition_card, two_column, comparison_table, process_flowchart, mathematical_derivation, worked_example, image_explanation, data_chart, summary, quiz.\n\n"
+                            f"Document Outline:\n{outline}"
+                        ),
+                    ),
+                ],
+                PLAN_JSON_SCHEMA,
+            )
+        except Exception as exc:
+            warnings.append(f"Lesson plan AI fallback used: {exc}")
+
+    # Normalize or construct deterministic slide outline
+    slides_spec: list[dict[str, Any]] = []
+    if plan_json and isinstance(plan_json.get("slide_plan"), list) and plan_json["slide_plan"]:
+        lesson_title = str(plan_json.get("lesson_title") or doc.title)
+        prerequisites = [str(x) for x in plan_json.get("prerequisites", [])][:6]
+        objectives = [str(x) for x in plan_json.get("learning_objectives", [])][:6] or [f"Understand key principles of {doc.title}"]
+        for idx, item in enumerate(plan_json["slide_plan"][:20], 1):
+            raw_lay = str(item.get("layout_type") or "concept_intro")
+            lay: LayoutType = raw_lay if raw_lay in VALID_LAYOUTS else "concept_intro"  # type: ignore[assignment]
+            srcs = [int(n) for n in item.get("source_pages", []) if int(n) in page_map] or [doc.pages[min(idx - 1, len(doc.pages) - 1)].number]
+            slides_spec.append(
+                {
+                    "title": str(item.get("title") or f"Topic {idx}"),
+                    "layout": lay,
+                    "pages": srcs,
+                    "objective": str(item.get("learning_objective") or ""),
+                }
+            )
+    else:
+        lesson_title = doc.title
+        prerequisites = ["Foundational engineering mathematics and physics"]
+        objectives = [f"Explain core concepts of {doc.title}", "Interpret key equations, tables, and real-world applications"]
+
+        slides_spec.append({"title": f"{doc.title} — Learning Objectives", "layout": "learning_objectives", "pages": [1], "objective": objectives[0]})
+        prev_lay = "learning_objectives"
+        for i, p in enumerate(doc.pages[: max(1, desired_slides - 2)], 2):
+            lay = _pick_layout(i, desired_slides, p, prev_lay)
+            prev_lay = lay
+            slides_spec.append({"title": p.title or f"Section {p.number}", "layout": lay, "pages": [p.number], "objective": f"Understand {p.title}"})
+        slides_spec.append({"title": "Summary & Key Takeaways", "layout": "summary", "pages": [p.number for p in doc.pages[:3]], "objective": "Synthesize lesson concepts"})
+
+    # Stage 2: Generate slide content & professor narration
+    slides: list[TeachingSlide] = []
+    total_s = len(slides_spec)
+    covered_pages: set[int] = set()
+
+    # Title slide first
+    title_slide = TeachingSlide(
+        slide_id="sl_00_title",
+        slide_number=1,
+        title=lesson_title,
+        learning_objective=objectives[0] if objectives else "",
+        source_refs=[1],
+        layout_type="title_slide",
+        visible_bullets=objectives[:3],
+        visual_elements=[
+            VisualElement(element_id="sl_00_heading", kind="heading", content=lesson_title),
+            *[VisualElement(element_id=f"sl_00_b{i}", kind="bullet", content=o) for i, o in enumerate(objectives[:3], 1)],
+        ],
+        narration_segments=[
+            NarrationSegment(
+                segment_id="sl_00_seg1",
+                spoken_text=f"Welcome to Anna GARRF AI. Today we will explore {lesson_title} step by step, starting from physical intuition before diving into formal analysis.",
+                target_element_id="sl_00_heading",
+                pose="welcome",
+            )
+        ],
+        transition_text="Let us begin by looking at our learning roadmap.",
+    )
+    s0, a0, n0 = _segments_to_actions(title_slide)
+    title_slide.narration_segments, title_slide.teaching_actions, title_slide.teacher_narration = s0, a0, n0
+    title_slide.speaker_notes = n0
+    slides.append(title_slide)
+
+    for idx, spec in enumerate(slides_spec, 2):
+        if job:
+            job.stage = "generating_slides"
+            job.progress = 20 + int(75 * idx / (total_s + 1))
+            job.message = f"Designing slide {idx}/{total_s + 1}: {spec['title']}…"
+
+        src_pages = [page_map[n] for n in spec["pages"] if n in page_map] or [doc.pages[0]]
+        covered_pages.update(p.number for p in src_pages)
+        slide = _deterministic_slide_from_page(
+            idx, total_s + 1, spec["title"], spec["layout"], src_pages, req, preserved_original=False
+        )
+        if spec.get("objective"):
+            slide.learning_objective = spec["objective"]
+
+        if adapter:
+            src_context = "\n\n".join(f"[Page {p.number} — {p.title}]\n{p.text[:1400]}" for p in src_pages)
+            try:
+                raw_s = await _bounded_json_call(
+                    adapter,
+                    [
+                        ChatMessage(role="system", content=PROFESSOR_SYSTEM_PROMPT),
+                        ChatMessage(
+                            role="user",
+                            content=(
+                                f"Lesson Title: {lesson_title}\n"
+                                f"Slide #{idx} Title: {spec['title']} | Layout: {spec['layout']}\n"
+                                f"{style_guidance(req)}\n\n"
+                                f"Source Evidence:\n{src_context}\n\n"
+                                "Produce concise, readable visible_bullets (3-5 short points, NOT paragraphs), any equations, optional diagram_nodes, practical_example, understanding_question, transition_text, and warm spoken narration_segments."
+                            ),
+                        ),
+                    ],
+                    SLIDE_JSON_SCHEMA,
+                )
+                slide.title = str(raw_s.get("title") or slide.title)
+                if raw_s.get("visible_bullets"):
+                    slide.visible_bullets = _clean_bullets(raw_s["visible_bullets"], limit=5)
+                if raw_s.get("equations"):
+                    slide.equations = [str(e) for e in raw_s["equations"][:4]]
+                if raw_s.get("diagram_nodes"):
+                    slide.diagram_nodes = [str(d) for d in raw_s["diagram_nodes"][:6]]
+                if raw_s.get("practical_example"):
+                    slide.practical_example = str(raw_s["practical_example"])
+                if raw_s.get("understanding_question"):
+                    slide.understanding_question = str(raw_s["understanding_question"])
+                if raw_s.get("transition_text"):
+                    slide.transition_text = str(raw_s["transition_text"])
+
+                els, targs = _build_visual_elements_for_slide(
+                    slide.slide_id, slide.title, slide.visible_bullets, slide.equations,
+                    slide.tables, slide.diagram_nodes, slide.practical_example, src_pages[0]
+                )
+                slide.visual_elements = els
+                slide.pointer_targets = targs
+
+                ai_segs = [
+                    NarrationSegment(
+                        segment_id=f"{slide.slide_id}_seg{si}",
+                        spoken_text=str(it.get("spoken_text", "")).strip(),
+                        pose=(it.get("pose") if it.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
+                    )
+                    for si, it in enumerate(raw_s.get("narration_segments", []), 1)
+                    if str(it.get("spoken_text", "")).strip()
+                ]
+                if ai_segs:
+                    slide.narration_segments = ai_segs
+                    segs, actions, full_narr = _segments_to_actions(slide)
+                    slide.narration_segments = segs
+                    slide.teaching_actions = actions
+                    slide.teacher_narration = full_narr
+                    slide.speaker_notes = full_narr
+            except Exception as exc:
+                warnings.append(f"Slide {idx} used deterministic fallback: {exc}")
+
+        slides.append(slide)
+
+    # Check source coverage
+    missing_pages = [p.number for p in doc.pages if p.number not in covered_pages]
+    if missing_pages:
+        warnings.append(f"Source pages not directly mapped to dedicated slides: {missing_pages[:10]}")
+
+    plan = LessonPlan(
+        lesson_id=lesson_id,
+        session_id=req.session_id,
+        source_doc_id=doc.doc_id,
+        workflow="pdf_to_ppt",
+        lesson_title=lesson_title,
+        audience_level=req.audience_level,
+        teaching_style=req.teaching_style,
+        theme=req.theme,
+        learning_objectives=objectives,
+        prerequisites=prerequisites,
+        chapters=[
+            ChapterPlan(
+                chapter_id="ch_1",
+                title=lesson_title,
+                prerequisites=prerequisites,
+                learning_objectives=objectives,
+                slide_numbers=[s.slide_number for s in slides],
+            )
+        ],
+        source_coverage_pages=sorted(covered_pages),
+        total_pages_or_slides=doc.total_pages,
+        estimated_duration_minutes=req.duration_minutes,
+        slides=slides,
+        provider_used=provider_label,
+        warnings=warnings,
+    )
+    lesson_store.save(plan)
+    return plan
+
+
+async def regenerate_single_slide(
+    doc: DocumentIR,
+    lesson: LessonPlan,
+    req: RegenerateSlideRequest,
+    provider_override: Optional[AIProvider] = None,
+) -> TeachingSlide:
+    """Regenerate a single slide inside an existing LessonPlan without rebuilding the entire deck."""
+    target_idx = next((i for i, s in enumerate(lesson.slides) if s.slide_id == req.slide_id), None)
+    if target_idx is None:
+        raise KeyError(f"Slide '{req.slide_id}' not found in lesson '{lesson.lesson_id}'.")
+
+    old_slide = lesson.slides[target_idx]
+    page_map = {p.number: p for p in doc.pages}
+    src_pages = [page_map[n] for n in old_slide.source_refs if n in page_map] or [doc.pages[0]]
+
+    adapter: Optional[AIProvider] = provider_override
+    if adapter is None and req.config is not None:
+        adapter = create_provider(req.config)
+
+    gen_req = LessonGenerateRequest(
+        session_id=lesson.session_id,
+        doc_id=lesson.source_doc_id,
+        audience_level=lesson.audience_level,
+        teaching_style=lesson.teaching_style,
+        theme=lesson.theme,
+    )
+    new_slide = _deterministic_slide_from_page(
+        old_slide.slide_number, len(lesson.slides), old_slide.title, old_slide.layout_type,
+        src_pages, gen_req, preserved_original=old_slide.preserved_original
+    )
+    if adapter:
+        src_ctx = "\n\n".join(f"[Page {p.number}]\n{p.text[:1400]}" for p in src_pages)
+        raw_s = await _bounded_json_call(
+            adapter,
+            [
+                ChatMessage(role="system", content=PROFESSOR_SYSTEM_PROMPT),
+                ChatMessage(
+                    role="user",
+                    content=(
+                        f"Regenerate Slide #{old_slide.slide_number} ('{old_slide.title}').\n"
+                        f"Additional Lecturer Instruction: {req.instruction or 'Improve clarity, intuition, and visual structure.'}\n"
+                        f"Source Evidence:\n{src_ctx}"
+                    ),
+                ),
+            ],
+            SLIDE_JSON_SCHEMA,
+        )
+        new_slide.title = str(raw_s.get("title") or new_slide.title)
+        if raw_s.get("visible_bullets"):
+            new_slide.visible_bullets = _clean_bullets(raw_s["visible_bullets"], limit=5)
+        if raw_s.get("practical_example"):
+            new_slide.practical_example = str(raw_s["practical_example"])
+        els, targs = _build_visual_elements_for_slide(
+            new_slide.slide_id, new_slide.title, new_slide.visible_bullets, new_slide.equations,
+            new_slide.tables, new_slide.diagram_nodes, new_slide.practical_example, src_pages[0]
+        )
+        new_slide.visual_elements, new_slide.pointer_targets = els, targs
+        ai_segs = [
+            NarrationSegment(
+                segment_id=f"{new_slide.slide_id}_seg{si}",
+                spoken_text=str(it.get("spoken_text", "")).strip(),
+                pose=(it.get("pose") if it.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
+            )
+            for si, it in enumerate(raw_s.get("narration_segments", []), 1)
+            if str(it.get("spoken_text", "")).strip()
+        ]
+        if ai_segs:
+            new_slide.narration_segments = ai_segs
+            segs, actions, full_narr = _segments_to_actions(new_slide)
+            new_slide.narration_segments, new_slide.teaching_actions, new_slide.teacher_narration = segs, actions, full_narr
+            new_slide.speaker_notes = full_narr
+
+    lesson.slides[target_idx] = new_slide
+    lesson_store.save(lesson)
+    return new_slide

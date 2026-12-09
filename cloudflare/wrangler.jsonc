@@ -1,0 +1,35 @@
+{
+  // Reproducible Cloudflare Worker + Containers configuration (Staging-First)
+  // Requires Cloudflare Workers Paid plan ($5/mo base + container vCPU/RAM/disk usage) and `wrangler login`.
+  "name": "anna-garrf-ai-backend-staging",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-06-01",
+  "observability": {
+    "enabled": true
+  },
+  "containers": [
+    {
+      "class_name": "AnnaBackendContainer",
+      "image": "../Dockerfile.cloud",
+      "instance_type": "standard-1",
+      "max_instances": 3
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "ANNA_BACKEND",
+        "class_name": "AnnaBackendContainer"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["AnnaBackendContainer"]
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGIN": "https://garrf.in"
+  }
+}

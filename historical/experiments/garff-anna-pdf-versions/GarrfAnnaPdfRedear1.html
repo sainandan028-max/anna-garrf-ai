@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Name – with- GARRF Anna AI Research Professor</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" onerror="this.onerror=null;var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';document.head.appendChild(x)"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Noto+Sans+Devanagari&family=Noto+Sans+Tamil&family=Noto+Sans+Telugu&family=Noto+Sans+Kannada&family=Noto+Sans+Malayalam&family=Noto+Sans+Bengali&family=Noto+Sans+Gujarati&family=Noto+Sans+Gurmukhi&family=Noto+Sans+Oriya&family=Noto+Sans+SC&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--line:#243049;--ink:#e6edf7;--mut:#94a3b8;--acc:#10b981;--gold:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#04130d}
+select,input[type=text],input[type=number],textarea{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:5px 8px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;background:#0f172a;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:50%;background:#059669;border:2px solid #34d399;display:grid;place-items:center;font-weight:700;font-size:10px}
+header h1{margin:0;font-size:15px;color:#34d399}
+header small{color:var(--mut);font-size:11px;display:block}
+.sp{flex:1}
+#title{min-width:200px;flex:1;max-width:420px}
+#safe{font-size:12px;color:#a7f3d0;background:#06281f;border:1px solid #065f46;border-radius:8px;padding:4px 10px}
+#safeBig{margin-top:14px;font-size:13px;color:#a7f3d0;background:#06281f;border:1px solid #065f46;border-radius:8px;padding:8px 12px}
+header .logo{background:none;border:0;border-radius:6px;width:auto;height:46px;display:block}
+header .logo img{height:46px;width:auto;display:block;border-radius:6px}
+.fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin:0 2px;border:1px solid #475569;border-radius:2px}
+header small a{color:#fbbf24;text-decoration:none}
+footer{flex:none;padding:4px 14px;font-size:10.5px;background:#0f172a;border-top:1px solid var(--line);color:var(--mut);font-size:11px;line-height:1.45;text-align:center}
+footer b{color:#cbd5e1}
+#docView{display:none;position:relative;background:#fff;color:#111;margin:0 auto;max-width:880px;padding:34px 76px 40px 40px;font:16px/1.65 Georgia,'Times New Roman','Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Bengali','Noto Sans Gujarati','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Sans SC','Nirmala UI',serif;box-shadow:0 4px 24px #0008;min-height:100%}
+#docView :is(p,li,h1,h2,h3,h4,h5,h6,table){cursor:pointer;border-radius:3px}
+#docView :is(p,li,h1,h2,h3,h4,h5,h6,table):hover{background:rgba(16,185,129,.12)}
+#docView .hl-on{background:rgba(250,204,21,.38)!important;outline:2px solid #f59e0b}
+#docView img{max-width:100%;height:auto}#docView table{border-collapse:collapse;max-width:100%}#docView td,#docView th{border:1px solid #999;padding:3px 6px}
+details.eqedit{font:13px Inter,sans-serif;color:#94a3b8;margin-top:6px}details.eqedit summary{cursor:pointer}
+.eqimg.big{padding:8px;margin:10px 0}.eqimg{max-width:100%;background:#fff;border-radius:4px;display:block;margin:6px 0}
+#status{font:11px monospace;color:var(--gold)}
+/* TRUE 50:50 split */
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column}
+#left{border-right:2px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .hint{color:var(--mut);font-size:11px}
+#scroll{flex:1;overflow:auto;background:#1e293b;padding:14px;position:relative}
+#empty{margin:12vh auto;max-width:360px;text-align:center;color:var(--mut)}
+#wrap{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 24px #0008;display:none}
+#cv{position:absolute;left:0;top:0}
+#hl{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hlbox{position:absolute;background:rgba(250,204,21,.28);border:2px solid #f59e0b;border-radius:3px}
+.tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:2}
+.tl span{position:absolute;white-space:pre;color:transparent;cursor:pointer;transform-origin:0 0}
+.tl span:hover{background:rgba(16,185,129,.18)}
+.tl ::selection{background:rgba(37,99,235,.35)}
+/* professor: fixed until a location is clicked; position changes only via transition */
+#prof{position:absolute;z-index:3;width:54px;pointer-events:none;transition:left .6s ease,top .6s ease}
+#prof svg{display:block;width:54px;height:54px;filter:drop-shadow(0 2px 3px #0008)}
+#prof b{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-size:9px;background:#052e24;color:#a7f3d0;border:1px solid var(--acc);border-radius:6px;padding:1px 5px}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#020617;border:1px solid var(--acc);border-radius:8px;padding:6px 12px;font-size:12px;display:none;z-index:9;max-width:90%}
+#right{overflow:auto;background:var(--bg)}
+.sec{padding:8px 12px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#34d399}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips{max-height:104px;overflow:auto}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500}
+.badge{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid}
+.b-basic{color:var(--gold);border-color:#92400e}.b-ai{color:#34d399;border-color:#065f46}
+#board{margin:0;padding:16px 20px;height:70vh;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;background:#1a2e26;border:10px solid #4a2e1b;border-radius:6px;box-shadow:inset 0 0 30px #000b;font-family:'Patrick Hand','Segoe Print',Inter,'Noto Sans Devanagari','Noto Sans Tamil','Noto Sans Telugu','Noto Sans Kannada','Noto Sans Malayalam','Noto Sans Bengali','Noto Sans Gujarati','Noto Sans Gurmukhi','Noto Sans Oriya','Noto Sans SC','Nirmala UI',sans-serif}
+#bTitle{color:#fcd34d;font-size:26px;margin-bottom:2px}
+#bMeta{color:#7dd3fc;font-size:13px;margin-bottom:10px}
+.stitle{color:#67e8f9;font-size:17px;margin-bottom:6px}
+.sbody{font-size:24px;line-height:1.5;letter-spacing:.3px;color:#f8fafc}
+.w.say{background:#fde047;color:#111;border-radius:3px}
+.tex{margin:10px 0;padding:8px;background:#0a1f18;border-radius:6px;overflow-x:auto;color:#fff;font-size:20px}
+pre.raw{white-space:pre-wrap;background:#0a1f18;padding:8px;border-radius:6px;font:13px monospace;color:#a7f3d0}
+textarea#ltx{width:100%;min-height:54px;font:13px monospace}
+.dots{margin-top:10px;color:#34d399;letter-spacing:3px}
+.note{color:var(--mut);font-size:12px;font-family:Inter,sans-serif}
+#ctl{flex-wrap:nowrap;overflow-x:auto;height:46px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+#ctl>*{flex:none}#ctl button{padding:5px 9px}
+#setRow{flex-wrap:nowrap;overflow-x:auto;height:46px;white-space:nowrap}
+#setRow>*{flex:none}
+.bar{height:46px;flex-wrap:nowrap;overflow-x:auto}.bar>*{flex:none}
+#secStrip{height:46px;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+#secStrip>*{flex:none}
+#nav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+#qline{padding:6px 12px 0}
+.blk{margin-top:14px}.blk:first-child{margin-top:0}
+.chalk{display:inline-block;vertical-align:-4px;margin-left:8px;width:34px;height:16px}
+#board .sbody,#board .tex,#board pre.raw{text-shadow:0 0 1px #fff6}
+#sum{margin:0 12px 10px;padding:12px;border:1px solid #065f46;background:#06281f;border-radius:8px;display:none}
+#sum h4{margin:0 0 6px;color:#34d399}
+#sumTxt{white-space:pre-wrap}
+.ask{display:flex;gap:6px}.ask input{flex:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:10px;max-width:520px}
+dialog input{width:100%;margin:8px 0}
+#tabs{gap:6px;align-items:center;padding:5px 12px;background:#0f172a;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+#tabs:not([hidden]){display:flex}
+.tab{flex:none;font-size:12px;padding:3px 10px;border:1px solid #334155;border-radius:999px;cursor:pointer;background:#1e293b}
+.tab.on{border-color:var(--acc);background:#06281f;color:#a7f3d0}
+.tab i{font-style:normal;margin-left:6px;color:#94a3b8}.tab i:hover{color:#f87171}
+#pname{width:170px;border-color:#065f46;color:#fcd34d;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ body{height:auto;min-height:100vh}
+ main{display:block}
+ #left{height:85vh;border-right:0;border-bottom:2px solid var(--line)}
+ #right{overflow:visible}
+}
+#lock{position:fixed;inset:0;z-index:99999;background:#0b1220;display:grid;place-items:center;padding:16px}
+.lockbox{background:#111a2e;border:1px solid #065f46;border-radius:12px;padding:26px 28px;max-width:380px;width:100%;text-align:center;box-shadow:0 8px 40px #000a}
+.lockbox h2{margin:6px 0 4px;color:#34d399;font-size:18px}.lockbox p{margin:0 0 14px;color:#94a3b8;font-size:13px}
+.lockbox input{width:100%;margin-bottom:10px;padding:9px 10px;font-size:15px;text-align:center;letter-spacing:.12em}
+.lockbox button{width:100%;padding:9px}#lockMsg{min-height:20px;margin-top:10px;font-size:12.5px;color:#fca5a5}
+#guide{max-width:800px;width:92vw;max-height:88vh;padding:0;overflow:hidden}
+#guide[open]{display:flex;flex-direction:column}#guide::backdrop{background:rgba(0,0,0,.65)}
+.gh{display:flex;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:#0f172a}.gh h2{margin:0;font-size:16px;color:#34d399;flex:1}
+#gBody{overflow:auto;padding:2px 20px 18px}#gBody h3{color:#fcd34d;margin:18px 0 4px;font-size:14.5px}#gBody p{margin:4px 0;font-size:13.5px;color:#e6edf7}
+</style>
+</head>
+<body>
+<div id="lock"><div class="lockbox"><div style="font-size:34px">🔒</div><h2>Protected classroom</h2><p>Enter the access password to open Prof. GARRF-Anna.</p>
+<input id="lockPw" type="password" placeholder="Password" autocomplete="off" autofocus><button id="lockGo" class="pri">Unlock</button><div id="lockMsg"></div></div></div>
+<header>
+ <div class="logo"><img src="../../../assets/logo.jpeg" alt="GARRF" onerror="var p=this.parentNode;this.onerror=null;p.textContent='GARRF';p.style.cssText='width:38px;height:38px;border-radius:50%;background:#059669;border:2px solid #34d399;display:grid;place-items:center;font-weight:700;font-size:10px'"></div>
+ <div><h1><span id="hName">Custom Name</span> – with - GARRF Anna, Your Personal AI Research Professor</h1><small>Gopalkrishna Advanced Rural Research Foundation, India <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/></svg> / Singapore <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.2" fill="#fff"/><circle cx="8.3" cy="5" r="3" fill="#EF3340"/><g fill="#fff"><circle cx="11" cy="3" r=".7"/><circle cx="13.2" cy="4.8" r=".7"/><circle cx="12.4" cy="7.2" r=".7"/><circle cx="9.6" cy="7.2" r=".7"/><circle cx="8.8" cy="4.2" r=".01"/></g></svg></small><small>Dr. APJ Abdul Kalam Research Zero Funding Initiative · <a href="https://garrf.in" target="_blank" rel="noopener">garrf.in</a></small></div>
+ <div class="sp"></div>
+ <input id="pname" type="text" maxlength="40" placeholder="Course name / number" title="Rename this classroom (e.g. GARRF-Anna, CE6001). Then bookmark the page: each name makes its own bookmark.">
+ <button id="upBtn" class="pri">📁 Upload PDF / Word</button><button id="addBtn" class="pri" hidden title="Add more PDF / Word files">＋ Add more files</button>
+ <input id="file" type="file" multiple accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+ <button id="bPdf2Word" hidden title="Convert the open PDF into an editable Word file (PDF files only)">📄→📝 Convert PDF to Word</button>
+ <button id="gBtn" title="Guide and help">❓ Guide</button>
+ <button id="bReview" class="pri" hidden title="One Word file with a title, metadata and summary of every loaded paper">📚 REVIEW OF ALL: WORD FILE</button>
+ <span id="safe">🔒 You can safely go offline. Files are never uploaded: they stay only in this browser on this device and reopen automatically for this course name.</span>
+ <input id="title" type="text" placeholder="Paper title (editable)" title="Edit paper title">
+ <span id="status">No file loaded</span>
+ <button onclick="clearAll()" title="Remove all files from this course (also deletes the copies saved on this device)">Clear</button>
+</header>
+<div id="tabs" hidden></div>
+
+<main>
+ <!-- LEFT 50% : PDF -->
+ <section class="pane" id="left">
+  <div class="bar">
+   <button id="pPrev" title="Previous page">◀</button>
+   <input id="pNum" type="number" min="1" value="1" style="width:62px"><span id="pTot">/ 0</span>
+   <button id="pNext" title="Next page">▶</button>
+   <button id="zOut" title="Zoom out">−</button><span id="zVal">100%</span><button id="zIn" title="Zoom in">+</button>
+  </div>
+  <div id="secStrip"><div id="nav"><span class="note">Sections appear here after upload.</span></div></div>
+  <div id="scroll">
+   <div id="empty"><div style="font-size:42px">📄</div><p>Upload a research paper, lecture notes or a book chapter (PDF or Word) to begin.</p><div id="safeBig">🔒 You can safely go offline. Files are never uploaded: they stay only in this browser on this device and reopen automatically for this course name.</div></div>
+   <div id="wrap"><canvas id="cv"></canvas><div id="hl"></div><div class="tl" id="tl"></div>
+    <div id="prof"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#f5c9a0"/><path d="M12 30c0-14 10-20 20-20s20 6 20 20c-4-8-10-11-20-11s-16 3-20 11z" fill="#4b5563"/><circle cx="32" cy="9" r="6" fill="#4b5563"/><g fill="none" stroke="#111" stroke-width="2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><circle cx="24" cy="34" r="1.8"/><circle cx="40" cy="34" r="1.8"/><path d="M26 46q6 5 12 0" stroke="#7c2d12" stroke-width="2" fill="none"/><path d="M14 62q18-14 36 0z" fill="#059669"/></svg><b id="pBadge">Prof. GARRF-Anna</b></div>
+   </div>
+   <div id="docView"><div id="docHost"></div></div>
+  <div id="toast"></div>
+  </div>
+ </section>
+
+ <!-- RIGHT 50% : PROFESSOR -->
+ <section class="pane" id="right">
+  <div class="sec row" id="setRow">
+   <label>Level <select id="level"><option value="ug">Undergraduate</option><option value="pg" selected>Postgraduate</option><option value="phd">PhD Scholar</option><option value="fac">Faculty / Researcher</option></select></label>
+   <label>Language <select id="accent" title="Language of the document you are studying (voice + listening follow it)"><optgroup label="English"><option value="IN">🇮🇳 English (Indian)</option><option value="SG">🇸🇬 English (Singapore)</option><option value="US">🇺🇸 English (US)</option><option value="GB">🇬🇧 English (UK)</option></optgroup><optgroup label="Indian languages"><option value="hi">हिन्दी Hindi</option><option value="te">తెలుగు Telugu</option><option value="ta">தமிழ் Tamil</option><option value="kn">ಕನ್ನಡ Kannada</option><option value="ml">മലയാളം Malayalam</option><option value="mr">मराठी Marathi</option><option value="bn">বাংলা Bengali</option><option value="gu">ગુજરાતી Gujarati</option><option value="pa">ਪੰਜਾਬੀ Punjabi</option><option value="or">ଓଡ଼ିଆ Odia</option><option value="as">অসমীয়া Assamese</option><option value="ur">اردو Urdu</option></optgroup><optgroup label="Singapore"><option value="zh">中文 Chinese</option><option value="ms">Bahasa Melayu</option></optgroup></select></label>
+   <label>Voice <select id="gender"><option value="F">Female</option><option value="M">Male</option></select></label>
+   <select id="voice" style="max-width:150px" title="Fine-tune: pick any installed voice"></select>
+   <label><input type="checkbox" id="autoRead" checked> Auto-read</label><button id="bTest" title="Test the selected voice">🔈 Test voice</button>
+   <label>Speed <input id="rate" type="range" min="0.6" max="1.4" step="0.05" value="0.95" style="width:90px"></label>
+   <span class="sp"></span>
+   <span id="aiBadge" class="badge b-basic">Basic mode (no AI)</span><button id="cfgBtn" title="Connect AI service">⚙</button>
+  </div>
+  <div id="elems" hidden></div>
+
+  <div id="ctl" class="row">
+   <button id="bPrev">◀ Previous</button><button id="bNext" class="pri">Continue ▶</button><button id="bRep">↻ Repeat</button>
+   <button id="bSay">🔊 Read Aloud</button><button id="bPause">⏸ Pause</button><button id="bStop">⏹ Stop</button>
+   <button id="bSum">📝 Description of Selected Header or Topic</button>
+  </div>
+  <div id="board">
+   <div id="bTitle">Welcome, I am Prof. GARRF-Anna</div><div id="bMeta"></div>
+   <div id="bStep"><div class="sbody">Upload a paper to begin.</div></div>
+   <div class="dots" id="dots"></div>
+  </div>
+  <div id="sum"><h4>Description of selected header / topic <span id="sumKind" class="note"></span></h4><div id="sumTxt"></div><div style="margin-top:8px"><button id="bCopy">Copy description</button></div></div>
+
+  <div class="sec"><div id="vstat" class="note"></div><h3>Ask Prof. GARRF-Anna about this paper</h3>
+   <div class="ask"><input id="q" type="text" placeholder="Ask a question about this paper"><button id="qGo" class="pri">Ask</button><button id="bMic" title="Speak your question or say: continue, previous, repeat, stop, pause, summary">🎤 Speak</button></div></div>
+ </section>
+</main>
+
+<footer>
+ <div><b>© Dr Annamdas Venu Gopal Madhav Annamdas</b> · Proprietary Product of GARRF 2026 · Developed for Free / Low-Cost Educational Purpose</div>
+ <div>The accuracy of the Teacher depends on the parsing of data and training. GARRF is not responsible for mistakes.</div>
+</footer>
+
+<dialog id="guide"><div class="gh"><h2>❓ Guide &amp; Help</h2><button id="gDl" title="Download this guide as a Word file">⬇ Word file</button><button id="gClose" class="pri">Close</button></div><div id="gBody"></div></dialog>
+
+<dialog id="dlg"><form method="dialog">
+ <h3 style="margin-top:0">Connect an AI service</h3>
+ <p class="note">Enter the URL of <b>your own secure proxy</b> (e.g. a Cloudflare Worker or server on garrf.in) that holds the API key. Never put an API key in this page. Leave empty for Basic mode. See the contract in the source comments.</p>
+ <input id="cfgUrl" type="text" placeholder="https://garrf.in/api/prof-anna">
+ <div class="row"><button id="cfgSave" class="pri" value="ok">Save</button><button value="cancel">Cancel</button></div>
+</form></dialog>
+
+<script>
+'use strict';
+window.addEventListener('error',e=>{console.error('GARRF script error:',e.message,'line',e.lineno,e.filename,e.error&&e.error.stack);const st=document.getElementById('status');if(st)st.textContent='⚠ Script error: '+e.message+' (line '+e.lineno+')'});
+/* =====================================================================
+ AI INTEGRATION CONTRACT (the only place AI is plugged in: aiCall())
+ The page POSTs JSON to CFG.endpoint:
+   { task:'lesson'|'summary'|'ask', level:'ug'|'pg'|'phd'|'fac', docTitle, outline:[{name,page}],
+     kind:'section'|'paragraph'|'selection'|'figure'|'table'|'equation'|'question',
+     title, page, text, context, refs:[sentences citing it], question? }
+ and expects: lesson/ask -> { steps:[{title, body, tex?}] }   summary -> { summary:"..." }
+   body = plain prose (say equations in words, it is read aloud); tex = optional LaTeX (typeset by MathJax).
+ language = name of the document language (e.g. 'Hindi'): reply in that language. kind 'document' (task 'summary') = whole-paper summary for the Review-of-All Word file.
+ For kind 'equation': image = PNG data-URL of the equation as printed; definitions = sentences from elsewhere in the paper that define its symbols.
+   Reply: step 1 {body: ONE sentence saying what relation the equation expresses (never read symbols aloud), tex: exact LaTeX transcribed from the image};
+   next steps explain each symbol using ONLY the supplied text. Send the image to a vision-capable model.
+ Server-side system prompt must say: answer ONLY from the supplied text; say when the text is insufficient;
+ never invent numbers, citations or findings; label your own suggestions as "Professor's suggestion".
+ Minimal Cloudflare Worker (key lives in env.KEY, restrict CORS to https://garrf.in, add rate-limiting):
+   export default{async fetch(req,env){const p=await req.json();
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':env.KEY,
+     'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:env.MODEL,
+     max_tokens:1500,system:env.SYSTEM,messages:[{role:'user',content:JSON.stringify(p)}]})});
+    const j=await r.json();const t=j.content[0].text; return new Response(t,{headers:{'content-type':'application/json',
+     'access-control-allow-origin':'https://garrf.in'}})}}
+ ===================================================================== */
+const $=id=>document.getElementById(id)||(console.warn('GARRF: missing element #'+id),document.createElement('div'));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CFG={endpoint:''};try{CFG.endpoint=localStorage.getItem('garrf_ai_endpoint')||''}catch(e){}
+const LV={ug:{n:2,t:'Undergraduate'},pg:{n:3,t:'Postgraduate'},phd:{n:3,t:'PhD'},fac:{n:4,t:'Faculty'}};
+const S={kind:'pdf',pdf:null,pages:{},page:1,zoom:1,scale:1,sel:null,lesson:null,tok:0,rt:null,doc:null,level:'pg'};
+const NOTE_LINE=/author to whom|correspondence should be addressed|corresponding author|©|printed in the uk|publishing ltd|all rights reserved|downloaded from|^\d{4}-\d{3,4}[\/-]\d+|^page \d+ of \d+/i;
+const normN=t=>t.toLowerCase().replace(/\d+/g,'#').replace(/\s+/g,' ');let NOISE={};
+const SAFE='🔒 You can safely go offline. Files are never uploaded: they stay only in this browser on this device and reopen automatically for this course name.';
+const DOCS=[];let ACT=-1,PN='Prof. GARRF-Anna';const SAVE=['kind','pdf','pages','page','sel','lesson','doc','root'];
+function isNote(b,body){const P=S.pages[b.page],t=b.text;
+ if(NOTE_LINE.test(t)&&t.length<300)return true;
+ if(/^\d{1,4}$/.test(t)&&(b.y<P.H*.1||b.y>P.H*.9))return true;
+ if(b.size<body*.9&&b.y>P.H*.78&&t.length<400&&!/^(Fig|Figure|Table)\b/i.test(t))return true;
+ if(t.length<140&&(NOISE[normN(t)]||0)>=3&&(b.y<P.H*.12||b.y>P.H*.85))return true;return false}
+const KNOWN=/^(?:[IVX]+\.?\s+|\d+(?:\.\d+)*\.?\s+)?(abstract|keywords?|index terms|introduction|literature review|related work|background|research gap|objectives?|aims?|methodology|methods?|materials? and methods?|experimental(?: setup| procedure| work| methodology)?|governing equations?|mathematical model(?:l)?ing|numerical (?:model|simulation|analysis)|results?(?: and discussion)?|discussion|conclusions?|conclusions? and future (?:work|scope)|future (?:work|scope)|acknowledg(?:e)?ments?|references|bibliography)\b/i;
+const RUNIN=/^(abstract|keywords?|index terms)\s*[—–:\-.]\s*/i;
+const STOP=new Set('the a an of and or to in on for with by is are was were be this that these those it its as at from which we our their can has have had not but also into than then such using used use'.split(' '));
+
+/* ---------- toast / status ---------- */
+let tT;function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||3500)}
+function setStatus(m){$('status').textContent=m}
+function updateMode(){const ai=!!CFG.endpoint;const b=$('aiBadge');b.textContent=ai?'AI connected':'Basic mode (no AI)';b.className='badge '+(ai?'b-ai':'b-basic');}
+
+/* ---------- text utilities ---------- */
+function splitSentences(t){t=(t||'').replace(/\b(Fig|Figs|Eq|Eqs|et al|e\.g|i\.e|vs|Dr|No|Ref|Refs|approx|Sec)\./g,'$1\u0001').replace(/(\d)\.(\d)/g,'$1\u0001$2');
+ return (t.match(/[^.!?।॥。！？]+(?:[.!?।॥。！？]+|$)/g)||[]).map(s=>s.replace(/\u0001/g,'.').trim()).filter(s=>s.length>3)}
+function cap(s,n=12000){s=s||'';return s.length>n?s.slice(0,n):s}
+function extractive(text,k=4){const ss=splitSentences(text);if(ss.length<=k)return ss.join(' ');const f={};
+ ss.forEach(s=>(s.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu)||[]).forEach(w=>{if(!STOP.has(w))f[w]=(f[w]||0)+1}));
+ const sc=ss.map((s,i)=>{const w=(s.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu)||[]).filter(x=>!STOP.has(x));return{i,v:w.reduce((a,x)=>a+f[x],0)/Math.sqrt(w.length+1)+(i===0?1.5:0)}});
+ return sc.sort((a,b)=>b.v-a.v).slice(0,k).sort((a,b)=>a.i-b.i).map(x=>ss[x.i]).join(' ')}
+const CUES=[['Background',/\b(recent|growing|increasing|widely|important|demand|background|currently|industry)\b/g],
+ ['Problem / gap',/\b(however|challenge|problem|limitation|lack|difficult|remain|unresolved|gap|issue|unclear)\b/g],
+ ['Objective',/\b(aim|objective|purpose|goal|this (paper|study|work|article)|we (propose|present|develop|investigate))\b/g],
+ ['Methodology',/\b(method|approach|experiment|simulation|model|algorithm|performed|measured|setup|finite element|specimen|sensor)\b/g],
+ ['Findings',/\b(result|found|observed|achieved|demonstrate|indicate|improv|increase|decrease|reduc|accuracy|%)\b/g],
+ ['Contribution / outlook',/\b(contribut|novel|first|significan|future|conclude|implication)\b/g]];
+function cue(t){t=t.toLowerCase();let best='Key point',m=0;for(const[l,r]of CUES){const c=(t.match(r)||[]).length;if(c>m){m=c;best=l}}return best}
+
+/* ---------- PDF analysis: blocks, headings, figures, tables, equations ---------- */
+function buildBlocks(items,W,H){
+ const its=[];for(const i of items){if(typeof i.str!=='string'||!i.str.trim())continue;const t=i.transform;if(Math.abs(t[1])>Math.abs(t[0])*.5)continue;
+  its.push({s:i.str,x:t[4],y:H-t[5],h:Math.hypot(t[2],t[3])||i.height||10,w:i.width})}
+ const lines=[];let L=null;
+ for(const t of its){
+  if(L&&Math.abs(t.y-L.y)<Math.max(L.h,t.h)*.45&&t.x>=L.x1-t.h*2){L.s+=(t.x-L.x1>t.h*.12?' ':'')+t.s;L.x1=Math.max(L.x1,t.x+t.w);L.top=Math.min(L.top,t.y-t.h);L.bot=Math.max(L.bot,t.y+t.h*.25);L.h=Math.max(L.h,t.h)}
+  else{L={s:t.s,y:t.y,h:t.h,x0:t.x,x1:t.x+t.w,top:t.y-t.h,bot:t.y+t.h*.25};lines.push(L)}}
+ const keep=lines.filter(l=>!((l.y<H*.05||l.y>H*.95)&&l.s.length<60)&&!(NOTE_LINE.test(l.s)&&l.s.length<300));
+ const d=[];for(let i=1;i<keep.length;i++){const v=keep[i].y-keep[i-1].y;if(v>0&&v<keep[i].h*3)d.push(v)}
+ d.sort((a,b)=>a-b);const lead=d.length?d[d.length>>1]:12;
+ const blocks=[];let B=null;
+ for(const l of keep){const p=B&&B.lines[B.lines.length-1];
+  if(!B||l.y-p.y>lead*1.35||l.y-p.y<0||Math.abs(l.h-p.h)>p.h*.09||Math.abs(l.x0-p.x0)>W*.07){B={lines:[l]};blocks.push(B)}else B.lines.push(l)}
+ for(const b of blocks){let o='';for(const l of b.lines){const s=l.s.trim();if(!o)o=s;else if(/[A-Za-z]-$/.test(o)&&/^[a-z]/.test(s))o=o.slice(0,-1)+s;else o+=' '+s}
+  b.text=o.replace(/\s+/g,' ').trim();b.x=Math.min(...b.lines.map(l=>l.x0));b.y=Math.min(...b.lines.map(l=>l.top));
+  b.w=Math.max(...b.lines.map(l=>l.x1))-b.x;b.h=Math.max(...b.lines.map(l=>l.bot))-b.y;b.size=Math.max(...b.lines.map(l=>l.h))}
+ return blocks}
+const isEq=b=>{const t=b.text;if(t.length>220)return false;const a=(t.match(/[A-Za-z]{4,}/g)||[]).length;const m=/[=≈≤≥∑∫∂∇∞±×]/.test(t);return m&&a<=6};
+function classify(b,body){const t=b.text,w=t.split(/\s+/).length;let m;
+ if(isNote(b,body)){b.type='note';return}
+ if(/^\(\s*\d+(?:\.\d+)?[a-z]?\s*\)$/.test(t)){b.type='eqnum';b.n=t.replace(/[()\s]/g,'');return}
+ if(m=/^(Fig\.|Figure|FIG\.|FIGURE)\s*(\d+[a-z]?)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t)){b.type='figure';b.n=m[2]}
+ else if(m=/^(Table|TABLE)\s*([0-9IVX]+)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t)){b.type='table';b.n=m[2]}
+ else if(b.lines.length<=2&&t.length<=100&&(t.match(/[A-Za-z]/g)||[]).length/t.length>.6&&!isEq(b)&&!/[.,;]$/.test(t)&&((b.size>body*1.08&&w<=14)||(KNOWN.test(t)&&t.length<60)||(/^\d+(\.\d+)*\.?\s+[A-Z]/.test(t)&&w<=10&&b.size>=body*.98)||(/^[A-Z][A-Z\s\d.\-:&]{3,60}$/.test(t)&&!isEq(b))))b.type='heading';
+ else if(isEq(b)){b.type='equation';const n=/\(\s*(\d+(?:\.\d+)?)\s*\)\s*$/.exec(t);b.n=n?n[1]:''}
+ else b.type='para'}
+function cleanHead(t){let depth=1;const m=/^([IVX]+\.?|\d+(?:\.\d+)*\.?)\s+/.exec(t);let r=t;
+ if(m){r=t.slice(m[0].length);if(/^\d+\.\d+/.test(m[1]))depth=m[1].replace(/\.$/,'').split('.').length}
+ if(r===r.toUpperCase())r=r.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());return{name:r.trim(),depth}}
+async function analyse(){
+ const N=S.pdf.numPages,sizes={};S.pages={};
+ for(let n=1;n<=N;n++){setStatus('Analysing page '+n+'/'+N+'…');const pg=await S.pdf.getPage(n),v=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+  const bl=buildBlocks(tc.items,v.width,v.height);bl.forEach(b=>b.page=n);S.pages[n]={W:v.width,H:v.height,blocks:bl};
+  bl.forEach(b=>{const k=Math.round(b.size*2)/2;sizes[k]=(sizes[k]||0)+b.text.length})}
+ let body=10,mx=0;for(const k in sizes)if(sizes[k]>mx){mx=sizes[k];body=+k}
+ const all=[];for(let n=1;n<=N;n++)S.pages[n].blocks.forEach(b=>all.push(b));
+ if(!all.length){toast('No selectable text found – this may be a scanned PDF (OCR needed).');}
+ const first=(S.pages[1]?.blocks||[]).slice(0,10).filter(b=>b.text.length>10);let tb=null;
+ first.forEach(b=>{if(!tb||b.size>tb.size)tb=b});
+ const D={title:'',authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]};
+ if(tb&&tb.size>body*1.15){tb.type='title';D.title=tb.text}
+ NOISE={};all.forEach(b=>{if(b.text.length<140){const H=S.pages[b.page].H;if(b.y<H*.12||b.y>H*.85){const k=normN(b.text);NOISE[k]=(NOISE[k]||0)+1}}});
+ for(const b of all)if(b!==tb)classify(b,body);
+ buildEquations(N);
+ if(!D.title){try{const m=await S.pdf.getMetadata();D.title=(m.info&&m.info.Title&&m.info.Title.length>8)?m.info.Title:''}catch(e){}}
+ // figure / table regions
+ for(let n=1;n<=N;n++){const P=S.pages[n],bs=P.blocks;bs.forEach((b,i)=>{
+  if(b.type==='figure'){const p=bs[i-1];const top=p&&p.y+p.h<b.y-4?p.y+p.h+3:b.y;b.reg={x:b.x,y:top,w:b.w,h:b.y+b.h-top}}
+  if(b.type==='table'){let e=null;for(let j=i+1;j<bs.length;j++)if(bs[j].lines.length>=3&&bs[j].text.length>180){e=bs[j];break}
+   b.reg=e&&e.y>b.y&&e.y-b.y<P.H*.6?{x:b.x,y:b.y,w:Math.max(b.w,P.W*.4),h:e.y-3-b.y}:null}})}
+ buildStructure(all,D)}
+const REFNAME=/^(?:\d+\.?\s*)?(?:references?(?:\s+(?:list|cited|and notes|&\s*notes))?|notes and references|bibliograph\w*|works cited|literature cited|citations?|संदर्भ|ग्रंथसूची|மேற்கோள்கள்?|ప్రస్తావనలు|তথ্যসূত্র|ಉಲ್ಲೇಖಗಳು|അവലംബം|સંદર્ભ|参考文献|rujukan)\s*$/i;
+const RMARK=/^\s*(?:\[\d{1,3}\]|\(?\d{1,3}[.)])\s+/;
+function joinL(a){let o='';for(let t of a){t=t.trim();if(!o)o=t;else if(/[A-Za-z]-$/.test(o)&&/^[a-z]/.test(t))o=o.slice(0,-1)+t;else if(/[-–]$/.test(o)&&/^\d/.test(t))o+=t;else o+=' '+t}return o}
+function splitRefText(t){return t.trim().split(/(?<=[.?!\u0964)\]”"’']|\d)\s+(?=(?:\[\d{1,3}\]|\d{1,3}\.)\s|[A-Z][\p{L}'’-]+(?:\s[\p{L}'’-]+)?,\s+(?:[A-Z]\.|[A-Z]\.?\s?[A-Z]\.))/u).map(p=>p.replace(RMARK,'').replace(/\s+/g,' ').trim()).filter(x=>x.length>3)}
+/* splits a reference block into separate citations: numbered markers > hanging indent > justified short last line > author-initial pattern */
+function splitRefs(b){if(!b.lines||b.lines.length<2)return splitRefText(b.text||'');
+ const L=b.lines.map(l=>({x:l.x0,e:l.x1,s:l.s.trim()})).filter(l=>l.s),minX=Math.min(...L.map(l=>l.x)),maxW=Math.max(...L.map(l=>l.e-minX));let st;
+ const nm=L.filter(l=>RMARK.test(l.s)).length;
+ if(nm>=2&&nm>=L.length*.2)st=L.map(l=>RMARK.test(l.s));
+ else if(L.some(l=>l.x>minX+4)&&L.filter(l=>l.x<=minX+3).length>=2)st=L.map(l=>l.x<=minX+3);
+ else{const just=L.slice(0,-1).filter(l=>l.e-minX>maxW*.93).length>=(L.length-1)*.5;
+  if(just)st=L.map((l,i)=>i===0||(/[.\u0964)\]\d]$/.test(L[i-1].s)&&L[i-1].e-minX<maxW*.9));else return splitRefText(joinL(L.map(l=>l.s)))}
+ const out=[];let cur=[];L.forEach((l,i)=>{if(st[i]&&cur.length){out.push(joinL(cur));cur=[]}cur.push(l.s)});if(cur.length)out.push(joinL(cur));
+ return out.map(x=>x.replace(RMARK,'').replace(/\s+/g,' ').trim()).filter(x=>x.length>3)}
+function buildStructure(all,D){
+ // sections
+ let cur=null,front=[];
+ for(const b of all){let nm=null,run='',m;
+  if(b.type==='heading'){nm=cleanHead(b.text);if(b.hl)nm.depth=b.hl}
+  else if(b.type==='para'&&(m=RUNIN.exec(b.text))){nm={name:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(),depth:1};run=b.text.slice(m[0].length)}
+  if(nm){cur={name:nm.name,depth:nm.depth,page:b.page,block:b,own:run,paras:[]};b.secStart=cur;D.sections.push(cur)}
+  else if(cur){b.sec=cur;if(b.type==='para'){cur.paras.push(b.text);(cur.pb=cur.pb||[]).push(b)}}
+  else if(b.type==='para'&&b.page===1)front.push(b)}
+ D.sections.forEach(s=>{s.block.sec=s;s.text=(s.own+' '+s.paras.join(' ')).trim();if(REFNAME.test(s.name)){s.isRefs=true;s.refs=(s.pb||[]).flatMap(b=>b.lines?splitRefs(b):splitRefText(b.text))}});
+ if(!D.authors&&front.length){const a=front.find(b=>b.text.length>8&&b.text.length<400);D.authors=a?a.text:''}
+ for(const b of all){if(b.type==='figure')D.figs.push(b);if(b.type==='table')D.tabs.push(b);if((b.type==='equation'||b.type==='eqnum')&&(!b.eq||b.eq.lead===b))D.eqs.push(b);
+  if(b.type==='para'){const nm=b.sec?b.sec.name:'';splitSentences(b.text).forEach(t=>D.sents.push({t,p:b.page,sec:nm}))}}
+ S.doc=D}
+function secFullText(s){const L=S.doc.sections;let i=L.indexOf(s),o=s.text;for(let j=i+1;j<L.length&&L[j].depth>s.depth;j++)o+=' '+L[j].text;return o.trim()}
+
+
+/* ---------- Word (.docx) support: mammoth converts to HTML; blocks are DOM elements ---------- */
+function analyseDocx(root){
+ const all=[],D={title:'',authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]},flat=[];
+ for(const el of root.children){if(/^(UL|OL)$/.test(el.tagName))el.querySelectorAll('li').forEach(li=>flat.push(li));else flat.push(el)}
+ const add=(o,el)=>{o.page=1;o.i=all.length;o.els=o.els||[el];el.dataset.b=o.i;all.push(o);return o};
+ flat.forEach(el=>{const tag=el.tagName,t=(el.textContent||'').replace(/\s+/g,' ').trim();let m;
+  if(tag==='TABLE'){const tx=cap([...el.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.textContent.trim()).join(' | ')).join('. '),3000),last=all[all.length-1];
+   if(last&&last.type==='table'&&!last.tEl){last.tEl=el;last.els.push(el);last.text+=' '+tx;el.dataset.b=last.i}
+   else add({type:'table',n:'',text:tx,tEl:el},el);return}
+  if(!t)return;
+  if(NOTE_LINE.test(t)&&t.length<300)return;
+  const bold=el.children.length===1&&/^(STRONG|B)$/.test(el.firstElementChild.tagName)&&el.firstElementChild.textContent.trim().length===t.length&&t.length<100&&!/[.,;:]$/.test(t);
+  if(/^H[1-6]$/.test(tag))add({type:'heading',text:t,hl:+tag[1]},el);
+  else if(m=/^(Fig\.|Figure|FIG\.|FIGURE)\s*(\d+[a-z]?)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t))add({type:'figure',n:m[2],text:t},el);
+  else if(m=/^(Table|TABLE)\s*([0-9IVX]+)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t))add({type:'table',n:m[2],text:t},el);
+  else if(bold||(KNOWN.test(t)&&t.length<60&&t.split(' ').length<=8&&!/[.]$/.test(t)))add({type:'heading',text:t},el);
+  else add({type:'para',text:t},el)});
+ const h=all.find(b=>b.type==='heading');if(h)D.title=h.text;
+ S.pages={1:{W:1,H:1,blocks:all}};buildStructure(all,D)}
+function docHL(els){document.querySelectorAll('#docView .hl-on').forEach(e=>e.classList.remove('hl-on'));els.forEach(e=>e.classList.add('hl-on'));
+ const e0=els[0];e0.scrollIntoView({behavior:'smooth',block:'center'});
+ const dv=$('docView'),dr=dv.getBoundingClientRect(),er=e0.getBoundingClientRect();$('prof').style.left=(dv.clientWidth-62)+'px';$('prof').style.top=Math.max(0,er.top-dr.top)+'px'}
+let downD=null;
+$('docView').addEventListener('pointerdown',e=>{downD={x:e.clientX,y:e.clientY}});
+$('docView').addEventListener('pointerup',e=>{const d=downD;setTimeout(()=>{if(!S.doc||S.kind!=='docx')return;const sel=getSelection(),txt=sel?sel.toString().replace(/\s+/g,' ').trim():'';
+ const has=txt.length>=3&&sel.rangeCount&&!sel.isCollapsed;const node=has?sel.getRangeAt(0).startContainer:e.target;const el=(node.nodeType===1?node:node.parentElement),be=el&&el.closest?el.closest('[data-b]'):null,b=be?S.pages[1].blocks[+be.dataset.b]:null;
+ if(has)openTarget({kind:'selection',title:'Selected text: “'+txt.slice(0,50)+(txt.length>50?'…':'')+'”',page:1,text:txt,block:b,ctx:b?b.text:'',refs:[]});
+ else if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6){if(b)openTarget(targetFromBlock(b));else toast('Click on a paragraph, heading, caption or table.')}},0)});
+function setKind(k){S.kind=k;const dv=$('docView'),d=k==='docx';dv.style.display=d?'block':'none';if(!d)$('docHost').replaceChildren();
+ (d?dv:$('wrap')).appendChild($('prof'));['pPrev','pNext','pNum'].forEach(i=>$(i).disabled=d);if(d)$('pTot').textContent='Word document'}
+async function loadDocx(f){if(!window.mammoth)throw new Error('The Word reader did not load. Connect to the internet once and reload this page.');
+ const buf=await f.arrayBuffer(),r=await mammoth.convertToHtml({arrayBuffer:buf});S.pdf=null;S.sel=null;S.lesson=null;S.kind='docx';
+ const root=document.createElement('div');root.innerHTML=r.value;analyseDocx(root);S.page=1;return root}
+
+/* ---------- equations: best-effort LaTeX, symbol definitions found elsewhere in the document ---------- */
+const GR={α:'\\alpha',β:'\\beta',γ:'\\gamma',δ:'\\delta',ε:'\\varepsilon',ζ:'\\zeta',η:'\\eta',θ:'\\theta',λ:'\\lambda',μ:'\\mu',ν:'\\nu',ξ:'\\xi',π:'\\pi',ρ:'\\rho',σ:'\\sigma',τ:'\\tau',φ:'\\varphi',χ:'\\chi',ψ:'\\psi',ω:'\\omega',Γ:'\\Gamma',Δ:'\\Delta',Θ:'\\Theta',Λ:'\\Lambda',Ξ:'\\Xi',Π:'\\Pi',Σ:'\\Sigma',Φ:'\\Phi',Ψ:'\\Psi',Ω:'\\Omega','×':'\\times','·':'\\cdot','−':'-','≤':'\\le','≥':'\\ge','≈':'\\approx','±':'\\pm','∞':'\\infty','∂':'\\partial','∇':'\\nabla','∑':'\\sum','∫':'\\int','√':'\\sqrt','→':'\\rightarrow','≠':'\\ne','′':"'"};
+function toLatex(raw,n){let t=String(raw||'').replace(/[\uFFFD▯□]/g,'').replace(/\s+/g,' ').trim().replace(/\(\s*\d+(?:\.\d+)?\s*\)\s*$/,'').trim();
+ t=t.replace(/[\u0300-\u036f]/g,'').replace(/[^\x00-\x7f]/g,c=>GR[c]?GR[c]+' ':c).replace(/\b([A-Za-z])(\d)\b/g,'$1_{$2}').replace(/(\\[a-zA-Z]+) (\d)\b/g,'$1_{$2}').replace(/%/g,'\\%');
+ return t+(n?' \\tag{'+n+'}':'')}
+const GRN={α:'alpha',β:'beta',γ:'gamma',δ:'delta',ε:'epsilon',ζ:'zeta',η:'eta',θ:'theta',λ:'lambda',μ:'mu',ν:'nu',ξ:'xi',π:'pi',ρ:'rho',σ:'sigma',τ:'tau',φ:'phi',χ:'chi',ψ:'psi',ω:'omega',Γ:'Gamma',Δ:'Delta',Θ:'Theta',Λ:'Lambda',Ξ:'Xi',Π:'Pi',Σ:'Sigma',Φ:'Phi',Ψ:'Psi',Ω:'Omega'};
+const symLab=k=>GRN[k]?k+' ('+GRN[k]+')':k;
+function symbolDefs(t){const raw=String(t.text||'').replace(/[\uFFFD▯]/g,' ');
+ const toks=[...new Set(raw.match(/[α-ωΑ-Ω]|(?<![A-Za-z0-9])[A-Za-z][A-Za-z]?\d?(?![A-Za-z0-9])/g)||[])].filter(x=>!/^(is|of|the|and|or|in|at|to|if|as|by|an|on|for|we|it|be|tag)$/i.test(x)).slice(0,14);
+ const near=(S.doc.sents||[]).slice().sort((a,b)=>Math.abs(a.p-t.page)-Math.abs(b.p-t.page)),pool=splitSentences(t.ctx||'').map(x=>({t:x,p:t.page})).concat(near),map=new Map();
+ const NOUN='(?:ratio|modulus|coefficient|constant|factor|density|permittivity|compliance|stiffness|impedance|admittance|strain|stress|velocity|frequency|angle|length|thickness|width|mass|area|volume)';
+ for(const k of toks){const L='(?<![A-Za-z0-9])'+k+'(?![A-Za-z0-9])',fl=(k.length===1||/\d/.test(k)||GRN[k])?'':'i';
+  const res=[new RegExp(L+'[\\w\\s,;()\\u0370-\\u03ff]{0,40}?\\b(?:is|are|denotes?|represents?|stands for|refers to|being)\\b',fl),
+   new RegExp('(?:where|with|and)\\s[^.]{0,120}'+L+'\\s*(?:is|are|denotes?|represents?)',fl),
+   new RegExp(NOUN+'s?\\s*\\(?\\s*'+L,'i'),new RegExp('\\(\\s*'+k+'\\s*\\)',fl)];
+  const hit=pool.find(x=>res.some(r=>r.test(x.t)));if(hit){const e=map.get(hit.t)||{l:[],t:hit.t};e.l.push(symLab(k));map.set(hit.t,e)}}
+ return [...map.values()].map(e=>e.l.join(', ')+': '+e.t)}
+function leadIn(b){const bs=(S.pages[b.page]||{}).blocks||[],i=bs.indexOf(b);for(let j=i-1;j>=0&&j>=i-3;j--){if(bs[j].type==='para'){const ss=splitSentences(bs[j].text);return ss[ss.length-1]||''}}return ''}
+function eqCrop(r){try{const cv=$('cv'),f=(cv.width/(parseFloat(cv.style.width)||cv.width))*S.scale,x=Math.max(0,(r.x-4)*f),y=Math.max(0,(r.y-4)*f),w=Math.min(cv.width-x,(r.w+8)*f),h=Math.min(cv.height-y,(r.h+8)*f);
+ if(w<5||h<5)return '';const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c.toDataURL('image/png')}catch(e){return ''}}
+
+
+/* ---------- whole-equation regions: clicking the number (1) or any piece selects the entire equation ---------- */
+const mathy=b=>{if(b.type==='eqnum')return true;if(b.type==='equation')return true;if(b.type!=='para')return false;const t=b.text,w=(t.match(/[A-Za-z]{3,}/g)||[]).length,m=/[=+−\-*\/×∑∫∂√≈≤≥±()\[\]α-ωΑ-Ω0-9]/.test(t);return t.length<=100&&w<=(m?2:0)};
+function buildEquations(N){for(let n=1;n<=N;n++){const P=S.pages[n],bs=P.blocks,W=P.W;P.eqs=[];
+ const wide=bs.filter(b=>b.text.length>120).map(b=>b.w).sort((a,b)=>a-b),two=wide.length>3&&wide[wide.length>>1]<W*.55;
+ const seeds=bs.filter(b=>b.type==='eqnum').concat(bs.filter(b=>b.type==='equation'));
+ for(const sd of seeds){if(sd.eq)continue;
+  const cx=sd.x+sd.w/2,lo=two?(cx<W/2?0:W/2-4):0,hi=two?(cx<W/2?W/2+4:W):W,gap=Math.max(sd.size*1.25,9),mem=[sd];let top=sd.y,bot=sd.y+sd.h,ch=true;
+  while(ch){ch=false;for(const b of bs){if(mem.includes(b)||b.eq||b.type==='eqnum'||!mathy(b))continue;if(b.x<lo-3||b.x+b.w>hi+3)continue;
+   if(b.y<bot+gap&&b.y+b.h>top-gap){mem.push(b);top=Math.min(top,b.y);bot=Math.max(bot,b.y+b.h);ch=true}}}
+  const x0=Math.min(...mem.map(b=>b.x)),x1=Math.max(...mem.map(b=>b.x+b.w));
+  const txt=mem.filter(b=>b.type!=='eqnum').sort((a,b)=>(Math.abs(a.y-b.y)<3?a.x-b.x:a.y-b.y)).map(b=>b.text).join(' ');
+  const nm=sd.type==='eqnum'?sd.n:((/\(\s*(\d+(?:\.\d+)?)\s*\)\s*$/.exec(txt)||[])[1]||'');
+  const reg={page:n,blocks:mem,rect:{x:x0,y:top,w:x1-x0,h:bot-top},text:txt,n:nm,lead:sd};
+  mem.forEach(b=>{b.eq=reg;if(b.type==='para')b.type='equation'});sd.n=nm;P.eqs.push(reg)}}}
+function eqTarget(reg){const bs=S.pages[reg.page].blocks,ix=reg.blocks.map(b=>bs.indexOf(b)),first=bs[Math.min(...ix)],last=bs[Math.max(...ix)];
+ const re=reg.n?new RegExp('\\b(Eq\\.|Eqs\\.|Equation|equation)\\s*\\(?'+reg.n.replace('.','\\.')+'\\)?'):/$^/;
+ return{kind:'equation',title:'Equation'+(reg.n?' ('+reg.n+')':''),page:reg.page,block:first,rect:reg.rect,text:reg.text,ctx:nextBlocks(last,3).join(' '),refs:refsFor(re),n:reg.n,reg}}
+/* ---------- PDF rendering ---------- */
+async function showPage(n){
+ if(S.kind==='docx'){$('docView').style.fontSize=(16*S.zoom)+'px';$('zVal').textContent=Math.round(S.zoom*100)+'%';return}
+ if(!S.pdf)return;n=Math.max(1,Math.min(S.pdf.numPages,n));const tok=++S.tok;S.page=n;
+ const pdf0=S.pdf,pg=await pdf0.getPage(n),v1=pg.getViewport({scale:1});if(tok!==S.tok||S.pdf!==pdf0)return;
+ S.scale=Math.max(.3,($('scroll').clientWidth-30)/v1.width)*S.zoom;const vp=pg.getViewport({scale:S.scale}),dpr=window.devicePixelRatio||1;
+ const wrap=$('wrap'),cv=$('cv');wrap.style.display='block';wrap.style.width=vp.width+'px';wrap.style.height=vp.height+'px';
+ cv.width=vp.width*dpr;cv.height=vp.height*dpr;cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+ if(S.rt){try{S.rt.cancel()}catch(e){}try{await S.rt.promise}catch(e){}}
+ S.rt=pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
+ try{await S.rt.promise}catch(e){return}
+ if(tok!==S.tok)return;
+ const tl=$('tl');tl.innerHTML='';tl.style.setProperty('--scale-factor',vp.scale);const tc=await pg.getTextContent();
+ try{pdfjsLib.renderTextLayer({textContentSource:tc,container:tl,viewport:vp,textDivs:[]})}catch(e){console.warn(e)}
+ $('pNum').value=n;$('pTot').textContent='/ '+S.pdf.numPages;$('zVal').textContent=Math.round(S.zoom*100)+'%';draw()}
+function rectOf(b){return b.reg||{x:b.x,y:b.y,w:b.w,h:b.h}}
+function draw(){if(S.kind==='docx')return;const hl=$('hl');hl.innerHTML='';let r=null;
+ if(S.sel&&S.sel.page===S.page){r=S.sel.rect;const d=document.createElement('div');d.className='hlbox';const s=S.scale;
+  d.style.cssText=`left:${r.x*s-2}px;top:${r.y*s-2}px;width:${r.w*s+4}px;height:${r.h*s+4}px`;hl.appendChild(d)}
+ placeProf(r)}
+function placeProf(r){const W=$('wrap').clientWidth,p=$('prof'),z=54;let x,y;
+ if(!r){x=W-z-8;y=8}else{const s=S.scale;x=(r.x+r.w)*s+8;y=r.y*s-4;if(x+z>W){x=r.x*s-z-6;if(x<0){x=W-z-4;y=r.y*s-z-6}}}
+ p.style.left=x+'px';p.style.top=Math.max(0,y)+'px'}
+
+/* ---------- targets (what the student selected) ---------- */
+const nextBlocks=(b,k)=>{const bs=S.pages[b.page].blocks,i=bs.indexOf(b),o=[];for(let j=i+1;j<bs.length&&o.length<k;j++){if(bs[j].type==='heading')break;if(bs[j].type==='para')o.push(bs[j].text)}return o};
+const refsFor=(re)=>S.doc.sents.filter(s=>re.test(s.t)).slice(0,8);
+function targetFromBlock(b){
+ if(b.eq)return eqTarget(b.eq);
+ const sec=b.secStart||b.sec,sn=sec?sec.name:'';
+ if(b.secStart)return secTarget(b.secStart);
+ if(b.type==='figure'){const re=new RegExp('\\b(Fig\\.|Figs\\.|Figure|Figures)\\s*'+b.n+'(?![0-9])');
+  return{kind:'figure',title:'Figure '+b.n,page:b.page,block:b,text:b.text,ctx:nextBlocks(b,2).join(' '),refs:refsFor(re),n:b.n}}
+ if(b.type==='table'){const re=new RegExp('\\bTables?\\s*'+b.n+'(?![0-9A-Za-z])');
+  return{kind:'table',title:'Table '+b.n,page:b.page,block:b,text:b.text,ctx:nextBlocks(b,2).join(' '),refs:refsFor(re),n:b.n}}
+ if(b.type==='equation'){const re=b.n?new RegExp('\\b(Eq\\.|Eqs\\.|Equation|equation)\\s*\\(?'+b.n.replace('.','\\.')+'\\)?'):/$^/;
+  return{kind:'equation',title:'Equation'+(b.n?' ('+b.n+')':''),page:b.page,block:b,text:b.text,ctx:nextBlocks(b,3).join(' '),refs:refsFor(re),n:b.n}}
+ if(sec&&sec.isRefs&&b.type==='para'){const l=splitRefs(b);return{kind:'refs',title:'References',page:b.page,block:b,text:l.join(' '),ctx:'',refs:[],list:l,sec}}
+ return{kind:'paragraph',title:'Paragraph'+(sn?' in '+sn:''),page:b.page,block:b,text:b.text,ctx:sec?cap(sec.text,6000):'',refs:[]}}
+function secTarget(s){let t=secFullText(s),rect=null,title=s.name;
+ if(!t){let names=[s.name];const bl=[s.block];
+  if(s.block&&s.block.lines){const L=S.doc.sections;let p=s;
+   for(let j=L.indexOf(s)+1;j<L.length;j++){const n=L[j],pb=p.block;if(p.text||n.page!==s.page||!n.block||!n.block.lines||n.block.y-(pb.y+pb.h)>pb.size*1.6)break;names.push(n.name);bl.push(n.block);p=n;if(n.text)break}}
+  t=names.join(' ');if(names.length>1)title=t;
+  if(bl.length>1&&bl.every(b=>b&&b.lines)){const x=Math.min(...bl.map(b=>b.x)),y=Math.min(...bl.map(b=>b.y));rect={x,y,w:Math.max(...bl.map(b=>b.x+b.w))-x,h:Math.max(...bl.map(b=>b.y+b.h))-y}}}
+ return{kind:'section',title,page:s.page,block:s.block,rect,text:t,ctx:'',refs:[],sec:s}}
+function blockAt(p,x,y){const bs=(S.pages[p]||{}).blocks||[],inR=(r,pd)=>r&&x>=r.x-pd&&x<=r.x+r.w+pd&&y>=r.y-pd&&y<=r.y+r.h+pd;
+ const R=((S.pages[p]||{}).eqs||[]).find(r=>inR(r.rect,3));
+ return bs.find(b=>(b.type==='figure'||b.type==='table')&&inR(b.reg,0))||(R?R.lead:null)||bs.find(b=>inR({x:b.x,y:b.y,w:b.w,h:b.h},3))||null}
+let down=null;
+$('wrap').addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+$('wrap').addEventListener('pointerup',e=>{const d=down;setTimeout(()=>{if(!S.doc)return;const sel=getSelection(),txt=sel?sel.toString().replace(/\s+/g,' ').trim():'';
+ const wr=$('wrap').getBoundingClientRect(),s=S.scale;
+ if(txt.length>=3&&sel.rangeCount&&!sel.isCollapsed){const r=sel.getRangeAt(0).getBoundingClientRect();
+  const rect={x:(r.left-wr.left)/s,y:(r.top-wr.top)/s,w:r.width/s,h:r.height/s},b=blockAt(S.page,rect.x+2,rect.y+rect.h/2);
+  openTarget({kind:'selection',title:'Selected text: “'+txt.slice(0,50)+(txt.length>50?'…':'')+'”',page:S.page,rect,text:txt,block:b,ctx:b?b.text:'',refs:[]})}
+ else if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6){const b=blockAt(S.page,(e.clientX-wr.left)/s,(e.clientY-wr.top)/s);
+  if(b)openTarget(targetFromBlock(b));else toast('Click on text, a heading, a caption or an equation.')}},0)});
+
+/* ---------- lessons ---------- */
+async function aiCall(task,t,extra){const o={task,level:S.level,language:LNAME[$('accent').value]||'English',docTitle:S.doc.title,outline:S.doc.sections.map(s=>({name:s.name,page:s.page})),
+  kind:t.kind,title:t.title,page:t.page,text:cap(t.text),context:cap(t.ctx,6000),refs:(t.refs||[]).map(r=>r.t)};if(t.kind==='equation'){o.image=t.img||undefined;o.definitions=symbolDefs(t)}Object.assign(o,extra||{});
+ const r=await fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+ if(!r.ok)throw new Error('AI service returned '+r.status);const j=await r.json();return typeof j==='string'?JSON.parse(j):j}
+function splitLong(x){if(x.length<=230)return[x];const g=x.split(/;\s+|:\s+(?=[A-Z])|,\s+(?=(?:which|while|whereas|however|moreover|further|but|where)\b)/i),o=[];let c='';
+ for(const p of g){if(c&&(c+' '+p).length>230){o.push(c);c=p}else c=c?c+' '+p:p}if(c)o.push(c);return o}
+function chunkSteps(text,level,page){const parts=[];splitSentences(text).filter(x=>!NOTE_LINE.test(x)).forEach(x=>splitLong(x).forEach(p=>parts.push(p)));
+ if(!parts.length)return[{title:'',body:'I could not find readable text here.',page}];
+ let k=({ug:1,pg:1,phd:2,fac:2})[level]||1;if(Math.ceil(parts.length/k)>25)k=Math.ceil(parts.length/25);const o=[];
+ for(let i=0;i<parts.length;i+=k)o.push({title:'',body:parts.slice(i,i+k).join(' '),page});return o}
+function basicLesson(t){const lv=S.level;let st=[];const pg=t.page;
+ if(t.kind==='refs'||(t.kind==='section'&&t.sec&&t.sec.isRefs)){const l=t.kind==='refs'?t.list:t.sec.refs;st=l.length?l.map(r=>({title:'',body:r,page:pg})):chunkSteps(t.text,lv,pg)}
+ else if(t.kind==='section'||t.kind==='paragraph'){st=chunkSteps(t.text,lv,pg);}
+ else if(t.kind==='selection'){st=[{title:'What you selected',body:cap(t.text,700),page:pg}];
+  if(t.ctx&&t.ctx!==t.text)st.push({title:'The paragraph around it',body:cap(t.ctx,900),page:pg})}
+ else if(t.kind==='figure'||t.kind==='table'){const w=t.kind==='figure'?'Figure':'Table';
+  st=[{title:w+' '+t.n,body:t.text,page:pg}];
+  if(t.refs.length){const ts=t.refs.map(r=>r.t);for(let i=0;i<ts.length;i+=2)st.push({title:'What the paper says about it',body:ts.slice(i,i+2).join(' '),page:t.refs[i].p})}
+  else st.push({title:'What the paper says about it',body:'I could not find sentences in the text that refer to '+w+' '+t.n+' by number.',page:pg});}
+ else if(t.kind==='equation'){const li=t.block?leadIn(t.block):'',defs=symbolDefs(t);
+  st=[{title:'',body:(li?li+' ':'')+'This equation shows the relation between the quantities explained next.',tex:toLatex(t.text,t.n),texShow:false,img:t.img,showImg:!!t.img,edit:true,page:pg}];
+  if(defs.length){for(let i=0;i<defs.length;i+=2)st.push({title:'',body:defs.slice(i,i+2).join(' '),page:pg})}
+  else st.push({title:'',body:'The paper does not define these symbols in nearby text.',page:pg});
+  if(t.refs.length)st.push({title:'',body:'Where the paper uses it: '+t.refs.slice(0,3).map(r=>r.t).join(' '),page:t.refs[0].p});}
+ return st}
+async function openTarget(t){
+ stopSpeech();$('sum').style.display='none';
+ S.lesson={target:t,steps:[],idx:0,fullText:''};
+ if(S.kind==='docx'){if(t.kind!=='selection'&&t.block&&t.block.els)docHL(t.block.els)}
+ else{const rect=t.rect||(t.block?rectOf(t.block):null);
+  if(rect){S.sel={page:t.page,rect};if(t.page!==S.page)await showPage(t.page);else draw();
+   const y=rect.y*S.scale-60;const sc=$('scroll');if(y<sc.scrollTop||y>sc.scrollTop+sc.clientHeight-120)sc.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+   if(t.kind==='equation'&&t.block)t.img=eqCrop(rect)}}
+ $('bTitle').textContent=t.title;$('bMeta').textContent='';
+ $('bStep').innerHTML='<div class="sbody">Preparing the lesson…</div>';$('dots').textContent='';
+ let steps;
+ if(CFG.endpoint&&t.kind!=='refs'&&!(t.sec&&t.sec.isRefs)){try{const j=await aiCall('lesson',t);steps=(j.steps||[]).map(s=>({title:String(s.title||''),body:String(s.body||''),tex:s.tex,edit:!!s.tex,page:t.page}));if(!steps.length)throw new Error('empty reply');if(t.img){const f0=steps.find(x=>x.tex);if(f0)f0.img=t.img}}
+  catch(e){toast('AI service failed ('+e.message+'). Using Basic mode.');steps=basicLesson(t)}}
+ else steps=basicLesson(t);
+ S.lesson.steps=steps;S.lesson.fullText=t.kind==='section'||t.kind==='paragraph'?t.text:steps.map(s=>s.body).join(' ');
+ renderStep()}
+function wordsHTML(t){let h='',l=0;for(const m of t.matchAll(/\S+/g)){h+=esc(t.slice(l,m.index))+'<span class="w" data-s="'+m.index+'">'+esc(m[0])+'</span>';l=m.index+m[0].length}return h+esc(t.slice(l))}
+function typeset(el){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([el]).catch(()=>{})}
+function renderStep(quiet){const L=S.lesson;if(!L||!L.steps.length)return;const n=L.steps.length;let h='';
+ for(let i=0;i<=L.idx;i++){const s=L.steps[i],cur=i===L.idx;h+='<div class="blk">';
+  if(s.body||cur)h+='<div class="sbody">'+(cur?'<span id="words">'+wordsHTML(s.body)+'</span>':esc(s.body))+(cur?'<span class="chalk" title="Written on the board"><svg viewBox="0 0 34 16" width="34" height="16"><g transform="rotate(-12 17 8)"><rect x="2" y="4" width="30" height="8" rx="3" fill="#f8fafc"/><rect x="2" y="4" width="30" height="3" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="4" width="6" height="8" fill="#93c5fd"/></g></svg></span>':'')+'</div>';
+  if(s.img&&s.showImg)h+='<img class="eqimg big" src="'+s.img+'" alt="">';
+  if(s.tex)h+='<div class="tex"'+(cur?' id="texCur"':'')+(s.texShow===false?' style="display:none"></div>':'>$$'+esc(s.tex)+'$$</div>');
+  if(s.edit&&cur)h+='<details class="eqedit"><summary>✎ Edit LaTeX</summary>'+(s.img&&!s.showImg?'<img class="eqimg" src="'+s.img+'" alt="">':'')+'<textarea id="ltx" style="width:100%;min-height:60px;font:13px monospace">'+esc(s.tex)+'</textarea></details>';
+  h+='</div>'}
+ $('bStep').innerHTML=h;const lt=$('ltx'),cs=L.steps[L.idx];if(lt)lt.oninput=()=>{cs.tex=lt.value;cs.texShow=true;const o=$('texCur');o.style.display='block';o.textContent='$$'+lt.value+'$$';typeset(o)};
+ $('bPrev').disabled=L.idx===0;$('bNext').disabled=L.idx>=n-1;typeset($('bStep'));
+ const bd=$('board');setTimeout(()=>{bd.scrollTo({top:bd.scrollHeight,behavior:'smooth'})},60);
+ if(!quiet&&$('autoRead').checked)setTimeout(speak,120)}
+
+/* ---------- summary ---------- */
+async function summarise(){const L=S.lesson;if(!L||!L.steps.length){toast('Select something in the PDF first.');return}
+ stopSpeech();$('sum').style.display='block';$('sumTxt').textContent='Preparing summary…';let txt,kind;
+ if(CFG.endpoint&&L.target.kind!=='refs'&&!(L.target.sec&&L.target.sec.isRefs)){try{const j=await aiCall('summary',L.target,{text:cap(L.fullText)});txt=j.summary;kind='(AI-generated from the paper\'s text)'}catch(e){toast('AI failed: '+e.message)}}
+ if(!txt&&(L.target.kind==='refs'||(L.target.sec&&L.target.sec.isRefs))){const Rs=L.steps.map(x=>x.body),y=(Rs.join(' ').match(/\b(?:19|20)\d{2}\b/g)||[]).map(Number);txt='This section lists '+Rs.length+' references (citations)'+(y.length?', published between '+Math.min(...y)+' and '+Math.max(...y):'')+'. They are the earlier works the authors cite as the basis of the study.';kind='(counted from the paper’s reference list)'}
+ if(!txt){txt=extractive(L.fullText,4);kind='(extractive: sentences taken directly from the paper)'}
+ $('sumKind').textContent=kind;$('sumTxt').textContent=txt||'Not enough text to describe.';$('sum').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('bCopy').onclick=async()=>{const t=$('sumTxt').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Description copied')};
+
+/* ---------- natural speech: accent + gender, neural voice preference, sentence chunking, word highlighting ---------- */
+let voices=[],speakTok=0,keepAlive=null;
+const FEM=/(neerja|heera|veena|swara|kalpana|aditi|raveena|priya|luna|yu|aria|jenny|michelle|ana\b|zira|hazel|susan|libby|sonia|maisie|natasha|catherine|karen|samantha|allison|ava|susan|serena|kate|martha|fiona|moira|tessa|victoria|nicky|female|woman|samara|jane|sara|emma|olivia|amy|joanna|ivy|kendra|kimberly|salli|raveena|google uk english female|-ena\b|-sfg)/i;
+const MAL=/(prabhat|ravi|rishi|hemant|madhur|wayne|guy|davis|david|mark|ryan|thomas|george|james|alfred|daniel|oliver|arthur|alex|tom\b|evan|fred|aaron|gordon|brian|matthew|joey|justin|male\b|man\b|google uk english male|-iom|-ene\b|-sfg)/i;
+function vGender(v){const n=v.name;if(/female/i.test(n))return'F';if(/\bmale\b/i.test(n))return'M';if(FEM.test(n)&&!MAL.test(n))return'F';if(MAL.test(n)&&!FEM.test(n))return'M';return'?'}
+function vQuality(v){const n=v.name;let q=0;if(/natural|neural|online/i.test(n))q+=100;if(/premium|enhanced/i.test(n))q+=60;if(/google/i.test(n))q+=40;if(/microsoft/i.test(n))q+=10;if(!v.localService)q+=20;if(/espeak|compact|novelty|whisper|bad|bubbles|zarvox|trinoids|cellos|bells|organ|jester|boing|albert|junior|ralph|kathy|fred$/i.test(n))q-=200;return q}
+const BCP={IN:'en-IN',SG:'en-SG',US:'en-US',GB:'en-GB',hi:'hi-IN',te:'te-IN',ta:'ta-IN',kn:'kn-IN',ml:'ml-IN',mr:'mr-IN',bn:'bn-IN',gu:'gu-IN',pa:'pa-IN',or:'or-IN',ur:'ur-IN',as:'as-IN',zh:'zh-CN',ms:'ms-MY'};
+const LNAME={IN:'English',SG:'English',US:'English',GB:'English',hi:'Hindi',te:'Telugu',ta:'Tamil',kn:'Kannada',ml:'Malayalam',mr:'Marathi',bn:'Bengali',gu:'Gujarati',pa:'Punjabi',or:'Odia',ur:'Urdu',as:'Assamese',zh:'Chinese',ms:'Malay'};
+const isEN=()=>['IN','SG','US','GB'].includes($('accent').value);
+const LANGS=Object.fromEntries(Object.entries(BCP).map(([k,v])=>[k,[k.length===2&&k===k.toUpperCase()?v:v.split('-')[0]]]));
+const FALL={IN:['en-GB','en-AU','en-US'],SG:['en-IN','en-GB','en-AU','en-US'],US:['en-GB'],GB:['en-AU','en-US']};
+function lc(v){return v.lang.replace('_','-')}
+function pickVoices(){
+ const acc=$('accent').value,g=$('gender').value;let note='';
+ const inLangs=l=>voices.filter(v=>l.some(x=>lc(v).toLowerCase()===x.toLowerCase()||lc(v).toLowerCase().startsWith(x.toLowerCase())));
+ let pool=inLangs(LANGS[acc]);
+ if(!pool.length){for(const fb of (FALL[acc]||[])){pool=inLangs([fb]);if(pool.length){note='No '+acc+' voice installed on this device – using closest ('+fb+').';break}}}
+ if(!pool.length&&!isEN()){return{list:[],note:'No '+LNAME[acc]+' voice is installed on this device. The text is still shown; add the language voice in your system settings to hear it.',matched:true}}
+ if(!pool.length){pool=voices.filter(v=>/^en/i.test(v.lang));note='Using default English voice.'}
+ const exact=pool.filter(v=>vGender(v)===g),unk=pool.filter(v=>vGender(v)==='?');
+ let list=exact.length?exact:unk.length?unk:pool;
+ if(!exact.length&&pool.length)note=(note?note+' ':'')+'Gender-matched voice not found – pitch-adjusted.';
+ list=list.slice().sort((a,b)=>vQuality(b)-vQuality(a));
+ return{list,note,matched:exact.length>0}}
+function renderVoiceList(){
+ const{list,note}=pickVoices();
+ $('voice').innerHTML=list.map((v,i)=>'<option value="'+voices.indexOf(v)+'">'+esc(v.name.replace(/^Microsoft |^Google /,'')+' ('+lc(v)+')')+'</option>').join('')||'<option value="-1">Default</option>';
+ $('voice').title=note||'Best natural voice auto-selected. Change to fine-tune.';
+ try{localStorage.setItem('garrfVoice',JSON.stringify({a:$('accent').value,g:$('gender').value}))}catch(e){}
+ if(note)toast(note)}
+function loadVoices(){if(!('speechSynthesis' in window))return;voices=speechSynthesis.getVoices();if(!voices.length)return;
+ try{const p=JSON.parse(localStorage.getItem('garrfVoice')||'null');if(p&&!loadVoices.done){$('accent').value=p.a;$('gender').value=p.g}}catch(e){}
+ loadVoices.done=1;renderVoiceList()}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,600)}
+$('accent').onchange=$('gender').onchange=()=>{renderVoiceList();if(S.lesson&&speechSynthesis.speaking)speak()};
+$('voice').onchange=()=>{if(S.lesson&&speechSynthesis.speaking)speak()};
+function clearSay(){document.querySelectorAll('.w.say').forEach(e=>e.classList.remove('say'))}
+/* make text sound spoken, not read: drop citations, expand abbreviations, say symbols */
+function spoken(t){if(!isEN())return t.replace(/\[\s*\d+(\s*[,–-]\s*\d+)*\s*\]/g,'').replace(/\s+/g,' ').trim();return t.replace(/[α-ωΑ-Ω]/g,c=>' '+(GRN[c]||'')+' ').replace(/\[\s*\d+(\s*[,–-]\s*\d+)*\s*\]/g,'').replace(/\(\s*(?:[A-Z][A-Za-z-]+(?: et al\.?)?,? \d{4}[a-z]?(?:;\s*)?)+\)/g,'')
+ .replace(/\be\.g\.,?/gi,'for example,').replace(/\bi\.e\.,?/gi,'that is,').replace(/\bet al\.?/g,'and colleagues').replace(/\bFigs?\.\s*/g,'Figure ').replace(/\bEqs?\.\s*/g,'Equation ').replace(/\bvs\.?/gi,'versus').replace(/\bcf\.\s*/g,'compare ').replace(/\betc\./g,'etcetera')
+ .replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ').replace(/×/g,' times ').replace(/≈/g,' approximately ').replace(/%/g,' percent').replace(/→/g,' leads to ').replace(/\s*[–—]\s*/g,', ').replace(/\s+/g,' ').trim()}
+function chunks(body){const out=[],re=/[^.!?;:।॥。\n]+[.!?;:।॥。]*\s*/g;let m,cur=null;
+ while((m=re.exec(body))){const seg=m[0];if(!seg.trim())continue;
+  if(cur&&cur.t.length<160&&cur.t.length+seg.length<260){cur.t+=seg}else{if(cur)out.push(cur);cur={s:m.index,t:seg}}}
+ if(cur)out.push(cur);return out}
+function texSpeak(t){return String(t||'').replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,' $1 over $2 ').replace(/\\sqrt\s*\{([^{}]*)\}/g,' square root of $1 ').replace(/\\sum/g,' sum of ').replace(/\\int/g,' integral of ')
+ .replace(/\\partial/g,' partial ').replace(/\\(?:dot|ddot)\s*\{?([A-Za-z])\}?/g,' $1 dot ').replace(/\\(alpha|beta|gamma|delta|epsilon|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega|Delta|Omega|Sigma)\b/g,' $1 ')
+ .replace(/\\cdot|\\times/g,' times ').replace(/\\le(q)?\b/g,' less than or equal to ').replace(/\\ge(q)?\b/g,' greater than or equal to ').replace(/\^\{?([^{}\s]+)\}?/g,' to the power $1 ').replace(/_\{?([^{}\s]+)\}?/g,' sub $1 ')
+ .replace(/=/g,' equals ').replace(/\+/g,' plus ').replace(/(\w)\s*-\s*(\w)/g,'$1 minus $2').replace(/\\[a-zA-Z]+/g,' ').replace(/[{}$\\]/g,' ').replace(/\s+/g,' ').trim()}
+function vstat(m){const e=$('vstat');if(e)e.textContent=m}
+function speak(){const L=S.lesson;if(!L||!L.steps.length)return;if(!('speechSynthesis' in window)){toast('Speech is not supported in this browser. Use Chrome, Edge or Safari.');vstat('⚠ Speech not supported in this browser.');return}
+ const s=L.steps[L.idx];speechSynthesis.cancel();clearSay();const tok=++speakTok;
+ const sel=voices[+$('voice').value],g=$('gender').value,{matched}=pickVoices();
+ const rate=+$('rate').value,sp=speak.test?[]:[...document.querySelectorAll('#words .w')];
+ /* queue = EVERYTHING on the green board, in order: step heading, body text (word-highlighted), raw extract, equation */
+ const Q=[];
+ chunks(s.body).forEach(c=>Q.push({t:c.t,s:c.s}));
+ let i=0,useVoice=sel,retried=false;
+ const basePitch=matched?1:(g==='M'?0.8:1.12);
+ clearInterval(keepAlive);keepAlive=setInterval(()=>{if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()}},12000);
+ const done=()=>{clearInterval(keepAlive);clearSay();$('bPause').textContent='⏸ Pause';vstat('✔ Finished.')};
+ function next(){if(tok!==speakTok)return;if(i>=Q.length){done();return}
+  const c=Q[i],txt=spoken(c.t);if(!txt){i++;next();return}
+  const u=new SpeechSynthesisUtterance(txt);let started=false;
+  if(useVoice){u.voice=useVoice;u.lang=useVoice.lang}else u.lang=BCP[$('accent').value]||'en-US';
+  const q=/\?\s*$/.test(c.t.trim());u.rate=rate*(txt.length>140?1.0:0.97);u.pitch=basePitch*(q?1.04:1)*(i%2?1:0.985);u.volume=1;
+  const wd=setTimeout(()=>{if(started||tok!==speakTok)return;/* nothing started: retry once with the browser default voice */
+   if(!retried){retried=true;useVoice=null;speechSynthesis.cancel();vstat('Selected voice did not respond – retrying with the default voice…');setTimeout(()=>{if(tok===speakTok)next()},80)}
+   else{vstat('⚠ No sound produced. Check device volume, that this tab is not muted, and try Chrome or Edge.');toast('No sound produced – check volume / tab mute.')}},3000);
+  u.onstart=()=>{started=true;clearTimeout(wd);vstat('🔊 Speaking…')};
+  u.onboundary=e=>{if(tok!==speakTok||c.s<0||(e.name&&e.name!=='word'))return;const pos=c.s+Math.round(e.charIndex/Math.max(1,txt.length)*c.t.length);let f=null;for(const x of sp){if(+x.dataset.s<=pos)f=x;else break}clearSay();if(f)f.classList.add('say')};
+  u.onend=()=>{clearTimeout(wd);if(tok!==speakTok)return;i++;/[.!?:]\s*$/.test(c.t.trim())?setTimeout(next,170):next()};
+  u.onerror=e=>{clearTimeout(wd);if(tok!==speakTok)return;if(e.error==='interrupted'||e.error==='canceled')return;
+   if(!retried){retried=true;useVoice=null;vstat('Voice error ('+e.error+') – retrying with default voice…');setTimeout(()=>{if(tok===speakTok)next()},80)}
+   else{vstat('⚠ Speech failed: '+e.error);clearInterval(keepAlive)}};
+  speechSynthesis.speak(u)}
+ vstat('Starting voice…');setTimeout(()=>{if(tok===speakTok)next()},90)}
+/* unlock audio on first user touch (Safari/Chrome autoplay policy) */
+let unlocked=false;function unlock(){if(unlocked||!('speechSynthesis' in window))return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',unlock,{once:true});document.addEventListener('keydown',unlock,{once:true});
+$('bTest').onclick=()=>{unlock();const keep=S.lesson;S.lesson={target:{},steps:[{title:'Voice test',body:'Hello, I am '+PN.replace(/[-_]/g,' ')+'. If you can hear me clearly, your voice is working. Press Continue to hear each step of the lesson.'}],idx:0,fullText:''};
+ speak.test=true;speak();speak.test=false;S.lesson=keep}
+/* ---------- listening: voice questions and commands ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function voiceCmd(t){t=t.toLowerCase().replace(/[.,!?]/g,'').trim();
+ if(/^(continue|next|next step|go on|proceed|carry on)$/.test(t))return $('bNext').click(),1;
+ if(/^(previous|back|go back|previous step)$/.test(t))return $('bPrev').click(),1;
+ if(/^(repeat|again|say that again|repeat that)$/.test(t))return $('bRep').click(),1;
+ if(/^(stop|quiet|silence|be quiet)$/.test(t))return stopSpeech(),1;
+ if(/^(pause|wait|hold on)$/.test(t))return $('bPause').click(),1;
+ if(/^(resume|play)$/.test(t))return(speechSynthesis.paused?$('bPause').click():speak()),1;
+ if(/^(read|read aloud|speak|read it)$/.test(t))return speak(),1;
+ if(/summar/.test(t)&&t.split(' ').length<5)return $('bSum').click(),1;return 0}
+$('bMic').onclick=()=>{unlock();if(!SR){toast('Voice input needs Chrome, Edge or Safari. Firefox does not support it.');vstat('⚠ Voice input is not supported in this browser.');return}
+ if(rec){rec.stop();return}stopSpeech();
+ rec=new SR();rec.lang=BCP[$('accent').value]||'en-US';rec.interimResults=true;rec.maxAlternatives=1;
+ $('bMic').textContent='🎙 Listening… (click to stop)';vstat('🎙 Listening – ask a question, or say: continue, previous, repeat, stop, pause, summary.');
+ rec.onresult=e=>{let t='',fin=false;for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=true}$('q').value=t;if(fin){if(!voiceCmd(t))ask(t);$('q').value=''}};
+ rec.onerror=e=>{const m={'not-allowed':'Microphone permission was blocked. Allow the mic for this page.','no-speech':'I did not hear anything. Try again.','audio-capture':'No microphone found.','network':'Voice input needs an internet connection.'};toast(m[e.error]||('Voice input error: '+e.error));vstat('⚠ '+(m[e.error]||e.error))};
+ rec.onend=()=>{rec=null;$('bMic').textContent='🎤 Speak'};
+ try{rec.start()}catch(e){rec=null;$('bMic').textContent='🎤 Speak'}};
+function stopSpeech(){speakTok++;clearInterval(keepAlive);if('speechSynthesis' in window)speechSynthesis.cancel();clearSay();$('bPause').textContent='⏸ Pause'}
+
+/* ---------- Q&A ---------- */
+const QMAP=[[/gap|novel/i,/gap|introduction|literature|related|background/i],[/limit/i,/limit|discussion|conclusion/i],[/method|why did|approach|setup|experiment/i,/method|experiment|material|model/i],
+ [/contribution|main|summar|about/i,/abstract|conclusion|introduction/i],[/future|extend|next/i,/conclusion|future/i],[/result|finding|observ/i,/result|discussion/i]];
+async function ask(q){q=q.trim();if(!q)return;if(!S.doc){toast('Upload a PDF first.');return}stopSpeech();$('sum').style.display='none';
+ let m;
+ if(!CFG.endpoint){
+  if(m=/fig(?:ure)?\.?\s*(\d+[a-z]?)/i.exec(q)){const b=S.doc.figs.find(x=>x.n.toLowerCase()===m[1].toLowerCase());if(b)return openTarget(targetFromBlock(b))}
+  if(m=/table\s*([0-9IVX]+)/i.exec(q)){const b=S.doc.tabs.find(x=>x.n===m[1]);if(b)return openTarget(targetFromBlock(b))}
+  if(m=/(?:eq(?:uation)?\.?)\s*\(?(\d+(?:\.\d+)?)\)?/i.exec(q)){const b=S.doc.eqs.find(x=>x.n===m[1]);if(b)return openTarget(targetFromBlock(b))}}
+ const t={kind:'question',title:'Question: '+q,page:S.page,text:q,ctx:'',refs:[]};S.sel=null;draw();
+ $('bTitle').textContent=t.title;$('bMeta').textContent='';$('bStep').innerHTML='<div class="sbody">Thinking…</div>';$('dots').textContent='';S.lesson={target:t,steps:[],idx:0,fullText:''};
+ let steps;
+ if(CFG.endpoint){try{const j=await aiCall('ask',t,{question:q,text:cap(S.doc.sections.map(s=>'## '+s.name+'\n'+s.text).join('\n'),40000)});steps=(j.steps||[]).map(s=>({title:String(s.title||''),body:String(s.body||''),tex:s.tex}));if(!steps.length)throw new Error('empty reply')}
+  catch(e){toast('AI failed ('+e.message+'). Using Basic mode.')}}
+ if(!steps){let pool=S.doc.sents;for(const[a,b]of QMAP)if(a.test(q)){const f=pool.filter(s=>b.test(s.sec));if(f.length){pool=f;break}}
+  const w=(q.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu)||[]).filter(x=>!STOP.has(x));
+  const sc=pool.map(s=>({s,v:w.reduce((a,x)=>a+(s.t.toLowerCase().includes(x)?1:0),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,4);
+  steps=[];
+  if(/extend|next experiment|project|ph\.?d|learn before|attempting/i.test(q))steps.push({title:'AI connection needed',body:'Research suggestions need an AI service (⚙). Related passages from the paper follow.'});
+  sc.forEach(x=>steps.push({title:x.s.sec||'From the paper',body:x.s.t,page:x.s.p}));
+  if(!steps.length)steps=[{title:'Not found in the paper',body:'I could not find passages matching your question in the extracted text. Try different words, or click the relevant section.'}]}
+ S.lesson.steps=steps;S.lesson.fullText=steps.map(s=>s.body).join(' ');renderStep()}
+
+/* ---------- navigation panels ---------- */
+function buildNav(){const D=S.doc,n=$('nav');n.innerHTML='';
+ D.sections.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=(s.depth>1?'↳ ':'')+s.name;b.onclick=()=>openTarget(secTarget(s));n.appendChild(b)});
+ [['📈 Fig ',D.figs],['📊 Table ',D.tabs]].forEach(([l,a])=>a.forEach(b=>{const x=document.createElement('button');x.className='chip';x.textContent=l+(b.n||'?');x.onclick=()=>openTarget(targetFromBlock(b));n.appendChild(x)}));
+ if(!n.children.length)n.innerHTML='<span class="note">No headings detected – click any paragraph on the PDF.</span>'}
+
+/* ---------- wiring ---------- */
+$('file').onchange=e=>{const fs=[...e.target.files];e.target.value='';loadFiles(fs,true)};
+async function loadFiles(fs,save){if(!fs.length)return;stopSpeech();if(save)toast(SAFE,6000);
+ const prev=ACT;let first=-1;
+ for(const f of fs){const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(DOCS.some(d=>d.name===f.name&&d.size===f.size)){toast(f.name+' is already loaded.');continue}
+  try{setStatus('Loading '+f.name+'…');
+   if(ext==='doc')throw new Error('Old .doc files are not supported. Open it in Word, choose Save As .docx, and upload that.');
+   if(ext!=='pdf'&&ext!=='docx')throw new Error('only PDF and Word (.docx) files are supported.');
+   saveAct();ACT=-1;let root=null;
+   if(ext==='docx')root=await loadDocx(f);
+   else{const buf=await f.arrayBuffer();S.pdf=await pdfjsLib.getDocument({data:buf}).promise;S.page=1;S.sel=null;S.lesson=null;S.kind='pdf';await analyse()}
+   DOCS.push({name:f.name,ext,size:f.size,kind:S.kind,pdf:S.pdf,pages:S.pages,page:1,sel:null,lesson:null,doc:S.doc,root,file:f});if(save)idbPut(PN,f);
+   if(first<0)first=DOCS.length-1}
+  catch(err){console.error(err);toast('Could not read '+f.name+': '+err.message,6000)}}
+ if(DOCS.length)activate(first>=0?first:Math.min(Math.max(prev,0),DOCS.length-1));updateBtns()}
+/* files are kept only in this browser (IndexedDB), per course name, so a bookmark reopens its own documents */
+const IDB={db:null,open(){return this.db?Promise.resolve(this.db):new Promise((res,rej)=>{try{const r=indexedDB.open('garrfClassroom',1);r.onupgradeneeded=()=>{r.result.createObjectStore('files',{keyPath:'id'}).createIndex('course','course')};r.onsuccess=()=>{this.db=r.result;res(r.result)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
+ async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('files',mode),o=fn(t.objectStore('files'));t.oncomplete=()=>res(o&&o.result);t.onerror=t.onabort=()=>rej(t.error)})}};
+const fid=(c,f)=>c+'|'+f.name+'|'+f.size;
+const idbPut=(c,f)=>IDB.tx('readwrite',s=>s.put({id:fid(c,f),course:c,name:f.name,size:f.size,added:Date.now(),file:f})).catch(e=>{console.warn('save failed',e);toast('This file could not be saved on the device (browser storage blocked or full), so it will not reopen automatically.',7000)});
+const idbDel=(c,f)=>IDB.tx('readwrite',s=>s.delete(fid(c,f))).catch(()=>{});
+const idbList=c=>IDB.tx('readonly',s=>s.index('course').getAll(c)).then(r=>(r||[]).sort((a,b)=>a.added-b.added)).catch(()=>[]);
+async function idbClear(c){for(const r of await idbList(c))await IDB.tx('readwrite',s=>s.delete(r.id)).catch(()=>{})}
+async function restoreSaved(){try{const rows=await idbList(PN);if(!rows.length)return;setStatus('Reopening '+rows.length+' saved file(s)…');await loadFiles(rows.map(r=>r.file),false);toast('Reopened '+DOCS.length+' saved file(s) for “'+PN+'”.',4000)}catch(e){console.warn(e)}}
+function clearAll(){if(DOCS.length&&!confirm('Remove all files from “'+PN+'”, including the copies saved on this device?'))return;idbClear(PN);clearDoc()}
+function saveAct(){if(ACT>=0&&DOCS[ACT])SAVE.forEach(k=>DOCS[ACT][k]=S[k])}
+function activate(i){saveAct();stopSpeech();ACT=i;const d=DOCS[i];SAVE.forEach(k=>S[k]=d[k]);setKind(d.kind);$('sum').style.display='none';
+ $('empty').style.display='none';$('title').value=S.doc.title||d.name.replace(/\.(pdf|docx)$/i,'');S.doc.title=$('title').value;buildNav();renderTabs();updateBtns();
+ setStatus(d.name+' · '+(d.kind==='pdf'?d.pdf.numPages+' pages · ':'')+S.doc.sections.length+' headings · '+S.doc.figs.length+' fig · '+S.doc.tabs.length+' tab'+(d.kind==='pdf'?' · '+S.doc.eqs.length+' eq':''));
+ if(d.kind==='docx'){$('wrap').style.display='none';$('docHost').replaceChildren(d.root);$('docView').style.fontSize=(16*S.zoom)+'px';$('zVal').textContent=Math.round(S.zoom*100)+'%'}else showPage(S.page||1);
+ const L=S.lesson;if(L&&L.steps.length){$('bTitle').textContent=L.target.title;renderStep(true)}else{$('bTitle').textContent='Ready: '+S.doc.title;$('bMeta').textContent=S.doc.authors?cap(S.doc.authors,140):'';$('bStep').innerHTML='';$('dots').textContent=''}}
+function removeDoc(i){stopSpeech();if(DOCS[i]&&DOCS[i].file)idbDel(PN,DOCS[i].file);const was=i===ACT;if(i<ACT)ACT--;DOCS.splice(i,1);if(!DOCS.length){clearDoc();return}if(was){ACT=-1;activate(Math.min(i,DOCS.length-1))}else{renderTabs();updateBtns()}}
+function renderTabs(){const t=$('tabs');t.hidden=!DOCS.length;t.innerHTML='';DOCS.forEach((d,i)=>{const b=document.createElement('span');b.className='tab'+(i===ACT?' on':'');b.title=d.name;
+ b.innerHTML=(d.kind==='pdf'?'📄 ':'📝 ')+esc(d.name.length>30?d.name.slice(0,28)+'…':d.name)+'<i data-x>✕</i>';b.onclick=e=>{if(e.target.dataset.x!==undefined)removeDoc(i);else if(i!==ACT)activate(i)};t.appendChild(b)});sizeBoard()}
+function updateBtns(){const n=DOCS.length;$('upBtn').hidden=n>0;$('addBtn').hidden=n===0;$('bPdf2Word').hidden=!(n===1&&DOCS[0].kind==='pdf');$('bReview').hidden=n<2}
+function setPName(v){v=(v||'').trim().slice(0,40)||'Prof. GARRF-Anna';PN=v;$('hName').textContent=v;$('pBadge').textContent=v;$('pname').value=v;document.title=v+' – Research Classroom';
+ if(!S.doc)$('bTitle').textContent='Welcome, I am '+v;try{localStorage.setItem('garrfPN',v);history.replaceState(null,'','#c='+encodeURIComponent(v))}catch(e){}}
+
+/* ---------- Word export: no library, writes the .docx (zip) itself ---------- */
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(~c)>>>0};
+function makeZip(fs){const E=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ for(const f of fs){const nm=E.encode(f.name),da=E.encode(f.data),crc=crc32(da);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,da.length,true);h.setUint32(22,da.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,da);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,da.length,true);c.setUint32(24,da.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+da.length}
+ const cs=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+const XE=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const wp=(t,o={})=>'<w:p><w:pPr>'+(o.st?'<w:pStyle w:val="'+o.st+'"/>':'')+(o.hang?'<w:ind w:left="567" w:hanging="567"/>':'')+(o.jc?'<w:jc w:val="'+o.jc+'"/>':'')+'</w:pPr>'+(t===''||t==null?'':'<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.mono?'<w:rFonts w:ascii="Consolas" w:hAnsi="Consolas" w:cs="Consolas"/>':'')+(o.sz?'<w:sz w:val="'+o.sz+'"/><w:szCs w:val="'+o.sz+'"/>':'')+'</w:rPr><w:t xml:space="preserve">'+XE(t)+'</w:t></w:r>')+'</w:p>';
+const wtbl=rows=>'<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="6400"/></w:tblGrid>'+rows.map(r=>'<w:tr><w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="E8F5EE"/></w:tcPr>'+wp(r[0],{b:1})+'</w:tc><w:tc><w:tcPr><w:tcW w:w="6400" w:type="dxa"/></w:tcPr>'+wp(String(r[1]))+'</w:tc></w:tr>').join('')+'</w:tbl>'+wp('');
+function buildDocx(body){const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',
+ st=(id,nm,rp,pp)=>'<w:style w:type="paragraph" w:styleId="'+id+'"><w:name w:val="'+nm+'"/><w:basedOn w:val="Normal"/><w:qFormat/><w:pPr>'+(pp||'')+'</w:pPr><w:rPr>'+rp+'</w:rPr></w:style>';
+ return makeZip([
+ {name:'[Content_Types].xml',data:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+ {name:'_rels/.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+ {name:'word/_rels/document.xml.rels',data:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+ {name:'word/document.xml',data:H+'<w:document '+W+'><w:body>'+body.join('')+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>'},
+ {name:'word/styles.xml',data:H+'<w:styles '+W+'><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="SimSun" w:cs="Nirmala UI"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
+  +st('Title','Title','<w:b/><w:color w:val="065F46"/><w:sz w:val="40"/><w:szCs w:val="40"/>','<w:spacing w:after="200"/>')+st('Heading1','heading 1','<w:b/><w:color w:val="065F46"/><w:sz w:val="32"/><w:szCs w:val="32"/>','<w:keepNext/><w:spacing w:before="320" w:after="120"/><w:outlineLvl w:val="0"/>')
+  +st('Heading2','heading 2','<w:b/><w:color w:val="047857"/><w:sz w:val="28"/><w:szCs w:val="28"/>','<w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/>')+st('Heading3','heading 3','<w:b/><w:sz w:val="24"/><w:szCs w:val="24"/>','<w:keepNext/><w:spacing w:before="200" w:after="60"/><w:outlineLvl w:val="2"/>')
+  +st('Caption','caption','<w:i/><w:color w:val="475569"/><w:sz w:val="20"/><w:szCs w:val="20"/>','')
+  +'<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:color="94A3B8"/><w:left w:val="single" w:sz="4" w:color="94A3B8"/><w:bottom w:val="single" w:sz="4" w:color="94A3B8"/><w:right w:val="single" w:sz="4" w:color="94A3B8"/><w:insideH w:val="single" w:sz="4" w:color="94A3B8"/><w:insideV w:val="single" w:sz="4" w:color="94A3B8"/></w:tblBorders><w:tblCellMar><w:left w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>'}])}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+const fileTag=t=>String(t).replace(/\.[a-z0-9]+$/i,'').replace(/[\\\/:*?"<>|()]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'document';
+const outName=t=>'AI GARRF-Anna('+fileTag(t)+').docx';
+const safeName=t=>String(t).replace(/\.[a-z0-9]+$/i,'').replace(/[^\p{L}\p{N}_-]+/gu,'_').slice(0,60)||'document';
+function pdfToWord(){const D=DOCS[0];if(DOCS.length!==1||!D||D.kind!=='pdf'){toast('Convert to Word works only for a single PDF file.');return}
+ const out=[],seen=new Set();let n=0;if(D.doc.title)out.push(wp(D.doc.title,{st:'Title'}));
+ out.push(wp('Converted offline from '+D.name+'.',{i:1,sz:18}));
+ out.push(wp('NOTE: Figures and tables may not appear in this file. Please copy them from the original PDF and insert them at the appropriate places here. Equations are written as LaTeX between $$ … $$ (best effort). In Word, press Alt+= to open an equation box, paste the LaTeX without the $$ signs, and choose Professional (or Convert) to typeset it. Some text or equations may not be converted properly, so check everything against the PDF.',{b:1,sz:18}));
+ for(let p=1;p<=D.pdf.numPages;p++)for(const b of D.pages[p].blocks){
+  if(b.type==='title'||/^\d{1,4}$/.test(b.text))continue;
+  if(b.eq){if(seen.has(b.eq))continue;seen.add(b.eq);out.push(wp('$$ '+toLatex(b.eq.text,b.eq.n)+' $$',{mono:1,jc:'center'}));n++;continue}
+  if(b.type==='heading'){out.push(wp(b.text,{st:'Heading'+Math.min(3,(b.secStart&&b.secStart.depth)||1)}));n++}
+  else if(b.type==='figure'||b.type==='table'){out.push(wp(b.text,{st:'Caption'}));n++}
+  else if(b.type==='note'){out.push(wp(b.text,{sz:18}));n++}
+  else if(b.sec&&b.sec.isRefs&&b.type==='para'){(b.lines?splitRefs(b):splitRefText(b.text)).forEach(r=>out.push(wp(r,{hang:1})));n++}
+  else{out.push(wp(b.text));n++}}
+ if(!n){toast('No selectable text found – this looks like a scanned PDF. It needs OCR first.',6000);return}
+ dl(buildDocx(out),outName(D.name));toast('Word file created – check your downloads.')}
+const docBody=D=>D.sents.filter(x=>!REFNAME.test(x.sec)).map(x=>x.t).join(' ');
+async function reviewAll(){if(DOCS.length<2)return;saveAct();const keep=S.doc,out=[],ai=!!CFG.endpoint;toast('Preparing the review of '+DOCS.length+' documents…',4000);
+ out.push(wp('Review of All Documents',{st:'Title'}),wp(PN+' · '+DOCS.length+' documents · '+new Date().toLocaleString(),{i:1}),
+  wp('DISCLAIMER: This summary/review may not be fully or properly obtainable from the files (scanned pages, tables, figures and equations are often missed or garbled). Please verify against the originals and add any tables or figures yourself. Equations, where present, are given as LaTeX.',{b:1,sz:18}),
+  wp(ai?'Method: summaries written through the connected AI service from each document’s text.':'Method: extractive summaries – sentences taken directly from each document (not AI-written), so meaning is preserved but wording is the authors’.',{i:1,sz:18}));
+ try{for(let k=0;k<DOCS.length;k++){const d=DOCS[k],D=d.doc;S.doc=D;const sc=D.sections,body=docBody(D),refN=sc.filter(x=>x.isRefs).reduce((a,x)=>a+x.refs.length,0);
+  setStatus('Reviewing '+(k+1)+'/'+DOCS.length+'…');
+  if(k)out.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+  out.push(wp((k+1)+'. '+(D.title||d.name),{st:'Heading1'}),wtbl([['File',d.name],['Type',d.kind==='pdf'?'PDF · '+d.pdf.numPages+' pages':'Word document'],['Authors / front matter',cap(D.authors||'Not detected',300)],['Document language',LNAME[$('accent').value]],['Headings detected',sc.length],['Figures / tables / equations',D.figs.length+' / '+D.tabs.length+' / '+D.eqs.length],['References listed',refN||'Not detected'],['File size',Math.max(1,Math.round(d.size/1024))+' KB']]),wp('Summary',{st:'Heading2'}));
+  let sm='';if(ai){try{const j=await aiCall('summary',{kind:'document',title:D.title||d.name,page:1,text:body,ctx:'',refs:[]},{text:cap(body,30000)});sm=j.summary||''}catch(e){console.warn(e)}}
+  if(sm)sm.split(/\n+/).filter(Boolean).forEach(x=>out.push(wp(x)));
+  else{const ab=sc.find(x=>/abstract|summary|सार|சுருக்கம்|సారాంశం/i.test(x.name)),cn=sc.find(x=>/conclusion|निष्कर्ष|முடிவு|ముగింపు/i.test(x.name));let any=false;
+   if(ab&&ab.text.length>60){out.push(wp('Abstract: '+extractive(secFullText(ab),4)));any=true}
+   if(body.length>100){out.push(wp('Main points: '+extractive(body,5)));any=true}
+   if(cn&&cn.text.length>60){out.push(wp('Conclusion: '+extractive(secFullText(cn),3)));any=true}
+   if(!any)out.push(wp('Not enough readable text was found in this file (it may be scanned or image-only).',{i:1}))}
+  const secs=sc.filter(x=>!x.isRefs&&secFullText(x).length>150).slice(0,14);
+  if(secs.length){out.push(wp('Section-wise key points',{st:'Heading2'}));secs.forEach(x=>{out.push(wp(x.name,{b:1}),wp(extractive(secFullText(x),2)))})}}}
+ finally{S.doc=keep}
+ out.push(wp('Generated in the browser by '+PN+'. Accuracy depends on how well each file could be read; please verify against the originals. Tables and figures are not included; add them from the source files.',{i:1,sz:18}));
+ dl(buildDocx(out),outName('Review of All '+DOCS.length+' files '+new Date().toISOString().slice(0,10)));setStatus(DOCS[ACT].name);toast('Review file created – check your downloads.')}
+$('upBtn').onclick=$('addBtn').onclick=()=>$('file').click();$('bPdf2Word').onclick=pdfToWord;$('bReview').onclick=reviewAll;$('pname').onchange=async()=>{const old=PN;setPName($('pname').value);if(PN===old)return;
+ if(DOCS.length){for(const d of DOCS)if(d.file){await idbDel(old,d.file);await idbPut(PN,d.file)}}else await restoreSaved()};
+
+
+function clearDoc(){DOCS.length=0;ACT=-1;stopSpeech();setKind('pdf');S.pdf=null;S.doc=null;S.lesson=null;S.sel=null;S.pages={};$('wrap').style.display='none';$('empty').style.display='block';$('nav').innerHTML='<span class="note">Sections appear here after upload.</span>';
+ $('title').value='';$('bTitle').textContent='Welcome, I am '+PN;$('bMeta').textContent='';$('bStep').innerHTML='<div class="sbody">Upload a paper to begin.</div>';$('sum').style.display='none';setStatus('No file loaded');renderTabs();updateBtns()}
+$('title').onchange=()=>{if(S.doc)S.doc.title=$('title').value};
+$('pPrev').onclick=()=>showPage(S.page-1);$('pNext').onclick=()=>showPage(S.page+1);$('pNum').onchange=e=>showPage(+e.target.value||1);
+$('zIn').onclick=()=>{S.zoom=Math.min(3,S.zoom+.15);showPage(S.page)};$('zOut').onclick=()=>{S.zoom=Math.max(.4,S.zoom-.15);showPage(S.page)};
+$('bPrev').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx>0){S.lesson.idx--;renderStep()}};
+$('bNext').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx<S.lesson.steps.length-1){S.lesson.idx++;renderStep()}};
+$('bRep').onclick=()=>{renderStep(true);speak()};$('bSay').onclick=speak;$('bStop').onclick=stopSpeech;$('bSum').onclick=summarise;
+$('bPause').onclick=()=>{if(!('speechSynthesis' in window))return;if(speechSynthesis.paused){speechSynthesis.resume();$('bPause').textContent='⏸ Pause'}else if(speechSynthesis.speaking){speechSynthesis.pause();$('bPause').textContent='▶ Resume'}};
+$('level').onchange=e=>{S.level=e.target.value;if(S.lesson&&S.lesson.target&&S.lesson.target.kind!=='question')openTarget(S.lesson.target)};
+$('qGo').onclick=()=>ask($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
+$('cfgBtn').onclick=()=>{$('cfgUrl').value=CFG.endpoint;$('dlg').showModal()};
+$('cfgSave').onclick=()=>{CFG.endpoint=$('cfgUrl').value.trim();try{localStorage.setItem('garrf_ai_endpoint',CFG.endpoint)}catch(e){}updateMode()};
+function sizeBoard(){const b=$('board');b.style.height=(window.innerWidth>900?$('scroll').offsetHeight:Math.round(window.innerHeight*.75))+'px'}
+sizeBoard();window.addEventListener('load',sizeBoard);window.addEventListener('resize',sizeBoard);setTimeout(sizeBoard,400);
+window.addEventListener('resize',()=>{if(S.pdf){clearTimeout(window._rz);window._rz=setTimeout(()=>showPage(S.page),250)}});
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){console.warn('PDF.js not loaded',e)}
+const GUIDE=[
+["What this is",["Prof. GARRF-Anna is a personal research professor in your browser. Open a PDF or Word paper, click any heading, paragraph, figure, table or equation, and the professor teaches it step by step on the green board, at your pace.","Basic mode (no AI connected) works only from the paper’s own sentences: it splits, orders and reads them, and never invents explanations. AI mode (the ⚙ button) needs a secure AI service set up by your institution."]],
+["Quick start",["1. Enter the access password given by GARRF.","2. Click 📁 Upload PDF / Word and choose one or more files.","3. Click anything on the left page, or pick a section chip above it, or select any text.","4. Press Continue ▶ for the next step. Use ◀ Previous and ↻ Repeat as needed. The professor never advances by itself.","5. Use 🔊 Read Aloud, ⏸ Pause and ⏹ Stop to control the voice. Change Level (Undergraduate, Postgraduate, PhD, Faculty) at any time."]],
+["Course name and bookmarks",["Type a course name or number (for example GARRF-Anna or CE6001) in the name box at the top. The heading, the professor’s badge, the browser tab title and the web address all change with it.","Bookmark the page after naming it. Make one bookmark per course: each bookmark reopens with its own name and its own files, so you do not upload them again.","Your files are saved only in this browser on this device. They are never uploaded to any cloud. Another computer or browser starts empty, clearing browser data removes them, and on a shared PC the next person with the same bookmark and password can see them. Use Clear at the end of a session on shared computers.","If you load files first and rename the course afterwards, the files move to the new name. Hosting the page at an https address (such as garrf.in) makes saving reliable."]],
+["Working with several files",["Use ＋ Add more files to load more PDF or Word files. Each file becomes a tab: click a tab to study that file, click ✕ to remove it (this also deletes its saved copy). A file that is already loaded is skipped.","The Ask box answers from the file that is currently open."]],
+["Convert PDF to Word",["The 📄→📝 Convert PDF to Word button appears only when exactly one PDF is loaded. It is hidden for Word files and when two or more files are loaded.","It writes an editable Word file with the title, headings, paragraphs, captions and one paragraph per reference. Figures, tables and equations come out as text or captions, not pictures, so check them against the PDF. A scanned PDF has no text and needs OCR first.","Note: figures and tables may not appear in the converted Word file. Copy them from the PDF and insert them at the appropriate places in the downloaded file.","Equations are written as LaTeX between $$ … $$. In Word press Alt+=, paste the LaTeX (without the $$ signs) and choose Professional to typeset it.","Disclaimer: when you convert a PDF to Word, not everything may be obtained properly. Please check the file and add any missing tables or figures."]],
+["Review of all: Word file",["When two or more files are loaded, 📚 REVIEW OF ALL: WORD FILE builds one Word document with a section for every paper: its title, a metadata table (file, type, pages, authors, headings, figures, tables, equations, references, size), a summary, and key points for each section.","Without AI the summary uses sentences taken directly from each paper (extractive), and the file says so. With an AI service connected, the summary is written by that service.","Disclaimer: summary and review files may not be properly obtainable from every document (tables, figures and equations are often missed). Please check them against the originals. Equations, where included, use LaTeX.","Downloaded files are named AI GARRF-Anna(original file name).docx, so the original name is kept inside the brackets."]],
+["Description of Selected Header or Topic",["After you select a heading, topic, figure, table or equation, press 📝 Description of Selected Header or Topic for a short description. Use Copy description to copy it.","Without AI it is made from sentences in the paper. For a reference list it reports how many references there are and the range of years."]],
+["References",["Each reference is shown as its own step, whole and without a list number, so one citation never runs into the next. They are separated using the list numbers, the hanging indent or the pattern of author initials. Unusual reference styles may still join two citations."]],
+["Languages",["Choose the Language that matches the document: English (Indian, Singapore, US, UK), Hindi, Telugu, Tamil, Kannada, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, Chinese or Malay.","The choice sets the reading voice, the microphone language, sentence splitting, and the language an AI service is asked to reply in.","A voice for that language must be installed on your device. If none is found, the text still shows and a message tells you. Section headings in non-English papers are found mainly from the layout (larger fonts), so some may be missed; you can still click any paragraph."]],
+["Voice and microphone",["Use 🔈 Test voice to check sound, and adjust Speed, Voice and gender. Auto-read speaks each step as it appears; switch it off to read silently.","🎤 Speak lets you ask a question or say: continue, previous, repeat, stop, pause, summary. It works in Chrome, Edge and Safari. The browser’s speech service may send your voice over the internet."]],
+["Equations, figures and tables",["Equations are LaTeX based: they are typeset by MathJax from a best-effort LaTeX reading of the PDF, and written as LaTeX in Word downloads. Use ✎ Edit LaTeX to correct any mistake.","Figures and tables are explained from their captions and the paper’s own sentences that cite them. The professor does not describe a picture beyond what the text supports."]],
+["Privacy and working offline",["Your files are never uploaded. They stay in this browser on this device.","The page needs internet the first time to load its reading tools (PDF.js, MathJax, the Word reader and fonts). The microphone and, if connected, the AI service also use the internet. For fully offline use, ask your administrator to host these tools on your own site.","Never put an AI key inside this page. Connect AI only through your institution’s secure proxy."]],
+["What it cannot read well",["Scanned or image-only PDFs (no OCR), password-protected PDFs, and Indian-language PDFs that use old non-Unicode fonts (the text comes out garbled).","Complex two-column layouts and heavy mathematics are read only approximately. Very long books or many large files can be slow and use a lot of memory.","Word files must be .docx (save older .doc files as .docx first). Accuracy depends on how well the file can be read, so always check important points against the original."]],
+["Troubleshooting",["No sound: raise the volume, check the tab is not muted, press Test voice, and try Chrome or Edge. Install the language voice in your system settings if needed.","“I could not find readable text”: click on text rather than blank space. If every page does this, the PDF is probably scanned.","Console message “Setting up fake worker” is only a warning: the PDF reader runs on the main page, which can be slower on big files.","Missing logo shows the word GARRF instead; this is normal when logo.jpeg is not next to the page.","Password: five wrong tries lock the screen for 30 seconds; it asks again after the tab is closed.","If something stops responding, press Clear and reload the page."]],
+["About",["© Dr Annamdas Venu Gopal Madhav Annamdas · Proprietary product of GARRF 2026 · Developed for free / low-cost educational purpose. Gopalkrishna Advanced Rural Research Foundation, India. Dr. APJ Abdul Kalam Research Zero Funding Initiative (garrf.in).","The accuracy of the Teacher depends on the parsing of data and training. GARRF is not responsible for mistakes."]]
+];
+const guideHTML=()=>GUIDE.map(([h,ps])=>'<h3>'+esc(h)+'</h3>'+ps.map(p=>'<p>'+esc(p)+'</p>').join('')).join('');
+$('gBtn').onclick=()=>{$('gBody').innerHTML=guideHTML();$('gBody').scrollTop=0;$('guide').showModal()};$('gClose').onclick=()=>$('guide').close();
+$('gDl').onclick=()=>dl(buildDocx([wp('Guide – '+PN,{st:'Title'}),...GUIDE.flatMap(([h,ps])=>[wp(h,{st:'Heading2'}),...ps.map(p=>wp(p))])]),outName('Guide'));
+updateMode();
+try{const m=/[#&]c=([^&]*)/.exec(location.hash);setPName(m?decodeURIComponent(m[1]):(localStorage.getItem('garrfPN')||''))}catch(e){setPName('')}
+updateBtns();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+restoreSaved();
+</script>
+<script>
+(function(){const HASH='ef3a222e96f1e6a6c9e69d989ff5c63b261d532089c7452c3f32cd6e01f9cda1',SALT='GARRF-Anna-lock-v1:',L=document.getElementById('lock'),parts=()=>document.querySelectorAll('header,#tabs,main,footer');
+ function sha(str){const b=[...new TextEncoder().encode(str)],l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+  const K=new Uint32Array(64),H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  for(let n=2,c=0;c<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d===0){p=0;break}if(p)K[c++]=Math.floor((Math.cbrt(n)%1)*4294967296)>>>0}
+  const rr=(x,k)=>(x>>>k)|(x<<(32-k));
+  for(let o=0;o<b.length;o+=64){const w=new Uint32Array(64);for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];
+   for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+   let[a,bb,cc,d,e,f,g,h]=H;
+   for(let i=0;i<64;i++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&cc)^(bb&cc),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0}
+   [a,bb,cc,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+ window.__sha=sha;
+ try{if(sessionStorage.getItem('garrfOK')===HASH){L.remove();return}}catch(e){}
+ parts().forEach(e=>e.inert=true);const pw=document.getElementById('lockPw'),go=document.getElementById('lockGo'),msg=document.getElementById('lockMsg');let bad=0,wait=false;
+ function tryPw(){if(wait)return;if(sha(SALT+pw.value)===HASH){try{sessionStorage.setItem('garrfOK',HASH)}catch(e){}parts().forEach(e=>e.inert=false);L.remove();return}
+  bad++;pw.value='';msg.textContent='Incorrect password.';if(bad>=5){wait=true;let t=30;go.disabled=true;const iv=setInterval(()=>{msg.textContent='Too many attempts. Try again in '+t+' s.';if(--t<0){clearInterval(iv);wait=false;bad=0;go.disabled=false;msg.textContent=''}},1000)}}
+ go.onclick=tryPw;pw.onkeydown=e=>{if(e.key==='Enter')tryPw()};setTimeout(()=>pw.focus(),50)})();
+</script>
+</body>
+</html>

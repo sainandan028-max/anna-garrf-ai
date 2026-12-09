@@ -1,0 +1,6 @@
+{
+  "backendUrl": "",
+  "localCompanionUrl": "http://127.0.0.1:8000",
+  "hostedAppUrl": "https://garrf.in",
+  "deploymentProfile": "auto"
+}

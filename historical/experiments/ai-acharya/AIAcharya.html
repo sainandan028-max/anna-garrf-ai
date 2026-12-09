@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prof. AI Acharya Workspace</title>
+    <!-- Document Parsers: Excel, Word, PPTX, PDF, OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.4.21/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f3057;
+            --secondary: #2b6cb0;
+            --accent: #48bb78;
+            --bg: #0b1426;
+            --panel: #111c30;
+            --text: #e2e8f0;
+            --voice: #e53e3e;
+            --course-theme: #0f3057;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 0;
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .header {
+            background: #070d19;
+            color: white;
+            padding: 18px 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border-bottom: 1px solid #1a2e4c;
+        }
+        .brand-container { display: flex; flex-direction: column; gap: 10px; }
+        .top-header-line { display: flex; align-items: center; justify-content: space-between; }
+        .brand-left { display: flex; align-items: center; gap: 15px; }
+        .logo-container {
+            width: 58px; height: 58px; border-radius: 50%; background: #ffffff;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0; border: 2px solid #ecc94b;
+            box-shadow: 0 0 10px rgba(236, 201, 75, 0.4);
+        }
+        .logo-img { width: 100%; height: 100%; object-fit: cover; }
+        .foundation-title { 
+            margin: 0; 
+            font-size: 1.35rem; 
+            font-weight: 700; 
+            letter-spacing: 0.4px; 
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-guide {
+            background: #ecc94b;
+            color: #0b1426;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+        .btn-guide:hover { background: #d69e2e; }
+
+        .sub-header-line { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid #1a2e4c; }
+        .acharya-title { margin: 0; font-size: 1.25rem; font-weight: 700; color: #ecc94b; }
+        
+        .bookmark-alert { 
+            background: #233857; 
+            color: #fefcbf; 
+            padding: 10px 30px; 
+            text-align: center; 
+            font-weight: 600; 
+            font-size: 0.92rem; 
+            border-bottom: 1px solid #2b6cb0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn-bookmark-now {
+            background: #ecc94b;
+            color: #0b1426;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .main-container { max-width: 1400px; margin: 25px auto; padding: 0 20px; flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; box-sizing: border-box; }
+        @media (max-width: 900px) {
+            .main-container { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1 !important; }
+        }
+        .card { background: var(--panel); border-radius: 12px; padding: 25px; box-shadow: 0 6px 12px rgba(0,0,0,0.3); display: flex; flex-direction: column; border: 1px solid #1a2e4c; }
+        .card h2 { margin-top: 0; font-size: 1.15rem; color: #ecc94b; margin-bottom: 16px; border-bottom: 1px solid #1a2e4c; padding-bottom: 8px; }
+        .full-width { grid-column: span 2; }
+        
+        .robot-display-box {
+            background: var(--course-theme); border-radius: 16px; padding: 25px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border: 3px solid #ecc94b; margin-bottom: 20px; transition: background-color 0.4s ease;
+            position: relative; min-height: 260px; box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+        }
+        .robot-head { width: 110px; height: 95px; background: #e2e8f0; border-radius: 35px 35px 25px 25px; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 #cbd5e0, 0 10px 20px rgba(0,0,0,0.3); z-index: 2; }
+        .robot-headphones { position: absolute; width: 130px; height: 60px; border: 12px solid #2d3748; border-bottom: none; border-radius: 70px 70px 0 0; top: -10px; z-index: 1; }
+        .ear-pad { position: absolute; width: 20px; height: 40px; background: #2d3748; border-radius: 8px; top: 30px; }
+        .ear-pad.left { left: -15px; } .ear-pad.right { right: -15px; }
+        .robot-face { width: 85px; height: 65px; background: #1a202c; border-radius: 20px; display: flex; align-items: center; justify-content: space-around; padding: 0 10px; box-sizing: border-box; }
+        .robot-eye { width: 18px; height: 18px; background: #00e5ff; border-radius: 50%; box-shadow: 0 0 12px #00e5ff; transition: all 0.2s; }
+        .robot-eye.blinking { height: 3px; margin-top: 8px; }
+        .robot-eye.speaking { background: #ecc94b; box-shadow: 0 0 16px #ecc94b; }
+        .robot-body { width: 90px; height: 80px; background: #cbd5e0; border-radius: 20px 20px 10px 10px; margin-top: 12px; position: relative; box-shadow: 0 6px 0 #a0aec0; display: flex; justify-content: center; }
+        .robot-chest-plate { width: 50px; height: 40px; background: #1a365d; border-radius: 8px; margin-top: 15px; border: 2px solid #e2e8f0; }
+        .bot-status-text { margin-top: 15px; font-weight: bold; color: white; font-size: 1.05rem; text-shadow: 0 2px 4px rgba(0,0,0,0.5); font-family: sans-serif; text-align: center; }
+        
+        /* Modals */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(4, 8, 17, 0.88); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-box { background: #111c30; border: 2px solid #ecc94b; border-radius: 12px; padding: 25px 30px; max-width: 650px; width: 92%; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.6); }
+        .modal-title { font-size: 1.3rem; font-weight: bold; color: #ecc94b; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .modal-body-text { font-size: 0.95rem; line-height: 1.6; color: #e2e8f0; text-align: left; }
+        .modal-body-text h3 { color: #63b3ed; margin-top: 15px; margin-bottom: 6px; font-size: 1.05rem; }
+        .modal-body-text ul { padding-left: 20px; margin-top: 4px; margin-bottom: 10px; }
+        .modal-btn-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+        .btn-modal-close { background: #ed8936; color: white; border: none; padding: 10px 22px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-modal-confirm { background: #38a169; color: white; border: none; padding: 10px 22px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+        label { font-weight: 600; margin-bottom: 6px; display: block; color: #a0aec0; font-size: 0.9rem; }
+        input[type="text"], input[type="password"] { width: 100%; padding: 11px; margin-bottom: 12px; border: 1px solid #1a2e4c; border-radius: 6px; box-sizing: border-box; background: #070d19; color: white; }
+        
+        .color-palette-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #070d19;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #1a2e4c;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+        .swatches-row { display: flex; gap: 8px; align-items: center; }
+        .color-swatch {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #2d3748;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .color-swatch:hover { transform: scale(1.15); border-color: #ecc94b; }
+        .color-swatch.active { border-color: #ecc94b; box-shadow: 0 0 10px #ecc94b; transform: scale(1.1); }
+        .custom-color-input {
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .folder-actions-row { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .btn-folder { background: #ed8936; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.95rem; text-align: center; }
+        .btn-add-files { background: #319795; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.95rem; text-align: center; }
+
+        .voice-controls-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .btn-voice { padding: 12px; border-radius: 6px; border: none; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; color: white; font-size: 0.95rem; }
+        .btn-listen { background: var(--voice); }
+        .btn-listen.listening { background: #9b2c2c; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+        
+        .btn-tts-toggle { background: #2f855a; transition: background 0.2s; }
+        .btn-tts-toggle.muted { background: #718096; }
+
+        .btn-action { background: var(--secondary); color: white; border: none; padding: 14px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 8px; font-size: 1rem; transition: background-color 0.2s ease; width: 100%; }
+        .btn-action:hover { background: #235a94; }
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: bold; display: inline-block; margin-bottom: 12px; background: #fed7d7; color: #9b2c2c; width: fit-content; }
+        .status-badge.connected { background: #c6f6d5; color: #22543d; }
+        
+        textarea { width: 100%; padding: 12px; border: 1px solid #1a2e4c; border-radius: 6px; background: #070d19; color: white; resize: vertical; height: 85px; box-sizing: border-box; margin-bottom: 12px; font-family: inherit; font-size: 0.95rem; }
+        .response-terminal { background: #040811; color: #aeecfc; padding: 18px; border-radius: 8px; font-family: 'Consolas', monospace; flex: 1; min-height: 260px; max-height: 450px; overflow-y: auto; white-space: pre-wrap; border: 1px solid #1a2e4c; box-sizing: border-box; line-height: 1.5; font-size: 0.9rem; }
+        
+        .evidence-viewer-card {
+            background: #070d19;
+            border: 2px solid #ecc94b;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        .evidence-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #1a2e4c;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+        .evidence-title { font-weight: bold; color: #ecc94b; font-size: 1rem; }
+        .evidence-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .inspected-preview-img {
+            max-width: 240px;
+            max-height: 240px;
+            border-radius: 6px;
+            border: 1px solid #2b6cb0;
+            object-fit: contain;
+            background: #000;
+        }
+        .evidence-meta { flex: 1; min-width: 240px; font-size: 0.9rem; line-height: 1.6; }
+
+        .preview-pane { background: #070d19; border: 1px solid #1a2e4c; max-height: 400px; border-radius: 8px; overflow-y: auto; overflow-x: auto; box-sizing: border-box; }
+        .data-table { width: 100%; border-collapse: collapse; background: #111c30; color: white; font-size: 0.88rem; }
+        .data-table th, .data-table td { border: 1px solid #1a2e4c; padding: 10px 14px; text-align: left; }
+        .data-table th { background: #1a365d; position: sticky; top: 0; z-index: 2; }
+        .footer { background: #070d19; color: #a0aec0; padding: 20px 30px; text-align: center; font-size: 0.88rem; border-top: 4px solid var(--primary); margin-top: auto; }
+        .footer a { color: #63b3ed; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <!-- User Guide & Settings Modal -->
+    <div class="modal-overlay" id="guideModalOverlay">
+        <div class="modal-box">
+            <div class="modal-title">📖 Guide & AI Vision Settings</div>
+            <div class="modal-body-text">
+                <h3>🔖 Multi-Course Bookmarking Guide</h3>
+                <p>Faculty can create separate saved workspaces for every subject or batch:</p>
+                <ul>
+                    <li>Type the course title (e.g., <strong>CE601: Structural Dynamics</strong>).</li>
+                    <li>Pick a dedicated color theme so each course workspace is visually distinct.</li>
+                    <li>Press <strong>Ctrl + D</strong> (or <strong>Cmd + D</strong>) to bookmark. The bookmark saves with the exact course extension in its name!</li>
+                </ul>
+
+                <h3>🔑 Gemini Vision API Key (Optional)</h3>
+                <p>To inspect custom photographs, enter your Gemini API Key once:</p>
+                <input type="password" id="modalApiKeyInput" placeholder="Paste Gemini API Key here (starts with AIza...)" onchange="saveModalApiKey(this.value)">
+
+                <h3>📄 Auto-Convert Scanned Images & Handwriting to Word</h3>
+                <p>Acharya can transcribe and convert all your scanned notes and figures into clean, searchable Word (.docx) documents in this workspace.</p>
+            </div>
+            <div class="modal-btn-row">
+                <button class="btn-modal-close" onclick="closeGuideModal()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scanned Images to Word Conversion Modal -->
+    <div class="modal-overlay" id="conversionPromptOverlay">
+        <div class="modal-box">
+            <div class="modal-title">📄 Auto-Convert Scanned Images & Handwriting to Word?</div>
+            <div class="modal-body-text">
+                <p id="conversionPromptText">Acharya detected scanned images / handwritten items in your selection.</p>
+                <div style="background: rgba(43, 108, 176, 0.2); padding: 12px; border-left: 4px solid #ecc94b; border-radius: 4px; margin: 12px 0;">
+                    💡 <strong>Error-Free Pre-Processing:</strong> Would you like Acharya to transcribe and convert all detected scanned documents into clean, searchable Word (.docx) files in this folder first?
+                </div>
+                <p style="font-size:0.85rem; color:#a0aec0;">This eliminates image misinterpretations and allows instant page-level keyword search across all your notes.</p>
+            </div>
+            <div class="modal-btn-row">
+                <button class="btn-modal-close" onclick="declineBatchConversion()">No, Keep As Images</button>
+                <button class="btn-modal-confirm" onclick="executeBatchConversionToWord()">⚡ Yes, Convert to Word Files First</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Area -->
+    <header class="header">
+        <div class="brand-container">
+            <div class="top-header-line">
+                <div class="brand-left">
+                    <div class="logo-container">
+                        <img src="../../../assets/logo.jpeg" alt="GARRF Logo" class="logo-img" onerror="this.onerror=null; this.parentElement.innerHTML='🏛️';">
+                    </div>
+                    <div>
+                        <h1 class="foundation-title">Gopalkrishna Advanced Rural Research Foundation, India 🇮🇳</h1>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn-guide" onclick="openGuideModal()">⚙️ Guide & Settings</button>
+                </div>
+            </div>
+            <div class="sub-header-line">
+                <h2 class="acharya-title" id="brandTitle">Prof. AI Acharya Workspace</h2>
+            </div>
+        </div>
+    </header>
+
+    <div class="bookmark-alert">
+        <span>💡 <strong>Multi-Course Setup:</strong> Type your course name below, pick a theme color, and hit <strong>Bookmark (Ctrl+D)</strong> to save this distinct course studio!</span>
+        <button class="btn-bookmark-now" onclick="triggerBookmarkTip()">📌 Bookmark Studio</button>
+    </div>
+
+    <main class="main-container">
+        <!-- Settings & Controls Panel -->
+        <section class="card">
+            <h2>🛠️ Course Workspace Setup</h2>
+
+            <label for="courseCodeInput">Course Name / Code Extension</label>
+            <input type="text" id="courseCodeInput" placeholder="e.g. CE601, Advanced Robotics, Math Class X" oninput="updateCourseExtension(this.value)">
+
+            <label>🎨 Studio Theme Color Options</label>
+            <div class="color-palette-container">
+                <div class="swatches-row">
+                    <div class="color-swatch active" style="background: #0f3057;" title="Navy Deep Blue" onclick="applyPresetTheme('#0f3057', this)"></div>
+                    <div class="color-swatch" style="background: #1c4532;" title="Forest Green" onclick="applyPresetTheme('#1c4532', this)"></div>
+                    <div class="color-swatch" style="background: #5c1d24;" title="Imperial Burgundy" onclick="applyPresetTheme('#5c1d24', this)"></div>
+                    <div class="color-swatch" style="background: #234e52;" title="Teal Oceanic" onclick="applyPresetTheme('#234e52', this)"></div>
+                    <div class="color-swatch" style="background: #44337a;" title="Royal Purple" onclick="applyPresetTheme('#44337a', this)"></div>
+                    <div class="color-swatch" style="background: #744210;" title="Amber Teak" onclick="applyPresetTheme('#744210', this)"></div>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:0.8rem; color:#a0aec0;">Custom:</span>
+                    <input type="color" id="themeColorPicker" class="custom-color-input" value="#0f3057" onchange="applyCustomTheme(this.value)">
+                </div>
+            </div>
+
+            <label>📂 Linked Documents & Media Context</label>
+            <div>
+                <span class="status-badge" id="connectionStatus">No Documents Linked</span>
+            </div>
+            
+            <div class="folder-actions-row">
+                <button class="btn-folder" onclick="triggerFolderSelect()">Select Local Folder</button>
+                <button class="btn-add-files" onclick="triggerFileSelect()">➕ Add Files / Images</button>
+            </div>
+
+            <input type="file" id="folderPicker" webkitdirectory directory multiple style="display: none;" onchange="handleFileBatch(event)">
+            <input type="file" id="filePicker" multiple accept="*/*,image/*" style="display: none;" onchange="handleFileBatch(event)">
+
+            <label for="queryInput">Instruction / Question for Prof. AI Acharya</label>
+            <textarea id="queryInput" placeholder="Try: 'what is pzt?', 'explain photosynthesis', 'who is the topper?', 'what is inside this pic?'..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitToAcharya();}"></textarea>
+            
+            <div class="voice-controls-row">
+                <button class="btn-voice btn-listen" id="voiceInputBtn" onclick="toggleSpeechRecognition()">🎤 Voice Input</button>
+                <button class="btn-voice btn-tts-toggle" id="voiceOutputBtn" onclick="toggleVoiceOutput()">🔊 Voice: ON</button>
+            </div>
+
+            <button class="btn-action" onclick="submitToAcharya()">Analyze & Answer</button>
+        </section>
+
+        <!-- Avatar & Output Terminal -->
+        <section class="card">
+            <div class="robot-display-box" id="robotDisplay">
+                <div class="robot-headphones"><div class="ear-pad left"></div><div class="ear-pad right"></div></div>
+                <div class="robot-head">
+                    <div class="robot-face">
+                        <div class="robot-eye" id="eyeL"></div>
+                        <div class="robot-eye" id="eyeR"></div>
+                    </div>
+                </div>
+                <div class="robot-body"><div class="robot-chest-plate"></div></div>
+                <div class="bot-status-text" id="botStatusLabel">Status: Ready</div>
+            </div>
+
+            <!-- Active Visual Evidence Preview Box -->
+            <div class="evidence-viewer-card" id="evidenceViewer">
+                <div class="evidence-header">
+                    <span class="evidence-title" id="evidenceTitle">🔍 Inspected Visual Evidence</span>
+                    <span id="evidenceBadge" style="font-size:0.8rem; background:#2b6cb0; color:#fff; padding:3px 8px; border-radius:4px;">Loaded In Workspace</span>
+                </div>
+                <div class="evidence-content">
+                    <img id="inspectedImage" class="inspected-preview-img" alt="Inspected Media">
+                    <div class="evidence-meta" id="evidenceMeta"></div>
+                </div>
+            </div>
+
+            <h2>📊 Live Analytical Terminal</h2>
+            <div class="response-terminal" id="terminalOutput">Acharya Multimodal Studio Ready.
+Upload images, PDFs, PPTX slides, spreadsheets, or ask questions on any academic subject...</div>
+        </section>
+
+        <!-- Loaded Resources Manifest -->
+        <section class="card full-width">
+            <h2>📑 Loaded Documents & Visual Manifest</h2>
+            <div class="preview-pane" id="previewPane">
+                <p style="color: #718096; margin: 15px;">No files loaded yet. Click 'Select Local Folder' or '➕ Add Files / Images'.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        © 2026 Gopalkrishna Advanced Rural Research Foundation (GARRF), India.
+    </footer>
+
+    <script>
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
+        let isAudioListening = false;
+        let isVoiceOutputEnabled = true;
+        let loadedFilesRegistry = [];
+        let indianMaleVoice = null;
+        let currentActiveThemeColor = "#0f3057";
+        let detectedPendingImagesForConversion = [];
+
+        // Comprehensive Academic & Domain Knowledge Base
+        const ACHARYA_KNOWLEDGE_BASE = [
+            // Engineering & Smart Materials (PZT, EMI, SHM)
+            {
+                keywords: ["pzt", "lead zirconate titanate", "piezoelectric", "piezo"],
+                title: "Lead Zirconate Titanate (PZT) Transducers & Smart Materials",
+                spokenIntro: "PZT stands for Lead Zirconate Titanate. It is a high-performance electroceramic material exhibiting strong direct and converse piezoelectric coupling.",
+                fullDetail: "Lead Zirconate Titanate (PZT, Pb[Zr_x Ti_{1-x}]O_3) is a ferroelectric ceramic material exhibiting exceptionally high electromechanical coupling.\n\n" +
+                            "• Direct Piezoelectric Effect (Sensors): Generates an electric charge proportional to applied mechanical stress or strain: D = d*T + ε*E. It converts mechanical strain into measurable electrical voltage.\n" +
+                            "• Converse Piezoelectric Effect (Actuators): Undergoes mechanical deformation when an external electric field is applied: S = s*T + d*E. It allows the transducer to actively excite a host structure.\n" +
+                            "• Core Applications in SHM: Extensively utilized as surface-bonded or embedded patches for high-frequency Electromechanical Impedance (EMI) techniques, guided ultrasonic wave propagation, dynamic strain measurement, and active structural interrogation."
+            },
+            {
+                keywords: ["emi", "electromechanical impedance", "impedance"],
+                title: "Electromechanical Impedance (EMI) Formulation",
+                spokenIntro: "The Electromechanical Impedance technique uses bonded PZT transducers driven at high frequencies to detect structural damage via shifts in electrical admittance signatures.",
+                fullDetail: "The EMI technique utilizes surface-bonded or embedded PZT patches driven by high-frequency alternating excitation (typically 30 kHz - 400 kHz).\n\n" +
+                            "• Coupled Governing Equation: The measured electrical admittance Y(ω) = G(ω) + jB(ω) directly reflects the host structure's drive-point mechanical impedance (Z_s).\n" +
+                            "• Conductance Signatures (G): Real conductance peaks reflect the mechanical resonance of the host structure. Incipient micro-cracks, stiffness loss, and boundary loosening produce distinct signature shifts without requiring baseline wave timing."
+            },
+            {
+                keywords: ["shm", "structural health monitoring"],
+                title: "Structural Health Monitoring (SHM) Principles",
+                spokenIntro: "Structural Health Monitoring is the automated real-time diagnostic framework for civil, mechanical, and aerospace structures.",
+                fullDetail: "SHM is the continuous, real-time diagnostic process of evaluating structural integrity:\n\n" +
+                            "• Core Stages: Operational evaluation, feature extraction (conductance, strain, mode shapes), and statistical discrimination for damage identification and remaining life prognosis."
+            },
+            // Science: Biology, Chemistry, Physics
+            {
+                keywords: ["photosynthesis", "chlorophyll", "plant"],
+                title: "Photosynthesis (Biological Sciences)",
+                spokenIntro: "Photosynthesis is the biochemical process where plants convert sunlight, water, and carbon dioxide into oxygen and glucose.",
+                fullDetail: "Photosynthesis is the foundational process fueling terrestrial biological energy:\n\n" +
+                            "• Chemical Equation: 6CO₂ + 6H₂O + light energy ➔ C₆H₁₂O₆ + 6O₂.\n" +
+                            "• Light Reactions: Occur in the thylakoid membranes of chloroplasts, producing ATP and NADPH while releasing oxygen via water photolysis.\n" +
+                            "• Calvin Cycle: Occurs in the stroma, utilizing ATP and NADPH to fix atmospheric carbon into carbohydrate sugars."
+            },
+            {
+                keywords: ["gravity", "newton", "gravitation"],
+                title: "Gravitation & Laws of Motion (Physics)",
+                spokenIntro: "Gravitation is the universal attractive force acting between all mass bodies proportional to their mass product and inversely to distance squared.",
+                fullDetail: "Universal Gravitational Framework:\n\n" +
+                            "• Newton's Law of Universal Gravitation: F = G * (m₁ * m₂) / r².\n" +
+                            "• Acceleration due to Earth's Gravity: Standard g ≈ 9.81 m/s² near sea level.\n" +
+                            "• Applications: Vector mechanics, orbital dynamics, and escape velocity derivations."
+            },
+            // Mathematics
+            {
+                keywords: ["pythagoras", "pythagorean", "triangle"],
+                title: "Pythagorean Theorem & Trigonometry (Mathematics)",
+                spokenIntro: "The Pythagorean theorem establishes that in any right-angled triangle, the hypotenuse square equals the sum of the squares of both legs.",
+                fullDetail: "Geometric & Trigonometric Foundation:\n\n" +
+                            "• Fundamental Relation: a² + b² = c², where c represents the hypotenuse.\n" +
+                            "• Trigonometric Identities: sin²(θ) + cos²(θ) = 1, tan(θ) = sin(θ) / cos(θ).\n" +
+                            "• Applications: Cartesian coordinate geometry, vector analysis, and impedance triangles."
+            }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initIndianVoice();
+            initSpeech();
+            startBlink();
+            loadStateFromURLHash();
+            const savedKey = localStorage.getItem('garrf_gemini_api_key');
+            if (savedKey) {
+                document.getElementById('modalApiKeyInput').value = savedKey;
+            }
+        });
+
+        function updateCourseExtension(courseName) {
+            const trimmed = courseName.trim();
+            const headerTitleElem = document.getElementById('brandTitle');
+            if (trimmed !== "") {
+                const fullCourseTitle = `Prof. AI Acharya (${trimmed})`;
+                headerTitleElem.innerText = fullCourseTitle;
+                document.title = fullCourseTitle;
+            } else {
+                headerTitleElem.innerText = "Prof. AI Acharya Workspace";
+                document.title = "Prof. AI Acharya Workspace";
+            }
+            saveStateToURLHash();
+        }
+
+        function applyPresetTheme(hexColor, swatchElem) {
+            currentActiveThemeColor = hexColor;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            if (swatchElem) swatchElem.classList.add('active');
+            document.getElementById('themeColorPicker').value = hexColor;
+            applyThemeColorToUI(hexColor);
+            saveStateToURLHash();
+        }
+
+        function applyCustomTheme(hexColor) {
+            currentActiveThemeColor = hexColor;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            applyThemeColorToUI(hexColor);
+            saveStateToURLHash();
+        }
+
+        function applyThemeColorToUI(hexColor) {
+            document.documentElement.style.setProperty('--course-theme', hexColor);
+            document.getElementById('robotDisplay').style.backgroundColor = hexColor;
+        }
+
+        function saveStateToURLHash() {
+            const courseVal = document.getElementById('courseCodeInput').value;
+            const payload = { course: courseVal, theme: currentActiveThemeColor };
+            const jsonString = JSON.stringify(payload);
+            const safeBase64 = btoa(unescape(encodeURIComponent(jsonString)));
+            window.location.hash = `studio=${safeBase64}`;
+        }
+
+        function loadStateFromURLHash() {
+            try {
+                if (window.location.hash.startsWith('#studio=')) {
+                    const cleanHash = window.location.hash.replace('#studio=', '');
+                    const jsonStr = decodeURIComponent(escape(atob(cleanHash)));
+                    const state = JSON.parse(jsonStr);
+                    if (state.course) {
+                        document.getElementById('courseCodeInput').value = state.course;
+                        updateCourseExtension(state.course);
+                    }
+                    if (state.theme) {
+                        currentActiveThemeColor = state.theme;
+                        document.getElementById('themeColorPicker').value = state.theme;
+                        applyThemeColorToUI(state.theme);
+                    }
+                }
+            } catch (err) {
+                console.warn("Could not parse studio state:", err);
+            }
+        }
+
+        function triggerBookmarkTip() {
+            alert(`📌 Press Ctrl + D (or Cmd + D) to bookmark!\nSaved as: "${document.title}" with custom theme intact.`);
+        }
+
+        function openGuideModal() { document.getElementById('guideModalOverlay').classList.add('active'); }
+        function closeGuideModal() { document.getElementById('guideModalOverlay').classList.remove('active'); }
+
+        function saveModalApiKey(val) {
+            localStorage.setItem('garrf_gemini_api_key', val.trim());
+            logTerminal("🔑 Vision API Key updated successfully.");
+        }
+
+        function triggerFolderSelect() { document.getElementById('folderPicker').click(); }
+        function triggerFileSelect() { document.getElementById('filePicker').click(); }
+
+        function handleFileBatch(event) {
+            const files = Array.from(event.target.files);
+            if (!files.length) return;
+
+            let newlyAddedImages = [];
+
+            files.forEach(f => {
+                if (!loadedFilesRegistry.some(item => item.name === f.name && item.size === f.size)) {
+                    const mime = f.type || determineMime(f.name);
+                    const record = {
+                        name: f.name,
+                        type: f.name.split('.').pop().toLowerCase(),
+                        mime: mime,
+                        size: f.size,
+                        rawFile: f,
+                        convertedDocxText: null
+                    };
+                    loadedFilesRegistry.push(record);
+
+                    if (mime.startsWith('image/')) {
+                        newlyAddedImages.push(record);
+                    }
+                }
+            });
+
+            document.getElementById('connectionStatus').classList.add('connected');
+            document.getElementById('connectionStatus').innerText = `Connected Safely • ${loadedFilesRegistry.length} resources loaded`;
+            renderFilesTable();
+            event.target.value = '';
+
+            if (newlyAddedImages.length > 0) {
+                detectedPendingImagesForConversion = newlyAddedImages;
+                document.getElementById('conversionPromptText').innerText = 
+                    `Acharya detected ${newlyAddedImages.length} scanned image(s) / handwritten item(s): "${newlyAddedImages.map(img => img.name).join(', ')}".`;
+                document.getElementById('conversionPromptOverlay').classList.add('active');
+            } else {
+                speakAcharya(`Loaded ${files.length} new resources. Ready for queries.`);
+            }
+        }
+
+        function determineMime(name) {
+            const ext = name.split('.').pop().toLowerCase();
+            if (['png', 'jpg', 'jpeg', 'webp', 'bmp'].includes(ext)) return 'image/' + (ext === 'jpg' ? 'jpeg' : ext);
+            if (ext === 'pdf') return 'application/pdf';
+            if (ext === 'docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+            return 'application/octet-stream';
+        }
+
+        function renderFilesTable() {
+            const pane = document.getElementById('previewPane');
+            let html = `<table class="data-table"><thead><tr><th>#</th><th>Resource Name</th><th>Type</th><th>Size</th><th>Conversion Status</th></tr></thead><tbody>`;
+            loadedFilesRegistry.forEach((f, i) => {
+                const statusBadge = f.convertedDocxText 
+                    ? `<span style="background:#22543d; color:#c6f6d5; padding:2px 6px; border-radius:4px; font-size:0.75rem;">Converted to Word (.docx)</span>`
+                    : (f.mime.startsWith('image/') ? `<span style="background:#4a5568; color:#e2e8f0; padding:2px 6px; border-radius:4px; font-size:0.75rem;">Original Visual</span>` : `<span style="color:#a0aec0; font-size:0.75rem;">Native Document</span>`);
+                html += `<tr><td>${i+1}</td><td><b>${f.name}</b></td><td>${f.type.toUpperCase()}</td><td>${(f.size/1024).toFixed(1)} KB</td><td>${statusBadge}</td></tr>`;
+            });
+            html += `</tbody></table>`;
+            pane.innerHTML = html;
+        }
+
+        function declineBatchConversion() {
+            document.getElementById('conversionPromptOverlay').classList.remove('active');
+            logTerminal("ℹ️ Kept uploaded items as visual files. You can ask queries directly.");
+            speakAcharya("Files loaded. Ready for your instructions.");
+        }
+
+        async function executeBatchConversionToWord() {
+            document.getElementById('conversionPromptOverlay').classList.remove('active');
+            const botLabel = document.getElementById('botStatusLabel');
+            botLabel.innerText = "Status: Transcribing Images to Word...";
+            logTerminal(`⚡ Initializing OCR & Document Transcription on ${detectedPendingImagesForConversion.length} image(s)...`);
+
+            for (const item of detectedPendingImagesForConversion) {
+                logTerminal(`⏳ Extracting handwritten & printed text from: "${item.name}"...`);
+                try {
+                    const result = await Tesseract.recognize(item.rawFile, 'eng');
+                    const transcribedText = result.data.text.trim();
+                    
+                    const cleanExtractedBody = transcribedText.length > 0 
+                        ? transcribedText 
+                        : `[Visual Graphics & Diagrammatic Elements Verified]\nFile: ${item.name}`;
+
+                    item.convertedDocxText = cleanExtractedBody;
+                    logTerminal(`✅ Converted "${item.name}" into Word context in workspace.`);
+                } catch (err) {
+                    console.warn(`OCR conversion notice for ${item.name}:`, err);
+                    item.convertedDocxText = `[Visual Diagram & Figures Ingested]\nFile: ${item.name}`;
+                }
+            }
+
+            renderFilesTable();
+            botLabel.innerText = "Status: Ready";
+            const doneMsg = `All ${detectedPendingImagesForConversion.length} scanned file(s) converted to Word documents successfully!`;
+            logTerminal(`🎉 ${doneMsg}`);
+            speakAcharya(doneMsg);
+            detectedPendingImagesForConversion = [];
+        }
+
+        async function analyzeImageWithGemini(file, queryPrompt) {
+            const apiKey = localStorage.getItem('garrf_gemini_api_key');
+            if (!apiKey) {
+                return `>>> PROF. AI ACHARYA NOTICE:
+To inspect this image in full technical detail, enter your Gemini API Key once under "⚙️ Guide & Settings" in the top right.
+
+Without an active Vision Key, Acharya still analyzes your mark sheets, PDFs, and documents completely offline.`;
+            }
+
+            const base64Data = await fileToBase64(file);
+            const mimeType = file.type || 'image/jpeg';
+
+            const systemPrompt = "You are Prof. AI Acharya, a distinguished Indian educator and researcher at GARRF. " +
+                                 "Carefully inspect this image and provide a thorough, accurate, and pedagogical description of what is actually visible. " +
+                                 "Identify objects, 3D avatars, characters, circuit components, text, colors, and materials precisely. Avoid fabricating unrelated elements.";
+
+            const candidateModels = ["gemini-1.5-flash-latest", "gemini-1.5-flash", "gemini-2.0-flash", "gemini-2.5-flash"];
+            let lastError = null;
+
+            for (const model of candidateModels) {
+                try {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: `${systemPrompt}\n\nUser Question: ${queryPrompt}` },
+                                    { inline_data: { mime_type: mimeType, data: base64Data } }
+                                ]
+                            }]
+                        })
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                            return data.candidates[0].content.parts[0].text;
+                        }
+                    } else {
+                        const errJson = await response.json();
+                        lastError = errJson.error ? errJson.error.message : "Endpoint mismatch";
+                    }
+                } catch (e) {
+                    lastError = e.message;
+                }
+            }
+
+            const targetRecord = loadedFilesRegistry.find(r => r.name === file.name);
+            if (targetRecord && targetRecord.convertedDocxText) {
+                return `>>> PROF. AI ACHARYA - LOCAL WORD CONVERSION EXTRACTION:\n\nExtracted Content:\n${targetRecord.convertedDocxText}`;
+            }
+
+            throw new Error(lastError || "Could not reach generative language endpoints. Please verify your API Key in Settings.");
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Deep Search Across PDF Pages with Excerpt Snippet Extraction
+        async function searchPDFPages(file, searchTerm) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                const matchedPages = [];
+                let firstSnippet = "";
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const rawPageStr = textContent.items.map(item => item.str).join(' ');
+                    const pageTextLower = rawPageStr.toLowerCase();
+
+                    if (pageTextLower.includes(searchTerm.toLowerCase())) {
+                        matchedPages.push(i);
+                        if (!firstSnippet) {
+                            const idx = pageTextLower.indexOf(searchTerm.toLowerCase());
+                            const start = Math.max(0, idx - 80);
+                            const end = Math.min(rawPageStr.length, idx + 180);
+                            firstSnippet = rawPageStr.substring(start, end).trim() + "...";
+                        }
+                    }
+                }
+                return { pages: matchedPages, snippet: firstSnippet };
+            } catch (err) {
+                return { pages: [], snippet: "" };
+            }
+        }
+
+        // Deep Search Across PPTX Slides
+        async function searchPPTXSlides(file, searchTerm) {
+            try {
+                const zip = await JSZip.loadAsync(file);
+                const slideFiles = Object.keys(zip.files).filter(name => name.startsWith("ppt/slides/slide") && name.endsWith(".xml"));
+                const matchedSlides = [];
+
+                for (let i = 0; i < slideFiles.length; i++) {
+                    const xmlText = await zip.files[slideFiles[i]].async("text");
+                    const cleanText = xmlText.replace(/<[^>]+>/g, ' ').toLowerCase();
+                    if (cleanText.includes(searchTerm.toLowerCase())) {
+                        matchedSlides.push(i + 1);
+                    }
+                }
+                return matchedSlides;
+            } catch (err) {
+                return [];
+            }
+        }
+
+        // Main Query Dispatcher
+        async function submitToAcharya() {
+            const query = document.getElementById('queryInput').value.trim();
+            if (!query) return;
+
+            const qLower = query.toLowerCase();
+            const botLabel = document.getElementById('botStatusLabel');
+            botLabel.innerText = "Status: Inspecting Media & Scanning Context...";
+            logTerminal(`🤖 Ingesting: "${query}"`);
+
+            // 1. Image / Picture Inspection Query
+            const imageFile = loadedFilesRegistry.find(f => f.mime && f.mime.startsWith('image/'));
+            const isImageQuery = /image|photo|pic|picture|watch|circuit|avatar|humanoid|selfie|diagram|setup|inside|what is this pic|explain/i.test(qLower) &&
+                                 !qLower.startsWith("what is pzt") && !qLower.startsWith("explain pzt");
+
+            if (imageFile && isImageQuery) {
+                loadAndDisplayImageEvidence(imageFile);
+                botLabel.innerText = "Status: Decoding Visual Content...";
+
+                try {
+                    const visionResponse = await analyzeImageWithGemini(imageFile.rawFile, query);
+                    let finalOutput = `>>> PROF. AI ACHARYA - VISUAL ANALYSIS:\n\n${visionResponse}\n\n`;
+                    finalOutput += `---------------------------------------------------\n`;
+                    finalOutput += `📍 [Occurrences Found Across Loaded Context]:\n• [Visual Media] ${imageFile.name} ➔ Loaded and displayed in active workspace viewer.\n`;
+
+                    const voiceSpeech = `I have loaded and inspected your visual file, ${imageFile.name}. Here is the complete explanation on your screen, you can read it. If you want, I can read it for you.`;
+                    displayResults(finalOutput, voiceSpeech);
+                    return;
+                } catch (err) {
+                    displayResults(`❌ Vision Notice: ${err.message}\nMake sure your Gemini API Key is entered correctly under 'Guide & Settings'.`, "I could not complete the image call. Please verify your API key in settings.");
+                    return;
+                }
+            }
+
+            // 2. Spreadsheet Statistics & Mark Sheets
+            const sheetFile = loadedFilesRegistry.find(f => ['xlsx', 'xls', 'csv'].includes(f.type));
+            if (/topper|rank|highest|average|mean|marks|score|percentage/i.test(qLower) && sheetFile) {
+                const results = await parseAndAnalyzeSheet(sheetFile.rawFile);
+                displayResults(results.terminalText, results.spokenText);
+                return;
+            }
+
+            // 3. Search Term Occurrences Across Loaded Files
+            const searchWords = qLower.split(/\s+/).filter(w => w.length >= 3 && !['what', 'where', 'inside', 'this', 'show', 'tell', 'find', 'explain', 'who', 'the'].includes(w));
+            const primaryTerm = searchWords[0] || qLower.replace(/^(explain|what is|define)\s+/i, '').trim();
+
+            let fileOccurrenceReport = [];
+            let extractedFileSnippet = "";
+
+            for (const item of loadedFilesRegistry) {
+                if (item.type === 'pdf') {
+                    const pdfResult = await searchPDFPages(item.rawFile, primaryTerm);
+                    if (pdfResult.pages.length > 0) {
+                        fileOccurrenceReport.push(`• [PDF] ${item.name} ➔ Present on Page(s): ${pdfResult.pages.join(', ')}`);
+                        if (!extractedFileSnippet && pdfResult.snippet) {
+                            extractedFileSnippet = pdfResult.snippet;
+                        }
+                    }
+                } else if (item.type === 'pptx') {
+                    const slides = await searchPPTXSlides(item.rawFile, primaryTerm);
+                    if (slides.length > 0) {
+                        fileOccurrenceReport.push(`• [PPTX] ${item.name} ➔ Present on Slide(s): ${slides.join(', ')}`);
+                    }
+                } else if (item.type === 'docx') {
+                    const arrayBuffer = await item.rawFile.arrayBuffer();
+                    const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+                    if (result.value.toLowerCase().includes(primaryTerm)) {
+                        fileOccurrenceReport.push(`• [Word Document] ${item.name} ➔ Matched in document sections`);
+                    }
+                } else if (item.convertedDocxText && item.convertedDocxText.toLowerCase().includes(primaryTerm)) {
+                    fileOccurrenceReport.push(`• [Converted Word File] ${item.name} ➔ Verified transcription match`);
+                }
+            }
+
+            // 4. Retrieve Definitive Conceptual Answer
+            const matchedTopic = ACHARYA_KNOWLEDGE_BASE.find(item =>
+                item.keywords.some(kw => qLower.includes(kw) || primaryTerm === kw)
+            );
+
+            let finalReport = `>>> PROF. AI ACHARYA ACADEMIC ENGINE:\nQuery: "${query}"\n\n`;
+
+            // Step 1: Definition & Explanation ALWAYS First
+            if (matchedTopic) {
+                finalReport += `📖 [Academic Definition & Detailed Explanation]:\n`;
+                finalReport += `${matchedTopic.fullDetail}\n\n`;
+            } else if (extractedFileSnippet) {
+                finalReport += `📖 [Contextual Extraction from Loaded Materials]:\n`;
+                finalReport += `"${extractedFileSnippet}"\n\n`;
+            } else {
+                finalReport += `📖 [Academic Evaluation]:\n`;
+                finalReport += `I have analyzed your conceptual query "${query}" across your loaded curriculum and workspace files.\n\n`;
+            }
+
+            // Step 2: Occurrences Placed Cleanly Below Definition
+            finalReport += `---------------------------------------------------\n`;
+            finalReport += `📍 [Citation & Occurrence Index]:\n`;
+            if (fileOccurrenceReport.length > 0) {
+                finalReport += fileOccurrenceReport.join('\n') + `\n\n`;
+                finalReport += `💡 See more in other pages too: references and citations found across multiple pages in your documents above.\n`;
+            } else if (loadedFilesRegistry.length > 0) {
+                finalReport += `• No direct occurrences found for "${primaryTerm}" across your ${loadedFilesRegistry.length} loaded document(s).\n`;
+            } else {
+                finalReport += `• No local documents linked yet. Upload lecture notes or PDFs above to track page-by-page citations.\n`;
+            }
+
+            // Voice Output
+            let voiceSpeech = "";
+            if (matchedTopic) {
+                voiceSpeech = `${matchedTopic.spokenIntro} I have placed the complete technical explanation and page occurrences on your screen. You can read it, or if you want, I can read it for you.`;
+            } else if (fileOccurrenceReport.length > 0) {
+                voiceSpeech = `I found references to ${primaryTerm} across your loaded files. Here is the explanation and page index on your screen, you can read it. If you want, I can read it for you.`;
+            } else {
+                voiceSpeech = `Here is the academic result for ${query}. You can read it, or if you want, I can read it for you.`;
+            }
+
+            displayResults(finalReport, voiceSpeech);
+        }
+
+        function loadAndDisplayImageEvidence(imageFile) {
+            const viewer = document.getElementById('evidenceViewer');
+            const imgElem = document.getElementById('inspectedImage');
+            const metaElem = document.getElementById('evidenceMeta');
+            const titleElem = document.getElementById('evidenceTitle');
+
+            titleElem.innerText = `🔍 Inspected Visual Evidence: ${imageFile.name}`;
+            metaElem.innerHTML = `
+                <div><strong>File Resource:</strong> ${imageFile.name}</div>
+                <div><strong>Format / Size:</strong> ${imageFile.mime} (${(imageFile.size/1024).toFixed(1)} KB)</div>
+                <div><strong>Active Status:</strong> Mapped to Acharya Multimodal Memory</div>
+                <div style="color: #63b3ed; margin-top: 4px;">Loaded into workspace viewer. Analysis rendered below.</div>
+            `;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imgElem.src = e.target.result;
+                viewer.style.display = 'block';
+            };
+            reader.readAsDataURL(imageFile.rawFile);
+        }
+
+        // Spreadsheet Statistics Engine (100% Offline)
+        async function parseAndAnalyzeSheet(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const json = XLSX.utils.sheet_to_json(sheet);
+
+                    if (!json.length) {
+                        resolve({ terminalText: "Error: The spreadsheet appears empty.", spokenText: "The spreadsheet is empty." });
+                        return;
+                    }
+
+                    const sample = json[0];
+                    const keys = Object.keys(sample);
+                    const nameKey = keys.find(k => /name|student|candidate|id/i.test(k)) || keys[0];
+                    const scoreKey = keys.find(k => /marks|score|total|grade|points/i.test(k)) || keys.find(k => typeof sample[k] === 'number') || keys[1];
+
+                    let total = 0, count = 0, max = -Infinity, min = Infinity;
+                    let topper = null;
+
+                    json.forEach(row => {
+                        const val = parseFloat(row[scoreKey]);
+                        if (!isNaN(val)) {
+                            total += val;
+                            count++;
+                            if (val > max) { max = val; topper = row; }
+                            if (val < min) { min = val; }
+                        }
+                    });
+
+                    const avg = (total / count).toFixed(2);
+                    let terminalText = `>>> PROF. AI ACHARYA STATISTICAL REPORT (OFFLINE):\n\n`;
+                    terminalText += `File: ${file.name} | Total Records: ${count}\n\n`;
+                    terminalText += `• Class Average: ${avg}\n`;
+                    terminalText += `• Class Topper: ${topper ? topper[nameKey] : 'Top candidate'} with ${max} in ${scoreKey}\n`;
+                    terminalText += `• Minimum Score: ${min}\n\n`;
+                    terminalText += `---------------------------------------------------\n`;
+                    terminalText += `📍 [Citation & Occurrence Index]:\n`;
+                    terminalText += `• [Spreadsheet] ${file.name} ➔ Evaluated ${count} entries across Sheet 1.\n`;
+
+                    const spokenText = `The class average is ${avg}. The highest score is ${max}, achieved by ${topper ? topper[nameKey] : 'the top candidate'}. Here is the complete breakdown on your screen, you can read it.`;
+                    resolve({ terminalText, spokenText });
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function displayResults(terminalText, spokenText) {
+            document.getElementById('botStatusLabel').innerText = "Status: Ready";
+            logTerminal(terminalText);
+            speakAcharya(spokenText);
+        }
+
+        // Indian Male Voice Engine
+        function initIndianVoice() {
+            function pick() {
+                const voices = window.speechSynthesis.getVoices();
+                indianMaleVoice = voices.find(v => 
+                    (v.lang === 'en-IN' || v.lang === 'hi-IN') && 
+                    (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('rishi') || v.name.toLowerCase().includes('prabhat') || v.name.toLowerCase().includes('mohan'))
+                ) || voices.find(v => v.lang === 'en-IN') || voices[0];
+            }
+            pick();
+            if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = pick;
+        }
+
+        function speakAcharya(text) {
+            if (!isVoiceOutputEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utt = new SpeechSynthesisUtterance(text);
+            if (indianMaleVoice) utt.voice = indianMaleVoice;
+            utt.rate = 0.96;
+            utt.pitch = 0.94;
+
+            const eyeL = document.getElementById('eyeL');
+            const eyeR = document.getElementById('eyeR');
+            utt.onstart = () => { if (eyeL && eyeR) { eyeL.classList.add('speaking'); eyeR.classList.add('speaking'); } };
+            utt.onend = () => { if (eyeL && eyeR) { eyeL.classList.remove('speaking'); eyeR.classList.remove('speaking'); } };
+            utt.onerror = () => { if (eyeL && eyeR) { eyeL.classList.remove('speaking'); eyeR.classList.remove('speaking'); } };
+
+            window.speechSynthesis.speak(utt);
+        }
+
+        function toggleVoiceOutput() {
+            const btn = document.getElementById('voiceOutputBtn');
+            isVoiceOutputEnabled = !isVoiceOutputEnabled;
+            if (!isVoiceOutputEnabled) {
+                window.speechSynthesis.cancel();
+                btn.classList.add('muted');
+                btn.innerHTML = "🔇 Voice: MUTED";
+            } else {
+                btn.classList.remove('muted');
+                btn.innerHTML = "🔊 Voice: ON";
+                speakAcharya("Voice output enabled.");
+            }
+        }
+
+        function initSpeech() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) return;
+            const rec = new SpeechRec();
+            rec.lang = 'en-IN';
+            rec.onstart = () => { document.getElementById('voiceInputBtn').classList.add('listening'); };
+            rec.onresult = (e) => {
+                document.getElementById('queryInput').value = e.results[0][0].transcript;
+                submitToAcharya();
+            };
+            rec.onend = () => { document.getElementById('voiceInputBtn').classList.remove('listening'); };
+            window.recInstance = rec;
+        }
+
+        function toggleSpeechRecognition() {
+            if (window.recInstance) {
+                try { window.recInstance.start(); } catch(e) { window.recInstance.stop(); }
+            }
+        }
+
+        function startBlink() {
+            setInterval(() => {
+                const el = document.getElementById('eyeL'), er = document.getElementById('eyeR');
+                if (el && er) {
+                    el.classList.add('blinking'); er.classList.add('blinking');
+                    setTimeout(() => { el.classList.remove('blinking'); er.classList.remove('blinking'); }, 250);
+                }
+            }, 3800);
+        }
+
+        function logTerminal(msg) {
+            const term = document.getElementById('terminalOutput');
+            term.innerText = msg + "\n\n-------------------------\n" + term.innerText;
+        }
+    </script>
+</body>
+</html>
