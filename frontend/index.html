@@ -70,10 +70,51 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-templat
 .libchip button{border:0;background:transparent;padding:0 3px;color:#94a3b8}
 dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--line);border-radius:10px;max-width:640px;width:94vw;box-shadow:0 20px 44px rgba(0,0,0,.5)}dialog::backdrop{background:rgba(2,6,23,.72)}dialog input[type=text],dialog input[type=password],dialog input[type=url]{width:100%;margin:4px 0}
 .access-dialog{max-width:520px}.access-notice{padding:11px;background:#111827;border:1px solid #334155;border-radius:8px;color:var(--ink-sec);margin:10px 0}.access-input{width:100%;padding:10px!important;margin:6px 0 10px!important}.access-status{font-size:12px;color:#93c5fd;min-height:18px}
-#pwGate{position:fixed;inset:0;z-index:20000;background:linear-gradient(160deg,#090f1d,#0f172a,#090f1d);display:flex;align-items:center;justify-content:center}#pwGate.ok{display:none}
-#pwCard{width:min(420px,92vw);background:#131b2e;border:1px solid #334155;border-radius:12px;padding:24px;text-align:center;box-shadow:0 20px 44px rgba(0,0,0,.55)}
-#pwCard .pwLogo{width:64px;height:64px;object-fit:contain;border-radius:10px;margin:0 auto 10px;display:block;border:1px solid #26334d}
-#pwCard input[type=password],#pwCard input[type=text]{width:100%;padding:10px;margin:8px 0}#pwLock{display:none;margin-top:8px;padding:8px;background:#2a1410;border-radius:8px;color:#fde68a}#pwLock.on{display:block}
+#pwGate{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 34%,#221e17 0%,#141310 68%,#0d0c0a 100%);display:flex;align-items:center;justify-content:center;padding:16px}#pwGate.ok{display:none}
+#pwCard{width:min(420px,92vw);background:#201E1A;border:1px solid #3A342B;border-radius:14px;padding:26px 24px;text-align:center;box-shadow:0 24px 52px rgba(0,0,0,.62);opacity:1;transform:translateY(0);transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .42s cubic-bezier(.22,1,.36,1)}
+#pwGate.pw-waiting #pwCard{opacity:0;transform:translateY(8px);pointer-events:none}
+#pwCard .pwLogo{width:62px;height:62px;object-fit:contain;border-radius:10px;margin:0 auto 10px;display:block;border:1px solid #3A342B;background:#141310}
+#pwCard input[type=password],#pwCard input[type=text]{padding:10px 12px;margin:8px 0;background:#141310;border:1px solid #3A342B;color:#F1E9DB;border-radius:8px}
+#pwCard input[type=password]:focus-visible,#pwCard input[type=text]:focus-visible{outline:2px solid #C4A46B;border-color:#C4A46B}
+#pwGo{background:#C4A46B;border-color:#C4A46B;color:#141310;font-weight:700;padding:10px 18px;border-radius:8px}
+#pwGo:hover:not(:disabled){background:#E8D3A5;border-color:#E8D3A5}
+#pwLock{display:none;margin-top:8px;padding:8px;background:#2a1410;border:1px solid #5c2b22;border-radius:8px;color:#E8D3A5}#pwLock.on{display:block}
+/* ACHARYA CINEMATIC WELCOME OVERLAY (SCOPED TO #acharyaIntro) */
+#acharyaIntro{position:fixed;inset:0;z-index:20050;background:#141310;display:flex;align-items:center;justify-content:center;padding:24px;overflow:hidden;opacity:1;transition:opacity .58s cubic-bezier(.22,1,.36,1)}
+#acharyaIntro.acharya-done{display:none!important}
+#acharyaIntro.acharya-fading{opacity:0;pointer-events:none}
+#acharyaIntro.acharya-paused *{animation:none!important}
+.acharya-ambient{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(196,164,107,.16) 0%,rgba(232,211,165,.06) 28%,rgba(20,19,16,0) 64%);opacity:0;animation:acharyaAmbient .9s ease-out .05s forwards}
+.acharya-stage{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:560px;width:100%}
+.acharya-emblem-wrap{position:relative;width:clamp(92px,14vw,116px);height:clamp(92px,14vw,116px);margin-bottom:22px;display:flex;align-items:center;justify-content:center}
+.acharya-halo{position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(232,211,165,.22) 0%,rgba(196,164,107,.06) 50%,transparent 72%);opacity:0;transform:scale(.82);animation:acharyaHalo .75s ease-out 1.15s forwards}
+.acharya-svg{width:100%;height:100%;overflow:visible;display:block}
+.acharya-ring{opacity:0;transform-origin:56px 56px;transform:scale(.94);animation:acharyaFadeIn .8s ease-out .25s forwards}
+.acharya-spine{stroke-dasharray:46;stroke-dashoffset:46;animation:acharyaStroke .55s cubic-bezier(.22,1,.36,1) .48s forwards}
+.acharya-wing-l{transform-origin:56px 76px;opacity:0;transform:scaleX(.25);animation:acharyaUnfold .75s cubic-bezier(.22,1,.36,1) .62s forwards}
+.acharya-wing-r{transform-origin:56px 76px;opacity:0;transform:scaleX(.25);animation:acharyaUnfold .75s cubic-bezier(.22,1,.36,1) .62s forwards}
+.acharya-page-line{stroke-dasharray:38;stroke-dashoffset:38;animation:acharyaStroke .55s cubic-bezier(.22,1,.36,1) .86s forwards}
+.acharya-flame-group{transform-origin:56px 46px;opacity:0;transform:translateY(10px) scale(.86);animation:acharyaFlameRise .62s cubic-bezier(.22,1,.36,1) 1.18s forwards}
+.acharya-title{margin:0;font-family:Georgia,'Palatino Linotype','Book Antiqua',serif;font-size:clamp(2rem,5vw,2.9rem);font-weight:600;letter-spacing:.28em;padding-left:.28em;color:#F1E9DB;opacity:0;transform:translateY(14px);animation:acharyaTextUp .75s cubic-bezier(.22,1,.36,1) 1.68s forwards}
+.acharya-tagline{margin:10px 0 0;font-size:clamp(.92rem,1.6vw,1.08rem);font-weight:400;letter-spacing:.08em;color:#E8D3A5;opacity:0;transform:translateY(10px);animation:acharyaTextUp .65s cubic-bezier(.22,1,.36,1) 1.95s forwards}
+.acharya-rule{width:0;height:1px;margin:16px auto 14px;background:linear-gradient(90deg,transparent,rgba(196,164,107,.75),transparent);opacity:0;animation:acharyaRuleGrow .65s cubic-bezier(.22,1,.36,1) 2.15s forwards}
+.acharya-powered{margin:0;font-size:.76rem;font-weight:600;letter-spacing:.18em;padding-left:.18em;text-transform:uppercase;color:#A99D88;opacity:0;transform:translateY(8px);animation:acharyaTextUp .6s cubic-bezier(.22,1,.36,1) 2.25s forwards}
+.acharya-skip{position:fixed;right:22px;bottom:20px;z-index:2;background:rgba(32,30,26,.78);border:1px solid #3A342B;color:#A99D88;font-size:11.5px;font-weight:500;letter-spacing:.06em;padding:6px 12px;border-radius:999px;cursor:pointer;opacity:0;animation:acharyaFadeIn .45s ease-out .55s forwards;transition:color .2s,border-color .2s,background .2s}
+.acharya-skip:hover{color:#F1E9DB;border-color:#C4A46B;background:#201E1A}
+.acharya-skip:focus-visible{outline:2px solid #C4A46B;outline-offset:2px}
+@keyframes acharyaAmbient{to{opacity:1}}
+@keyframes acharyaFadeIn{to{opacity:1;transform:scale(1)}}
+@keyframes acharyaStroke{to{stroke-dashoffset:0}}
+@keyframes acharyaUnfold{0%{opacity:0;transform:scaleX(.25)}40%{opacity:1}100%{opacity:1;transform:scaleX(1)}}
+@keyframes acharyaFlameRise{to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes acharyaHalo{to{opacity:1;transform:scale(1)}}
+@keyframes acharyaTextUp{to{opacity:1;transform:translateY(0)}}
+@keyframes acharyaRuleGrow{to{opacity:1;width:76px}}
+@media(prefers-reduced-motion:reduce){
+  #acharyaIntro{transition:opacity .35s ease}
+  .acharya-ambient,.acharya-ring,.acharya-spine,.acharya-wing-l,.acharya-wing-r,.acharya-page-line,.acharya-flame-group,.acharya-halo,.acharya-title,.acharya-tagline,.acharya-rule,.acharya-powered,.acharya-skip{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}
+  .acharya-rule{width:76px}
+}
 .ov{display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.93);align-items:center;justify-content:center;padding:1vh 1vw}.ov.on{display:flex}
 .ov-box{position:relative;width:97vw;height:96vh;background:#0b1120;border:1px solid #334155;border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
 #ocOverlay.max{padding:0}#ocOverlay.max .ov-box{width:100vw;height:100vh;max-width:none;border-radius:0;border:0}
@@ -229,13 +270,108 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 </head>
 <body>
 
-<div id="pwGate"><div id="pwCard">
+<div id="acharyaIntro" role="region" aria-label="Welcome to ACHARYA">
+ <div class="acharya-ambient"></div>
+ <div class="acharya-stage">
+  <div class="acharya-emblem-wrap">
+   <div class="acharya-halo"></div>
+   <svg class="acharya-svg" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+    <defs>
+     <linearGradient id="acharyaFlameGrad" x1="56" y1="14" x2="56" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6E8C8"/>
+      <stop offset="55%" stop-color="#E8D3A5"/>
+      <stop offset="100%" stop-color="#C4A46B"/>
+     </linearGradient>
+    </defs>
+    <!-- Subtle outer academic circle -->
+    <circle class="acharya-ring" cx="56" cy="56" r="49" stroke="#C4A46B" stroke-opacity="0.24" stroke-width="0.9"/>
+    <!-- Central book spine -->
+    <line class="acharya-spine" x1="56" y1="53" x2="56" y2="91" stroke="#C4A46B" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- Left page wing unfolding from spine -->
+    <g class="acharya-wing-l">
+     <path d="M56 59 C45 54, 30 53, 18 57 L18 85 C30 81, 45 82, 56 89" stroke="#E8D3A5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+     <path class="acharya-page-line" d="M51 64 C42 60.5, 31 60, 23 63" stroke="#C4A46B" stroke-opacity="0.72" stroke-width="1.2" stroke-linecap="round"/>
+     <path class="acharya-page-line" d="M51 71 C42 67.5, 31 67, 23 70" stroke="#C4A46B" stroke-opacity="0.52" stroke-width="1.15" stroke-linecap="round"/>
+     <path class="acharya-page-line" d="M51 78 C42 74.5, 31 74, 23 77" stroke="#C4A46B" stroke-opacity="0.38" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+    <!-- Right page wing unfolding from spine -->
+    <g class="acharya-wing-r">
+     <path d="M56 59 C67 54, 82 53, 94 57 L94 85 C82 81, 67 82, 56 89" stroke="#E8D3A5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+     <path class="acharya-page-line" d="M61 64 C70 60.5, 81 60, 89 63" stroke="#C4A46B" stroke-opacity="0.72" stroke-width="1.2" stroke-linecap="round"/>
+     <path class="acharya-page-line" d="M61 71 C70 67.5, 81 67, 89 70" stroke="#C4A46B" stroke-opacity="0.52" stroke-width="1.15" stroke-linecap="round"/>
+     <path class="acharya-page-line" d="M61 78 C70 74.5, 81 74, 89 77" stroke="#C4A46B" stroke-opacity="0.38" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+    <!-- Refined Flame of Knowledge rising above the book -->
+    <g class="acharya-flame-group">
+     <path d="M56 15 C61.5 23.5, 66 30, 64 38 C62.5 43.2, 59.2 46.2, 56 46.5 C52.8 46.2, 49.5 43.2, 48 38 C46 30, 50.5 23.5, 56 15 Z" fill="url(#acharyaFlameGrad)" fill-opacity="0.22" stroke="url(#acharyaFlameGrad)" stroke-width="1.7" stroke-linejoin="round"/>
+     <path d="M56 26 C58.4 30.2, 59.6 33.8, 58.6 37.5 C58 39.8, 57 41, 56 41.2 C55 41, 54 39.8, 53.4 37.5 C52.4 33.8, 53.6 30.2, 56 26 Z" fill="#F1E9DB" fill-opacity="0.82"/>
+    </g>
+   </svg>
+  </div>
+  <h1 class="acharya-title">ACHARYA</h1>
+  <p class="acharya-tagline">The Intelligence of Teaching</p>
+  <div class="acharya-rule" aria-hidden="true"></div>
+  <p class="acharya-powered">Powered by GARRF</p>
+ </div>
+ <button id="acharyaSkipBtn" class="acharya-skip" type="button" aria-label="Skip welcome introduction">Skip Intro</button>
+</div>
+<script>
+(function(){
+ var intro=document.getElementById('acharyaIntro');
+ var skipBtn=document.getElementById('acharyaSkipBtn');
+ var pwGate=document.getElementById('pwGate');
+ if(!intro)return;
+ var done=false,seenKey='acharya_intro_seen',isRepeat=false,tReveal=null,tHide=null,tFail=null;
+ try{isRepeat=sessionStorage.getItem(seenKey)==='1'}catch(e){}
+ var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function revealPw(){
+  var gPw=document.getElementById('pwGate');
+  if(gPw)gPw.classList.remove('pw-waiting');
+  try{var pwi=document.getElementById('pwInput');if(pwi&&!pwi.disabled)pwi.focus()}catch(e){}
+ }
+ function finishIntro(immediate){
+  if(done)return;
+  done=true;
+  clearTimeout(tReveal);clearTimeout(tHide);clearTimeout(tFail);
+  try{sessionStorage.setItem(seenKey,'1')}catch(e){}
+  document.removeEventListener('keydown',onKey);
+  if(immediate||reduceMotion){
+   intro.classList.add('acharya-paused','acharya-done');
+   intro.setAttribute('aria-hidden','true');
+   revealPw();
+   return;
+  }
+  intro.classList.add('acharya-fading');
+  tHide=setTimeout(function(){
+   intro.classList.add('acharya-paused','acharya-done');
+   intro.setAttribute('aria-hidden','true');
+   revealPw();
+  },580);
+ }
+ function onKey(e){if(e.key==='Escape'&&!done){e.preventDefault();finishIntro(true)}}
+ if(skipBtn)skipBtn.addEventListener('click',function(){finishIntro(true)});
+ document.addEventListener('keydown',onKey);
+ if(reduceMotion){
+  tReveal=setTimeout(function(){finishIntro(false)},450);
+  tFail=setTimeout(function(){finishIntro(true)},1500);
+ }else if(isRepeat){
+  tReveal=setTimeout(function(){finishIntro(true)},420);
+  tFail=setTimeout(function(){finishIntro(true)},1200);
+ }else{
+  tReveal=setTimeout(function(){finishIntro(false)},3150);
+  tFail=setTimeout(function(){finishIntro(true)},4800);
+ }
+})();
+</script>
+
+<div id="pwGate" class="pw-waiting"><div id="pwCard">
  <img class="pwLogo" src="/assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src='https://garrf.in/images/logo.jpeg'">
- <h2 style="margin:0 0 4px;color:#f1f5f9">Anna GARRF AI</h2>
- <p style="color:#93c5fd;font-size:12.5px;margin:0 0 10px;font-weight:600">Gopalkrishna Advanced Rural Research Foundation</p>
- <p class="note" style="text-align:left;line-height:1.5">This tool is a proprietary product of <b>GARRF</b>. Enter your access password to continue.<br><br><b>Need access?</b> Contact <b>AI Assistant Prakruthi</b>, Admin of <b>GARRF.in</b>:<br><a href="https://garrf.in/ai_assistants/prakruthi.html" target="_blank" rel="noopener" style="color:#fbbf24">https://garrf.in/ai_assistants/prakruthi.html</a></p>
- <div class="row"><input id="pwInput" type="password" placeholder="Enter password" autocomplete="current-password" maxlength="64" aria-label="Access password"><button class="pri" id="pwGo" type="button">Unlock</button></div>
- <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;cursor:pointer"><input type="checkbox" id="pwShow"> Show password</label>
+ <p style="margin:0 0 2px;font-family:Georgia,serif;letter-spacing:.2em;font-size:13px;color:#C4A46B;font-weight:700">ACHARYA</p>
+ <h2 style="margin:0 0 4px;color:#F1E9DB;font-size:19px">Anna GARRF AI</h2>
+ <p style="color:#A99D88;font-size:12px;margin:0 0 12px;font-weight:500">Gopalkrishna Advanced Rural Research Foundation</p>
+ <p class="note" style="text-align:left;line-height:1.5;color:#d6cbb8">This tool is a proprietary product of <b>GARRF</b>. Enter your access password to continue.<br><br><b>Need access?</b> Contact <b>AI Assistant Prakruthi</b>, Admin of <b>GARRF.in</b>:<br><a href="https://garrf.in/ai_assistants/prakruthi.html" target="_blank" rel="noopener" style="color:#E8D3A5">https://garrf.in/ai_assistants/prakruthi.html</a></p>
+ <div class="row" style="gap:8px;flex-wrap:nowrap"><input id="pwInput" type="password" placeholder="Enter password" autocomplete="current-password" maxlength="64" aria-label="Access password" style="flex:1;min-width:0"><button id="pwGo" type="button">Unlock</button></div>
+ <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#A99D88;cursor:pointer;margin-top:4px"><input type="checkbox" id="pwShow"> Show password</label>
  <div id="pwMsg" style="min-height:18px;font-size:12.5px;color:#f87171;margin-top:4px"></div>
  <div id="pwLock">Too many failed attempts. Please wait <b id="pwTimer">3:00</b>.</div>
 </div></div>
