@@ -10,7 +10,7 @@
   "containers": [
     {
       "class_name": "AnnaBackendContainer",
-      "image": "../Dockerfile.cloud",
+      "image": "./Dockerfile.cloud",
       "instance_type": "standard-1",
       "max_instances": 3
     }
