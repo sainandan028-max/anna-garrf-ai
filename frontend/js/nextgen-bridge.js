@@ -532,19 +532,33 @@
     return null;
   }
 
+  async function handleUploadedBatch(files, opts = {}) {
+    const list = [...(files || [])].filter(Boolean);
+    if (!list.length) return;
+    let lastDoc = null;
+    for (const f of list) {
+      const doc = await syncFileToBackend(f);
+      if (doc) lastDoc = doc;
+    }
+    if (!lastDoc) return;
+    const ext = (lastDoc.file_type || lastDoc.filename?.split(".").pop() || "").toLowerCase();
+    if (ext === "pptx") {
+      if (typeof window.toast === "function") {
+        window.toast("PowerPoint ready — preparing AI slide teaching & opening classroom…", 3500);
+      }
+      await startIntelligentTeaching();
+    } else if (ext === "pdf" || ext === "docx" || ext === "doc") {
+      if (typeof window.toast === "function") {
+        window.toast("Document ready — generating AI PPT presentation & opening classroom…", 3500);
+      }
+      await startIntelligentTeaching();
+    }
+  }
+  window.ngHandleUploadedBatch = handleUploadedBatch;
+
   function hookFileUploads() {
-    ["file", "presentationFiles"].forEach((id) => {
-      const el = g(id);
-      if (!el) return;
-      el.addEventListener(
-        "change",
-        (e) => {
-          const files = [...(e.target.files || [])];
-          files.forEach((f) => syncFileToBackend(f));
-        },
-        true
-      );
-    });
+    // Upload inputs and drag-and-drop are routed through index.html handleIncomingFiles -> window.ngHandleUploadedBatch
+    // so files sync once without race conditions and trigger PPTX/PDF workflows automatically.
   }
 
   async function ensureActiveDocOnCurrentTarget() {
