@@ -165,26 +165,108 @@ def _build_visual_elements_for_slide(
     return elements, targets
 
 
+def _semantic_tokens(text: str) -> set[str]:
+    stop = {
+        "the", "and", "for", "with", "that", "this", "from", "into", "about", "what",
+        "when", "where", "which", "your", "here", "look", "notice", "let", "now", "see",
+    }
+    return {
+        t for t in re.findall(r"[a-z0-9]{3,}", str(text or "").lower())
+        if t not in stop
+    }
+
+
+def _match_semantic_target(
+    spoken_text: str,
+    elements: list[VisualElement],
+    targets: list[PointerTarget],
+) -> tuple[Optional[str], Any]:
+    """Select an accurate visual target ONLY when the explanation meaningfully refers to it.
+
+    Returns (target_element_id, bbox). Purely conceptual segments return (None, None)
+    so the pointer stays hidden or stationary rather than jumping sequentially by word count.
+    """
+    if not elements:
+        return None, None
+    s_low = str(spoken_text or "").lower()
+    s_toks = _semantic_tokens(s_low)
+    if not s_toks:
+        return None, None
+
+    bbox_map = {t.target_element_id: t.bbox for t in targets if t.bbox is not None}
+    for el in elements:
+        if el.bbox is not None and el.element_id not in bbox_map:
+            bbox_map[el.element_id] = el.bbox
+
+    best_id: Optional[str] = None
+    best_score = 0.0
+
+    for el in elements:
+        el_text = " ".join([el.title or "", el.caption or "", el.content or "", " ".join(" ".join(r) for r in (el.rows or [])[:3])])
+        e_toks = _semantic_tokens(el_text)
+        overlap = len(s_toks & e_toks)
+        score = float(overlap)
+
+        # Explicit visual intent boosts when explanation actually discusses equations/figures/tables/charts/diagrams
+        if el.kind == "equation" and re.search(r"\b(equation|formula|relation|derive|derivation|expression|symbol|term|ratio|equals)\b", s_low):
+            score += 2.2
+        elif el.kind == "image" and re.search(r"\b(figure|diagram|picture|plot|image|schematic|illustration|specimen|graph)\b", s_low):
+            score += 2.2
+        elif el.kind == "table" and re.search(r"\b(table|column|row|compare|comparison|parameter|measured values)\b", s_low):
+            score += 2.0
+        elif el.kind == "chart" and re.search(r"\b(chart|bar|line|trend|peak|curve|spectrum)\b", s_low):
+            score += 2.0
+        elif el.kind == "diagram" and re.search(r"\b(flow|step|pipeline|stage|architecture|block|arrow)\b", s_low):
+            score += 1.6
+        elif el.kind == "heading" and re.search(r"\b(topic|objective|introduce|welcome|overview|slide)\b", s_low):
+            score += 1.1
+
+        # Reward equation/variable symbols matching directly (e.g. V = I * R -> V, I, R, Y(w), B(w))
+        if el.kind == "equation" and overlap == 0:
+            sym_hits = [sym for sym in re.findall(r"\b[A-Za-z][A-Za-z0-9_]{0,3}\b", el.content or "") if sym.lower() in s_low]
+            if len(sym_hits) >= 2:
+                score += 1.4
+
+        if score > best_score:
+            best_score = score
+            best_id = el.element_id
+
+    if best_id and best_score >= 1.5:
+        return best_id, bbox_map.get(best_id)
+    return None, None
+
+
 def _segments_to_actions(
     slide: TeachingSlide,
 ) -> tuple[list[NarrationSegment], list[TeachingAction], str]:
     segs: list[NarrationSegment] = []
     actions: list[TeachingAction] = []
-    el_ids = [el.element_id for el in slide.visual_elements]
-    fallback_target = el_ids[0] if el_ids else None
+    valid_ids = {el.element_id: el for el in slide.visual_elements}
+    target_bbox_map = {t.target_element_id: t.bbox for t in slide.pointer_targets if t.bbox is not None}
 
     for idx, seg in enumerate(slide.narration_segments, 1):
-        target = seg.target_element_id or (el_ids[min(idx, len(el_ids) - 1)] if el_ids else fallback_target)
-        pose: AvatarPose = seg.pose if seg.pose in VALID_POSES else ("point" if idx % 2 == 1 else "explain")
+        explicit_id = seg.target_element_id if (seg.target_element_id and seg.target_element_id in valid_ids) else None
+        if explicit_id:
+            target = explicit_id
+            bbox = seg.bbox or valid_ids[explicit_id].bbox or target_bbox_map.get(explicit_id)
+        elif seg.bbox is not None:
+            target = seg.target_element_id
+            bbox = seg.bbox
+        else:
+            target, bbox = _match_semantic_target(seg.spoken_text, slide.visual_elements, slide.pointer_targets)
+
+        default_pose: AvatarPose = "point" if target else "explain"
+        pose: AvatarPose = seg.pose if seg.pose in VALID_POSES else default_pose
         clean_seg = NarrationSegment(
             segment_id=seg.segment_id or f"{slide.slide_id}_seg{idx}",
             spoken_text=seg.spoken_text.strip(),
             target_element_id=target,
+            bbox=bbox,
             pose=pose,
             pause_ms=seg.pause_ms,
         )
         segs.append(clean_seg)
-        if target:
+        if target or bbox is not None:
             actions.append(TeachingAction(action_type="point", target_element_id=target, pose=pose, pause_ms=120))
             actions.append(TeachingAction(action_type="highlight", target_element_id=target, pose=pose, pause_ms=0))
         actions.append(
@@ -389,6 +471,35 @@ def _deterministic_slide_from_page(
             )
         )
 
+    if preserved_original and pages:
+        p0 = pages[0]
+        if getattr(p0, "regions", None):
+            existing_ids = {el.element_id for el in elements}
+            for reg in p0.regions[:16]:
+                rid = str(reg.get("element_id") or "")
+                rbbox_raw = reg.get("bbox")
+                if not rid or rid in existing_ids or not isinstance(rbbox_raw, dict):
+                    continue
+                from ..schemas.documents import BoundingBox
+                try:
+                    rbbox = BoundingBox(**rbbox_raw)
+                except Exception:
+                    continue
+                rkind = reg.get("kind") if reg.get("kind") in ("heading", "bullet", "equation", "table", "chart", "diagram", "image") else "bullet"
+                rlabel = str(reg.get("label") or "")[:90]
+                elements.append(
+                    VisualElement(
+                        element_id=rid,
+                        kind=rkind,  # type: ignore[arg-type]
+                        title=rlabel,
+                        content=str(reg.get("text") or rlabel)[:300],
+                        bbox=rbbox,
+                        page_or_slide=p0.number,
+                    )
+                )
+                targets.append(PointerTarget(target_element_id=rid, label=rlabel[:60], bbox=rbbox))
+                existing_ids.add(rid)
+
     transition = (
         f"Next, let us build on {title} as we move to the following topic."
         if slide_num < total_slides
@@ -414,6 +525,7 @@ def _deterministic_slide_from_page(
         understanding_question=f"In your own words, why is {title} significant here?",
         transition_text=transition,
         preserved_original=preserved_original,
+        slide_render_url=(pages[0].slide_render_url if preserved_original and pages else ""),
     )
     segs, actions, full_narr = _segments_to_actions(slide)
     slide.narration_segments = segs
@@ -575,6 +687,10 @@ async def generate_lesson_plan(
             next_title = doc.pages[idx].title if idx < len(doc.pages) else "Lesson Wrap-Up"
             if adapter and idx <= ai_limit:
                 try:
+                    avail_targets = [
+                        {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
+                        for el in base_slide.visual_elements[:12]
+                    ]
                     raw_slide = await _bounded_json_call(
                         adapter,
                         [
@@ -587,6 +703,7 @@ async def generate_lesson_plan(
                                     f"Preserve the original slide content; DO NOT redesign it.\n"
                                     f"Slide Text:\n{p.text[:ctx_limit]}\n"
                                     f"Speaker Notes:\n{p.speaker_notes[:500]}\n"
+                                    f"Available visual targets (set target_element_id only when explaining that item, else null): {avail_targets}\n"
                                     f"{style_guidance(req)}"
                                 ),
                             ),
@@ -597,6 +714,7 @@ async def generate_lesson_plan(
                         NarrationSegment(
                             segment_id=f"{base_slide.slide_id}_seg{si}",
                             spoken_text=str(item.get("spoken_text", "")).strip(),
+                            target_element_id=(str(item.get("target_element_id")).strip() if item.get("target_element_id") else None),
                             pose=(item.get("pose") if item.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
                         )
                         for si, item in enumerate(raw_slide.get("narration_segments", []), 1)
@@ -775,6 +893,10 @@ async def generate_lesson_plan(
 
         if adapter and idx <= ai_slide_limit:
             src_context = "\n\n".join(f"[Page {p.number} — {p.title}]\n{p.text[:ctx_limit]}" for p in src_pages)
+            avail_targets = [
+                {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
+                for el in slide.visual_elements[:12]
+            ]
             try:
                 raw_s = await _bounded_json_call(
                     adapter,
@@ -787,6 +909,7 @@ async def generate_lesson_plan(
                                 f"Continuity: Previous='{prev_title}' -> Current Slide #{idx}='{spec['title']}' (Layout: {spec['layout']}) -> Next='{next_title}'\n"
                                 f"{style_guidance(req)}\n\n"
                                 f"Source Evidence:\n{src_context}\n\n"
+                                f"Available visual targets (set narration segment target_element_id only when referring to that visual, else null): {avail_targets}\n\n"
                                 "Produce concise, readable visible_bullets (3-5 short points, NOT paragraphs), any equations, optional diagram_nodes, practical_example, understanding_question, transition_text, and warm spoken narration_segments."
                             ),
                         ),
@@ -818,6 +941,7 @@ async def generate_lesson_plan(
                     NarrationSegment(
                         segment_id=f"{slide.slide_id}_seg{si}",
                         spoken_text=str(it.get("spoken_text", "")).strip(),
+                        target_element_id=(str(it.get("target_element_id")).strip() if it.get("target_element_id") else None),
                         pose=(it.get("pose") if it.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
                     )
                     for si, it in enumerate(raw_s.get("narration_segments", []), 1)

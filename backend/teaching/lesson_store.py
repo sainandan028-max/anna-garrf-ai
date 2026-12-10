@@ -160,11 +160,14 @@ class JobManager:
                 rec.lesson_id = lesson.lesson_id
                 rec.completed_slides = len(lesson.slides)
                 rec.total_slides = len(lesson.slides)
+                tot_segs = sum(len(s.narration_segments) for s in lesson.slides)
+                rec.completed_segments = tot_segs
+                rec.total_segments = tot_segs
                 rec.progress = 100
                 rec.eta_seconds = 0.0
                 rec.stage = "ready"
                 rec.status = "completed"
-                rec.message = f"Ready to teach: {len(lesson.slides)} slides ({lesson.preparation_strategy})."
+                rec.message = f"Ready to teach: {len(lesson.slides)} slides ({tot_segs} narration segments)."
             except asyncio.CancelledError:
                 rec.status = "cancelled"
                 rec.stage = "cancelled"

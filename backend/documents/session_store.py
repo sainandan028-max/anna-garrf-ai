@@ -60,6 +60,10 @@ class SessionDocumentStore:
             for k, val in visual_assets.items():
                 doc_assets[sanitize_asset_id(k)] = val
         for p in doc.pages:
+            if p.slide_render_asset_id and sanitize_asset_id(p.slide_render_asset_id) in doc_assets:
+                raid = sanitize_asset_id(p.slide_render_asset_id)
+                p.slide_render_asset_id = raid
+                p.slide_render_url = f"/api/documents/{sid}/{doc.doc_id}/visual/{raid}"
             for im in p.images:
                 if im.asset_id and sanitize_asset_id(im.asset_id) in doc_assets:
                     aid = sanitize_asset_id(im.asset_id)

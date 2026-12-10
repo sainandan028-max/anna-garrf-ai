@@ -314,14 +314,16 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
         dur_ms = int(max(1400, (word_count / 2.45) * 1000 / speed))
 
         linked_action = slide.teaching_actions[idx] if idx < len(slide.teaching_actions) else None
-        target_id = (
-            (seg_obj.target_element_id if seg_obj else None)
-            or (linked_action.target_element_id if linked_action else None)
-            or fallback_targets[min(idx, len(fallback_targets) - 1)]
-        )
+        if seg_obj is not None:
+            target_id = seg_obj.target_element_id
+        elif linked_action is not None:
+            target_id = linked_action.target_element_id
+        else:
+            from .lesson_planner import _match_semantic_target
+            target_id, _ = _match_semantic_target(raw_text, slide.visual_elements, slide.pointer_targets)
         pt = pointer_by_id.get(target_id) if target_id else None
         ve = visual_by_id.get(target_id) if target_id else None
-        bbox = (pt.bbox if pt else None) or (ve.bbox if ve else None)
+        bbox = (seg_obj.bbox if seg_obj else None) or (pt.bbox if pt else None) or (ve.bbox if ve else None)
 
         pose: AvatarPose = (
             seg_obj.pose

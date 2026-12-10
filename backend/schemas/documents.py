@@ -59,6 +59,11 @@ class DocumentPageOrSlide(BaseModel):
     images: list[DocumentImageInfo] = Field(default_factory=list)
     charts: list[DocumentChartInfo] = Field(default_factory=list)
     diagram_groups: list[list[str]] = Field(default_factory=list)
+    slide_render_asset_id: str = ""
+    slide_render_url: str = ""
+    slide_width_pt: float = 0.0
+    slide_height_pt: float = 0.0
+    regions: list[dict[str, Any]] = Field(default_factory=list)
     needs_ocr: bool = False
 
 

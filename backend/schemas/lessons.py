@@ -84,6 +84,7 @@ class NarrationSegment(BaseModel):
     segment_id: str
     spoken_text: str
     target_element_id: Optional[str] = None
+    bbox: Optional[BoundingBox] = None
     pose: AvatarPose = "explain"
     pause_ms: int = Field(default=250, ge=0, le=5000)
 
@@ -120,6 +121,7 @@ class TeachingSlide(BaseModel):
     transition_text: str = ""
     estimated_seconds: int = Field(default=45, ge=10, le=600)
     preserved_original: bool = False
+    slide_render_url: str = ""
 
 
 class ChapterPlan(BaseModel):

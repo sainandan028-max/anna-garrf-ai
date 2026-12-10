@@ -5,12 +5,18 @@
       this.currentTargetId = null;
       this.currentBBox = null;
       this.activeElement = null;
+      this._resizeObs = null;
       this.boundReposition = () => this.reposition();
       window.addEventListener("resize", this.boundReposition);
+      document.addEventListener("fullscreenchange", () => setTimeout(this.boundReposition, 120));
       window.addEventListener("DOMContentLoaded", () => {
         const board = document.getElementById("ocBoard");
         if (board) {
           board.addEventListener("scroll", this.boundReposition, { passive: true });
+          if (typeof ResizeObserver === "function") {
+            this._resizeObs = new ResizeObserver(this.boundReposition);
+            this._resizeObs.observe(board);
+          }
         }
       });
     }
@@ -71,8 +77,28 @@
       this.activeElement = null;
       this.currentTargetId = null;
       this.currentBBox = null;
-      const { dot } = this._els();
+      const { dot, board } = this._els();
       if (dot) dot.style.display = "none";
+      const box = board ? board.querySelector("#ngSlideRegionBox") : document.getElementById("ngSlideRegionBox");
+      if (box) box.style.display = "none";
+    }
+
+    _placeRegionBox(left, top, width, height) {
+      const { board } = this._els();
+      if (!board) return;
+      let box = board.querySelector("#ngSlideRegionBox");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "ngSlideRegionBox";
+        box.style.cssText =
+          "display:none;position:absolute;pointer-events:none;z-index:8;border:2px solid #E8D3A5;border-radius:6px;background:rgba(196,164,107,0.14);box-shadow:0 0 12px rgba(232,211,165,0.45);transition:left .32s ease,top .32s ease,width .32s ease,height .32s ease";
+        board.appendChild(box);
+      }
+      box.style.display = "block";
+      box.style.left = Math.round(left) + "px";
+      box.style.top = Math.round(top) + "px";
+      box.style.width = Math.max(18, Math.round(width)) + "px";
+      box.style.height = Math.max(14, Math.round(height)) + "px";
     }
 
     _placeDot(x, y) {
@@ -121,22 +147,44 @@
 
     pointToElement(elementId, bbox = null) {
       const { board } = this._els();
-      if (!board || !elementId) return null;
-      const el = this._findElement(board, elementId);
-      if (!el) return null;
+      if (!board || (!elementId && !bbox)) {
+        this.clearHighlight();
+        return null;
+      }
+      // If a preserved PPTX slide image is on stage and bbox exists, target exact normalized slide region
+      const pptxImg = board.querySelector("img.ng-pptx-slide-img");
+      if (pptxImg && bbox && typeof bbox.x0 === "number" && typeof bbox.y0 === "number") {
+        this.currentTargetId = elementId || "pptx-region";
+        this.currentBBox = bbox;
+        this.activeElement = pptxImg;
+        this.pointToNormalizedBox(bbox);
+        return pptxImg;
+      }
+
+      const el = elementId ? this._findElement(board, elementId) : null;
+      if (!el) {
+        if (bbox) {
+          this.pointToNormalizedBox(bbox);
+          return board;
+        }
+        this.clearHighlight();
+        return null;
+      }
 
       document.querySelectorAll(".ng-active-highlight, #ocSlideBody li.active-pt").forEach((node) => {
         node.classList.remove("ng-active-highlight", "active-pt");
       });
+      const rBoxEl = board.querySelector("#ngSlideRegionBox");
+      if (rBoxEl) rBoxEl.style.display = "none";
 
       this.currentTargetId = elementId;
+      this.currentBBox = bbox || null;
       this.activeElement = el;
       el.classList.add("ng-active-highlight");
       if (el.tagName === "LI") el.classList.add("active-pt");
 
       const br = board.getBoundingClientRect();
       const er0 = el.getBoundingClientRect();
-      // Scroll only if genuinely clipped outside the visible chalkboard viewport
       if (er0.top < br.top + 4 || er0.bottom > br.bottom - 4) {
         try {
           el.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -148,15 +196,21 @@
       if (imgInside) {
         const rBox = this._renderedImageRect(imgInside);
         if (rBox) {
-          const rxRatio = bbox && typeof bbox.x0 === "number" && typeof bbox.x1 === "number"
-            ? Math.min(0.85, Math.max(0.15, (bbox.x0 + bbox.x1) / 2))
-            : 0.5;
-          const ryRatio = bbox && typeof bbox.y0 === "number" && typeof bbox.y1 === "number"
-            ? Math.min(0.85, Math.max(0.15, (bbox.y0 + bbox.y1) / 2))
-            : 0.5;
-          const px = rBox.left - br.left + board.scrollLeft + rxRatio * rBox.width;
-          const py = rBox.top - br.top + board.scrollTop + ryRatio * rBox.height;
-          this._placeDot(px, py);
+          if (bbox && typeof bbox.x0 === "number" && typeof bbox.x1 === "number" && typeof bbox.y0 === "number" && typeof bbox.y1 === "number") {
+            const xL = rBox.left - br.left + board.scrollLeft + Math.max(0, bbox.x0) * rBox.width;
+            const yT = rBox.top - br.top + board.scrollTop + Math.max(0, bbox.y0) * rBox.height;
+            const bW = Math.max(18, (Math.min(1, bbox.x1) - Math.max(0, bbox.x0)) * rBox.width);
+            const bH = Math.max(14, (Math.min(1, bbox.y1) - Math.max(0, bbox.y0)) * rBox.height);
+            this._placeRegionBox(xL, yT, bW, bH);
+            this._placeDot(xL + Math.min(16, bW * 0.12), yT + bH * 0.5);
+          } else {
+            const rxRatio = 0.5;
+            const ryRatio = 0.45;
+            this._placeDot(
+              rBox.left - br.left + board.scrollLeft + rxRatio * rBox.width,
+              rBox.top - br.top + board.scrollTop + ryRatio * rBox.height
+            );
+          }
           return el;
         }
       }
@@ -171,21 +225,24 @@
       const { board } = this._els();
       if (!board || !bbox) return;
       this.currentBBox = bbox;
-      const activeImg = board.querySelector(".ng-active-highlight img.ng-board-img") || board.querySelector("img.ng-board-img");
+      const activeImg =
+        board.querySelector("img.ng-pptx-slide-img") ||
+        board.querySelector(".ng-active-highlight img.ng-board-img") ||
+        board.querySelector("img.ng-board-img");
       if (activeImg) {
         const br = board.getBoundingClientRect();
         const rBox = this._renderedImageRect(activeImg);
         if (rBox) {
-          const cxRatio = typeof bbox.x0 === "number" && typeof bbox.x1 === "number"
-            ? (bbox.x0 + bbox.x1) / 2
-            : 0.5;
-          const cyRatio = typeof bbox.y0 === "number" && typeof bbox.y1 === "number"
-            ? (bbox.y0 + bbox.y1) / 2
-            : 0.45;
-          this._placeDot(
-            rBox.left - br.left + board.scrollLeft + Math.min(0.9, Math.max(0.1, cxRatio)) * rBox.width,
-            rBox.top - br.top + board.scrollTop + Math.min(0.9, Math.max(0.1, cyRatio)) * rBox.height
-          );
+          const x0 = Math.max(0, Math.min(0.95, Number(bbox.x0 ?? 0.25)));
+          const y0 = Math.max(0, Math.min(0.95, Number(bbox.y0 ?? 0.25)));
+          const x1 = Math.max(x0 + 0.04, Math.min(1.0, Number(bbox.x1 ?? x0 + 0.35)));
+          const y1 = Math.max(y0 + 0.04, Math.min(1.0, Number(bbox.y1 ?? y0 + 0.2)));
+          const boxLeft = rBox.left - br.left + board.scrollLeft + x0 * rBox.width;
+          const boxTop = rBox.top - br.top + board.scrollTop + y0 * rBox.height;
+          const boxW = (x1 - x0) * rBox.width;
+          const boxH = (y1 - y0) * rBox.height;
+          this._placeRegionBox(boxLeft, boxTop, boxW, boxH);
+          this._placeDot(boxLeft + Math.min(18, boxW * 0.1), boxTop + boxH * 0.5);
           return;
         }
       }
@@ -202,16 +259,31 @@
     }
 
     pointToSegment(seg) {
-      if (!seg) return null;
-      this.currentTargetId = seg.target_element_id || null;
-      this.currentBBox = seg.bbox || null;
+      if (!seg) {
+        this.clearHighlight();
+        return null;
+      }
+      const nextTarget = seg.target_element_id || null;
+      const nextBBox = seg.bbox || null;
+      if (!nextTarget && !nextBBox) {
+        this.clearHighlight();
+        return null;
+      }
+      // Keep pointer completely stationary when continuing discussion of the same visual element
+      if (
+        nextTarget === this.currentTargetId &&
+        JSON.stringify(nextBBox) === JSON.stringify(this.currentBBox) &&
+        this.activeElement
+      ) {
+        this.reposition();
+        return this.activeElement;
+      }
+      this.currentTargetId = nextTarget;
+      this.currentBBox = nextBBox;
 
       let el = null;
-      if (seg.target_element_id) {
-        el = this.pointToElement(seg.target_element_id, seg.bbox || null);
-      }
-      if (!el && seg.bbox) {
-        this.pointToNormalizedBox(seg.bbox);
+      if (nextTarget || nextBBox) {
+        el = this.pointToElement(nextTarget, nextBBox);
       }
       return el;
     }

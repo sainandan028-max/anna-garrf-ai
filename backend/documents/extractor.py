@@ -428,6 +428,21 @@ def _extract_pptx(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Documen
     slides: list[DocumentPageOrSlide] = []
     assets: dict[str, tuple[bytes, str]] = {}
 
+    rendered_pngs: dict[int, bytes] = {}
+    regions_by_slide: dict[int, list[dict]] = {}
+    render_warnings: list[str] = []
+    try:
+        from .pptx_renderer import render_pptx_slides
+
+        rendered_pngs, regions_by_slide, renderer_used = render_pptx_slides(raw_bytes)
+        if renderer_used != "libreoffice_pdfium":
+            render_warnings.append(
+                "Rendered PPTX slides with built-in OOXML vector/image/chart engine "
+                "(PowerPoint animations, embedded audio/video, and proprietary custom fonts fall back cleanly)."
+            )
+    except Exception as exc:
+        render_warnings.append(f"PPTX visual slide rendering fell back to structured mode: {exc}")
+
     for idx, slide in enumerate(prs.slides, 1):
         title_txt = ""
         if slide.shapes.title and slide.shapes.title.has_text_frame:
@@ -529,6 +544,11 @@ def _extract_pptx(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Documen
         except Exception:
             notes_txt = ""
 
+        render_aid = ""
+        if idx in rendered_pngs and len(rendered_pngs[idx]) > 64:
+            render_aid = f"s{idx}_render"
+            assets[render_aid] = (rendered_pngs[idx], "image/png")
+
         full_slide_text = "\n".join([p for p in ([title_txt] + body_parts) if p])
         lines = [ln for ln in full_slide_text.splitlines() if ln.strip()]
         slides.append(
@@ -544,6 +564,10 @@ def _extract_pptx(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Documen
                 images=images,
                 charts=charts,
                 diagram_groups=diagram_groups,
+                slide_render_asset_id=render_aid,
+                slide_width_pt=round(slide_w / 12700.0, 1),
+                slide_height_pt=round(slide_h / 12700.0, 1),
+                regions=regions_by_slide.get(idx, []),
             )
         )
 
@@ -556,7 +580,7 @@ def _extract_pptx(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Documen
             title=doc_title,
             total_pages=len(slides),
             pages=slides,
-            extraction_warnings=[],
+            extraction_warnings=render_warnings,
         ),
         assets,
     )

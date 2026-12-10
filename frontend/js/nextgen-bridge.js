@@ -460,7 +460,7 @@
   }
 
   function enableLessonButtons(enabled) {
-    ["ngStartTeachingBtn", "ngExportPptxBtn", "ngExportPptxDlgBtn", "btnUG", "btnPG", "btnExport", "qGo", "bMic"].forEach((id) => {
+    ["ngPrepareBtn", "ngLevelSelect", "ngStartTeachingBtn", "ngExportPptxBtn", "ngExportPptxDlgBtn", "btnUG", "btnPG", "btnExport", "qGo", "bMic"].forEach((id) => {
       const btn = g(id);
       if (btn) btn.disabled = !enabled;
     });
@@ -512,6 +512,22 @@
         if (window.AnnaTeachingController) {
           window.AnnaTeachingController.lesson = null;
           window.AnnaTeachingController.preparedSlides = [];
+          window.AnnaTeachingController.setWorkflowState("document_loaded");
+        }
+        // Populate authentic server-rendered PPTX slide URLs when available
+        if (ext === "pptx" && Array.isArray(data.document.pages)) {
+          window.S = window.S || {};
+          window.S.pptxSlideRenders = window.S.pptxSlideRenders || {};
+          data.document.pages.forEach((pg) => {
+            if (pg.slide_render_url) {
+              window.S.pptxSlideRenders[pg.number] = /^https?:|^data:/.test(pg.slide_render_url)
+                ? pg.slide_render_url
+                : apiUrl(pg.slide_render_url);
+            }
+          });
+          if (window.S.kind === "pptx" && typeof window.showPage === "function") {
+            window.showPage(window.S.page || 1);
+          }
         }
         if (badge) {
           badge.textContent = `${data.document.filename} (${data.document.total_pages} ${ext === "pptx" ? "slides" : "pages"}, ${data.chunk_count} chunks)`;
@@ -542,16 +558,16 @@
     }
     if (!lastDoc) return;
     const ext = (lastDoc.file_type || lastDoc.filename?.split(".").pop() || "").toLowerCase();
+    const levelSel = g("ngLevelSelect");
+    const lvl = levelSel ? levelSel.value.toUpperCase() : "UG";
     if (ext === "pptx") {
       if (typeof window.toast === "function") {
-        window.toast("PowerPoint ready — preparing AI slide teaching & opening classroom…", 3500);
+        window.toast(`Original PowerPoint (${lastDoc.total_pages} slides) loaded. Click 🎓 AI Teaching (${lvl}) or Prepare Lecture to begin.`, 4500);
       }
-      await startIntelligentTeaching();
     } else if (ext === "pdf" || ext === "docx" || ext === "doc") {
       if (typeof window.toast === "function") {
-        window.toast("Document ready — generating AI PPT presentation & opening classroom…", 3500);
+        window.toast(`Document (${lastDoc.total_pages} pages) loaded. Choose 📖 Read Document or 🎓 AI Teaching (${lvl}).`, 4500);
       }
-      await startIntelligentTeaching();
     }
   }
   window.ngHandleUploadedBatch = handleUploadedBatch;
@@ -576,28 +592,43 @@
     }
   }
 
-  function setPrepBar(visible, stageText = "", pct = 0, metaText = "") {
+  function setPrepBar(visible, stageText = "", pct = 0, metaText = "", isError = false) {
     const bar = g("ngPrepBar");
     if (!bar) return;
     bar.style.display = visible ? "flex" : "none";
     const st = g("ngPrepStage");
     const fill = g("ngPrepFill");
     const meta = g("ngPrepMeta");
-    if (st && stageText) st.textContent = stageText;
-    if (fill) fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    const retryBtn = g("ngRetryPrepBtn");
+    if (st && stageText) {
+      st.textContent = stageText;
+      st.style.color = isError ? "#f87171" : "var(--acc-hover)";
+    }
+    if (fill) {
+      fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      fill.style.background = isError ? "#dc2626" : "var(--acc)";
+    }
     if (meta) meta.textContent = metaText;
+    if (retryBtn) retryBtn.style.display = isError ? "" : "none";
   }
 
+  let lastPrepOptions = {};
   async function generateLessonIfNeeded(options = {}) {
+    lastPrepOptions = { ...options };
     await ensureActiveDocOnCurrentTarget();
     if (!NG.activeDocId) {
       throw new Error("Please upload a PDF, PPTX, or DOCX document first.");
     }
     const strategy = options.preparation_strategy || NG.prepStrategy || "fully_prepared";
+    const level = options.level || (g("ngLevelSelect")?.value) || "ug";
+    const style = options.style || "indian";
+    const depth = options.depth || "standard";
     if (
       NG.activeLesson &&
       NG.activeLesson.source_doc_id === NG.activeDocId &&
       NG.activeLesson.preparation_strategy === strategy &&
+      NG.activeLesson.audience_level === level &&
+      NG.activeLesson.teaching_style === style &&
       !options.force
     ) {
       return NG.activeLesson;
@@ -608,17 +639,20 @@
     NG.selectedTheme = theme;
 
     const statusBadge = g("ngRagStatus");
-    if (statusBadge) statusBadge.textContent = "Preparing lecture…";
-    setPrepBar(true, "Preparing lecture…", 8, strategy.replace("_", " "));
+    if (statusBadge) statusBadge.textContent = `Preparing ${level.toUpperCase()} lecture…`;
+    if (window.AnnaTeachingController) {
+      window.AnnaTeachingController.setWorkflowState("preparing", `Preparing ${level.toUpperCase()} lecture…`);
+    }
+    setPrepBar(true, "Loading document & initializing preparation…", 6, `${level.toUpperCase()} · ${strategy.replace("_", " ")}`);
 
     NG.prepCancelled = false;
     const cfg = hasConfiguredAI() ? buildProviderConfig() : null;
     const payload = {
       session_id: SESSION_ID,
       doc_id: NG.activeDocId,
-      audience_level: options.level || "ug",
-      teaching_style: options.style || "indian",
-      teaching_depth: options.depth || "standard",
+      audience_level: level,
+      teaching_style: style,
+      teaching_depth: depth,
       duration_minutes: options.duration || 20,
       theme,
       preparation_strategy: strategy,
@@ -642,8 +676,10 @@
           if (!stRes.ok) break;
           const st = await stRes.json();
           const etaPart = st.eta_seconds != null && st.eta_seconds > 0 ? ` · ETA ~${Math.round(st.eta_seconds)}s` : "";
-          const slidePart = st.total_slides ? ` · ${st.completed_slides}/${st.total_slides} slides` : "";
-          setPrepBar(true, st.message || st.stage || "Preparing…", st.progress || 10, `${st.elapsed_seconds || 0}s${slidePart}${etaPart}`);
+          const slidePart = st.total_slides ? ` · Slides ${st.completed_slides}/${st.total_slides}` : "";
+          const segPart = st.total_segments ? ` · Segs ${st.completed_segments}/${st.total_segments}` : "";
+          const pct = Math.min(96, Math.max(6, Number(st.progress || 10)));
+          setPrepBar(true, st.message || st.stage || "Preparing…", pct, `${pct}% · ${st.elapsed_seconds || 0}s${slidePart}${segPart}${etaPart}`);
           if (st.status === "completed" && st.lesson_id) {
             lessonId = st.lesson_id;
             break;
@@ -654,17 +690,18 @@
           if (st.status === "failed") {
             throw new Error(st.error || st.message || "Lecture preparation failed.");
           }
-          await new Promise((r) => setTimeout(r, 350));
+          await new Promise((r) => setTimeout(r, 320));
         }
         if (NG.prepCancelled) throw new Error("Lecture preparation cancelled.");
         if (lessonId) {
+          setPrepBar(true, "Validating visuals & preparing narration segments…", 97, "Finalizing…");
           const lRes = await apiFetch(`/api/lessons/${encodeURIComponent(SESSION_ID)}/${encodeURIComponent(lessonId)}`);
           if (lRes.ok) {
             const lesson = await lRes.json();
             NG.activeLesson = lesson;
             if (statusBadge) {
               const cacheNote = lesson.cache_hit ? " · Cached" : "";
-              statusBadge.textContent = `Ready: ${lesson.slides.length} slides (${lesson.provider_used}${cacheNote})`;
+              statusBadge.textContent = `Ready (${level.toUpperCase()}): ${lesson.slides.length} slides (${lesson.provider_used}${cacheNote})`;
             }
             setPrepBar(false);
             NG.activeJobId = null;
@@ -673,9 +710,13 @@
         }
       }
     } catch (err) {
-      setPrepBar(false);
       NG.activeJobId = null;
-      if (String(err?.message || "").includes("cancelled")) throw err;
+      if (String(err?.message || "").includes("cancelled")) {
+        setPrepBar(false);
+        if (window.AnnaTeachingController) window.AnnaTeachingController.setWorkflowState("document_loaded");
+        throw err;
+      }
+      setPrepBar(true, `Preparation warning: ${err.message}`, 0, "Click Retry or use fallback", true);
     }
 
     // Fallback to direct synchronous endpoint
@@ -684,42 +725,52 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    setPrepBar(false);
     if (!res.ok) {
       const errData = await res.json().catch(() => ({}));
-      throw new Error(errData.detail || "Lesson generation failed");
+      const msg = errData.detail || "Lesson generation failed";
+      setPrepBar(true, `Error: ${msg}`, 0, "Preparation failed — Retry", true);
+      if (window.AnnaTeachingController) window.AnnaTeachingController.setWorkflowState("error", msg);
+      throw new Error(msg);
     }
     const lesson = await res.json();
     NG.activeLesson = lesson;
+    setPrepBar(false);
     if (statusBadge) {
-      statusBadge.textContent = `Ready: ${lesson.slides.length} slides (${lesson.provider_used})`;
+      statusBadge.textContent = `Ready (${level.toUpperCase()}): ${lesson.slides.length} slides (${lesson.provider_used})`;
     }
     return lesson;
   }
 
-  async function startIntelligentTeaching() {
+  async function startIntelligentTeaching(options = {}) {
+    const autoStart = options.autoStart !== undefined ? Boolean(options.autoStart) : true;
     try {
       if (typeof window.stopSpeech === "function") window.stopSpeech();
       if (!NG.activeDocId) {
         if (typeof window.toast === "function") {
           window.toast(
             NG.backendStatus === "offline" || NG.backendStatus === "direct_file"
-              ? "AI Teaching requires the hosted/local backend. Use 📖 Read PDF for offline reading."
-              : "Please upload a PDF or PPTX first."
+              ? "AI Teaching requires the hosted/local backend. Use 📖 Read Document for offline reading."
+              : "Please upload a PDF, PPTX, or DOCX first."
           );
         }
-        return;
+        return null;
       }
-      if (typeof window.primeSpeech === "function") window.primeSpeech();
-      const lesson = await generateLessonIfNeeded();
+      if (autoStart) {
+        if (typeof window.ngArmSpeech === "function") window.ngArmSpeech();
+        if (typeof window.primeSpeech === "function") window.primeSpeech();
+      }
+      const lesson = await generateLessonIfNeeded(options);
       if (window.AnnaTeachingController) {
         await window.AnnaTeachingController.loadLesson(lesson, SESSION_ID);
-        window.AnnaTeachingController.openClassroomAndStart(true);
+        await window.AnnaTeachingController.openClassroomAndStart(autoStart);
       }
+      return lesson;
     } catch (err) {
-      if (typeof window.toast === "function") window.toast("AI Teaching error: " + err.message, 4500);
+      if (typeof window.toast === "function") window.toast("AI Teaching notice: " + err.message, 4500);
+      return null;
     }
   }
+  window.ngPrepareAndStart = startIntelligentTeaching;
 
   async function downloadEditablePptx(themeOverride) {
     try {
@@ -847,7 +898,13 @@
 
   function wireClassroomAndExportButtons() {
     const startBtn = g("ngStartTeachingBtn");
-    if (startBtn) startBtn.addEventListener("click", startIntelligentTeaching);
+    if (startBtn) startBtn.addEventListener("click", () => startIntelligentTeaching({ autoStart: true }));
+
+    const prepBtn = g("ngPrepareBtn");
+    if (prepBtn) prepBtn.addEventListener("click", () => startIntelligentTeaching({ autoStart: false }));
+
+    const retryBtn = g("ngRetryPrepBtn");
+    if (retryBtn) retryBtn.addEventListener("click", () => startIntelligentTeaching({ ...lastPrepOptions, force: true, autoStart: true }));
 
     const hdrPptxBtn = g("ngExportPptxBtn");
     if (hdrPptxBtn) hdrPptxBtn.addEventListener("click", () => downloadEditablePptx());
@@ -867,6 +924,10 @@
     // Intercept classroom playback buttons when AnnaTeachingController manages an active LessonPlan
     const ctrl = () => window.AnnaTeachingController;
 
+    const arm = () => {
+      if (typeof window.ngArmSpeech === "function") window.ngArmSpeech();
+    };
+
     const ocStart = g("ocStart");
     if (ocStart) {
       ocStart.addEventListener(
@@ -874,6 +935,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            arm();
             ctrl().playFrom(ctrl().slideIdx, 0);
           }
         },
@@ -888,6 +950,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            if (!["ready", "paused", "stopped"].includes(ctrl().state)) arm();
             ctrl().nextSlide();
           }
         },
@@ -902,6 +965,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            if (!["ready", "paused", "stopped"].includes(ctrl().state)) arm();
             ctrl().prevSlide();
           }
         },
@@ -918,6 +982,7 @@
             e.stopImmediatePropagation();
             if (ctrl().state === "paused") {
               ocPause.textContent = "⏸ Pause";
+              arm();
               ctrl().resume();
             } else {
               ocPause.textContent = "▶ Resume";
@@ -936,6 +1001,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            arm();
             ctrl().continueTeaching();
           }
         },
@@ -950,6 +1016,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            if (ocAutoPlay.checked) arm();
             ctrl().onAutoToggle(Boolean(ocAutoPlay.checked));
           }
         },
@@ -964,6 +1031,7 @@
         async (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            arm();
             const drop = g("ocToolsDrop");
             if (drop) drop.classList.remove("on");
             const sl = ctrl().lesson.slides[ctrl().slideIdx];
@@ -1014,6 +1082,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            arm();
             ctrl().repeatSlide();
           }
         },
@@ -1070,6 +1139,7 @@
             if (q) {
               e.stopImmediatePropagation();
               g("ocQ").value = "";
+              arm();
               ctrl().interruptForQuestion(q);
             }
           }
@@ -1089,6 +1159,7 @@
               e.preventDefault();
               e.stopImmediatePropagation();
               ocQ.value = "";
+              arm();
               ctrl().interruptForQuestion(q);
             }
           }
@@ -1104,6 +1175,7 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            arm();
             ctrl().resumeAfterQuestion();
           }
         },
@@ -1233,6 +1305,7 @@
     const origQuick = window.ocQuickAction;
     if (typeof origQuick === "function") {
       window.ocQuickAction = async (action) => {
+        if (typeof window.ngArmSpeech === "function") window.ngArmSpeech();
         const ctrl = window.AnnaTeachingController;
         if (ctrl && ctrl.hasActiveLesson() && (action === "simplify" || action === "deepdive")) {
           return ctrl.explainVariant(action === "simplify" ? "simpler" : "deeper");

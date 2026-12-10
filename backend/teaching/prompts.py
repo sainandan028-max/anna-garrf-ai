@@ -66,6 +66,7 @@ SLIDE_JSON_SCHEMA = {
                 "type": "object",
                 "properties": {
                     "spoken_text": {"type": "string"},
+                    "target_element_id": {"type": ["string", "null"]},
                     "target_kind": {"type": "string"},
                     "pose": {"type": "string"},
                 },

@@ -76,6 +76,21 @@ body.no-avatar #ocBoard,body.no-avatar #ocMain:not(.no-src) #ocBoard{padding-rig
 #left{position:relative}
 #dropOverlay{display:none;position:absolute;inset:10px;z-index:25;border:2px dashed var(--acc);border-radius:10px;background:rgba(20,19,16,.9);backdrop-filter:blur(4px);align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;color:var(--ink);pointer-events:none;padding:18px}
 #dropOverlay.on{display:flex}
+.hdr-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hdr-menu-wrap{position:relative;display:inline-flex}
+.hdr-dropdown{display:none;position:absolute;top:calc(100% + 5px);left:0;min-width:225px;background:var(--surface-dialog);border:1px solid var(--line-strong);border-radius:9px;padding:6px;box-shadow:0 16px 36px rgba(0,0,0,.68);z-index:12000;flex-direction:column;gap:4px}
+.hdr-dropdown.right{left:auto;right:0}
+.hdr-dropdown.on{display:flex}
+.hdr-dropdown button,.hdr-dropdown .hdr-item{width:100%;text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:6px}
+.hdr-sep{height:1px;background:var(--line);margin:3px 0}
+#hdrSubBar{display:flex;align-items:center;gap:8px;padding:4px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:12px;flex-wrap:wrap}
+.ng-pptx-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+.ng-pptx-frame{width:100%;max-height:58vh;background:#ffffff;border:2px solid var(--acc);border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center}
+#ocSlideBody .ng-pptx-slide-img{width:100%;height:auto;max-height:56vh;object-fit:contain;display:block;border-radius:4px}
+#setRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--hdr);border-bottom:1px solid var(--line)}
+.voice-group{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.voice-group label{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--ink-sec);white-space:nowrap}
+.voice-group select{padding:3px 7px;min-height:26px;font-size:12px}
 #preTeacher.idle .anna-rig{animation:teacherWatch 4.4s ease-in-out infinite}
 #bTitle{color:#fde68a;font-size:22px;margin-bottom:6px;text-shadow:0 1px 2px #0006}.sbody{font-size:19px;line-height:1.45;color:#f8fafc}#bStep ul{margin:4px 0;padding-left:1.3em}#bStep li{margin-bottom:10px;font-size:19px;line-height:1.42;padding:3px 6px;border-radius:6px;overflow-wrap:break-word}#bStep li.active-step{background:rgba(251,191,36,.12);border-left:3px solid #fbbf24}#bStep li::marker{color:#6ee7b7}
 .cutimg{display:block;max-width:100%;max-height:42vh;object-fit:contain;margin:8px auto;background:#fff;border:3px solid #fbbf24;border-radius:6px}
@@ -136,7 +151,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 #ocOverlay.max{padding:0}#ocOverlay.max .ov-box{width:100vw;height:100vh;max-width:none;border-radius:0;border:0}
 #ocOverlay.max #ocSlideTitle{font-size:26px}#ocOverlay.max #ocSlideBody{font-size:18.5px}
 
-<!-- PART 2 OF 10 -->
+/* PART 2 OF 10 */
 /* LIVE CLASSROOM STAGE */
 #ocMain{flex:1;min-height:0;display:grid;grid-template-columns:1.28fr .72fr;grid-template-rows:minmax(0,1fr)}#ocMain.no-src{grid-template-columns:1fr}#ocMain.no-src #ocPdfSide{display:none}
 #ocTop,#stTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--hdr);border-bottom:1px solid var(--line);position:relative;z-index:30}
@@ -435,30 +450,86 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <div class="hdr-sub">(Dr. APJ Abdul Kalam Research Zero Funding Initiative) · <a href="https://garrf.in" target="_blank" rel="noopener">garrf.in</a></div>
  </div>
  <div class="sp"></div>
- <label><button onclick="$('file').click()">📁 Upload PDF / Word / Notes</button><input id="file" type="file" multiple accept=".pdf,.docx,.doc,image/*,.png,.jpg,.jpeg,.webp" hidden></label>
- <label><button onclick="$('presentationFiles').click()">🖥 Upload Slides</button><input id="presentationFiles" type="file" multiple accept=".pdf,.docx,.doc,.pptx,.ppt" hidden></label>
- <input id="teacherFilesInput" type="file" multiple accept="image/*" hidden>
- <button id="btnAnnamd" title="Choose custom faculty pictures and poses">👨‍🏫 Annamd</button>
- <button id="saveModuleBtn" title="Export the complete course module">💾 Save Module</button>
- <button id="restoreModuleBtn" title="Restore a saved course module">📦 Restore Module</button>
- <input id="restoreModuleFile" type="file" accept=".garrfmodule,.zip,application/zip" hidden>
-  <button id="founderAccessBtn" class="warn" type="button" style="display:none">👑 Founder’s Access</button>
-  <button id="teacherAccessBtn" type="button" style="display:none">👩‍🏫 Teachers’ Access</button>
-  <span id="accessState" class="note" style="display:none" aria-live="polite"></span>
-  <span id="ngRagStatus" class="note" style="color:var(--acc-hover)"></span>
- <span id="aiModeBadge" class="ai-badge" title="Click to configure AI mode or test connection">⚙ Configure AI (Not Connected)</span>
- <input id="title" type="text" placeholder="Course title"><span id="status">No document</span>
- <button onclick="clearDoc()">Clear</button><button onclick="clearAllDocs()">Clear all</button><button onclick="lockApp()">🔒 Lock</button>
- <button id="ngReadPdfBtn" disabled title="Read uploaded PDF using browser reader, voice, and reading pointer (no AI key or backend required)">📖 Read PDF</button><button id="ngStartTeachingBtn" class="pri" disabled title="AI Teaching: generate lesson/slides & start continuous Prof. Anna classroom">🎓 AI Teaching</button><button id="ngExportPptxBtn" disabled title="Generate and download editable PowerPoint (.pptx)">📊 Download .pptx</button>
- <button id="btnUG" disabled>🎓 Live Class (UG)</button><button id="btnPG" disabled>📚 Live Class (PG)</button>
- <button id="btnStudio" disabled>🎬 Studio</button><button id="btnExport" disabled>🎥 Export</button>
- <button id="btnFigs" disabled>🖼 Figures</button><button id="btnTabs" disabled>📊 Tables</button><button onclick="$('helpDlg').showModal()">❓ Help</button>
+ <div class="hdr-actions">
+  <div class="hdr-menu-wrap">
+   <button type="button" class="hdr-menu-btn" data-menu="menuFile" title="Upload PDF, PPTX, Word, Notes, clear documents, or save/restore portable modules">📁 File ▾</button>
+   <div id="menuFile" class="hdr-dropdown">
+    <button type="button" onclick="$('file').click();closeAllHdrMenus()">📁 Upload PDF / Word / Notes</button>
+    <button type="button" onclick="$('presentationFiles').click();closeAllHdrMenus()">🖥 Upload PowerPoint (.pptx)</button>
+    <div class="hdr-sep"></div>
+    <button type="button" onclick="clearDoc();closeAllHdrMenus()">🗑 Clear Active Document</button>
+    <button type="button" onclick="clearAllDocs();closeAllHdrMenus()">🧹 Clear All Documents</button>
+    <div class="hdr-sep"></div>
+    <button id="saveModuleBtn" type="button" title="Export the complete course module (documents, bookmarks &amp; edits without API keys)">💾 Save Module</button>
+    <button id="restoreModuleBtn" type="button" title="Restore a saved course module archive">📦 Restore Module</button>
+   </div>
+  </div>
+  <input id="file" type="file" multiple accept=".pdf,.docx,.doc,image/*,.png,.jpg,.jpeg,.webp" hidden>
+  <input id="presentationFiles" type="file" multiple accept=".pdf,.docx,.doc,.pptx,.ppt" hidden>
+  <input id="teacherFilesInput" type="file" multiple accept="image/*" hidden>
+  <input id="restoreModuleFile" type="file" accept=".garrfmodule,.zip,application/zip" hidden>
+
+  <button id="ngReadPdfBtn" disabled title="Document Reader Workflow: read uploaded PDF, Word, or notes in browser with voice &amp; reading pointer (no AI key required)">📖 Read Document</button>
+
+  <select id="ngLevelSelect" disabled title="Teaching depth level for AI Teaching (UG = Undergraduate intuition, PG = Postgraduate rigor)" style="min-height:28px;padding:3px 8px;font-size:12px">
+   <option value="ug" selected>UG Level</option>
+   <option value="pg">PG Level</option>
+  </select>
+  <button id="ngPrepareBtn" disabled title="Prepare AI Presentation / Slide Explanations &amp; Validate Visuals before starting">🧪 Prepare Lecture</button>
+  <button id="ngStartTeachingBtn" class="pri" disabled title="AI Teaching Workflow: prepare (if needed) &amp; start continuous Prof. Anna classroom">🎓 Start AI Teaching</button>
+
+  <div class="hdr-menu-wrap">
+   <button type="button" class="hdr-menu-btn" data-menu="menuLiveClass" title="Launch timed UG or PG live class planning">🎓 Live Class ▾</button>
+   <div id="menuLiveClass" class="hdr-dropdown">
+    <button id="btnUG" type="button" disabled title="Configure &amp; start Undergraduate live class">🎓 Live Class (UG)</button>
+    <button id="btnPG" type="button" disabled title="Configure &amp; start Postgraduate / Research live class">📚 Live Class (PG)</button>
+   </div>
+  </div>
+
+  <div class="hdr-menu-wrap">
+   <button type="button" class="hdr-menu-btn" data-menu="menuPresentation" title="Editable PowerPoint export, Slide Studio editor, and Video/HTML export">🖥 Presentation ▾</button>
+   <div id="menuPresentation" class="hdr-dropdown">
+    <button id="ngExportPptxBtn" type="button" disabled title="Generate and download editable PowerPoint (.pptx)">📊 Download .pptx</button>
+    <button id="btnStudio" type="button" disabled title="Edit slides, bullets, visuals &amp; scripts in Slide Studio">🎬 Slide Studio</button>
+    <button id="btnExport" type="button" disabled title="Export MP4/WebM video, offline HTML lesson, Markdown or Flashcards">🎥 Export (Video / HTML)</button>
+   </div>
+  </div>
+
+  <div class="hdr-menu-wrap">
+   <button type="button" class="hdr-menu-btn" data-menu="menuResources" title="Inspect extracted figures and tables from source documents">🖼 Resources ▾</button>
+   <div id="menuResources" class="hdr-dropdown right">
+    <button id="btnFigs" type="button" disabled title="Step-by-step walkthrough of extracted source figures">🖼 Figures Walkthrough</button>
+    <button id="btnTabs" type="button" disabled title="Step-by-step walkthrough of extracted source tables">📊 Tables Walkthrough</button>
+   </div>
+  </div>
+
+  <div class="hdr-menu-wrap">
+   <button type="button" class="hdr-menu-btn" data-menu="menuApp" title="Presenter avatar setup, help guide &amp; access lock">⚙ Menu ▾</button>
+   <div id="menuApp" class="hdr-dropdown right">
+    <button id="btnAnnamd" type="button" title="Select neutral/hidden/built-in/custom presenter avatar">👨‍🏫 Presenter Avatar</button>
+    <button id="founderAccessBtn" class="warn" type="button" style="display:none">👑 Founder’s Access</button>
+    <button id="teacherAccessBtn" type="button" style="display:none">👩‍🏫 Teachers’ Access</button>
+    <button type="button" onclick="$('helpDlg').showModal();closeAllHdrMenus()">❓ Help &amp; Guide</button>
+    <div class="hdr-sep"></div>
+    <button type="button" onclick="lockApp()">🔒 Lock Screen</button>
+   </div>
+  </div>
+ </div>
 </header>
+<div id="hdrSubBar">
+ <input id="title" type="text" placeholder="Course title" style="max-width:210px;padding:3px 8px">
+ <span id="status">No document</span>
+ <span id="ngRagStatus" class="note" style="color:var(--acc-hover)"></span>
+ <div class="sp"></div>
+ <span id="accessState" class="note" style="display:none" aria-live="polite"></span>
+ <span id="aiModeBadge" class="ai-badge" title="Click to configure Anna GARRF AI (local), Online API, or Presenter Avatar">⚙ Configure AI (Not Connected)</span>
+</div>
 <div id="libBar"></div>
 <div id="ngPrepBar" style="display:none;padding:6px 12px;background:var(--panel);border-bottom:1px solid var(--line);align-items:center;gap:10px;font-size:12px">
  <span id="ngPrepStage" style="color:var(--acc-hover);font-weight:600">Preparing lecture…</span>
  <div style="flex:1;height:6px;background:var(--elev);border-radius:4px;overflow:hidden"><div id="ngPrepFill" style="height:100%;width:0%;background:var(--acc);transition:width .25s ease"></div></div>
  <span id="ngPrepMeta" class="note"></span>
+ <button type="button" id="ngRetryPrepBtn" class="pri" style="display:none;padding:3px 8px">↻ Retry</button>
  <button type="button" id="ngCancelPrepBtn" class="warn" style="padding:3px 8px">⏹ Cancel</button>
 </div>
 
@@ -472,23 +543,27 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   </div>
   <div id="secStrip"><div id="nav"><span class="note">Sections, Figures &amp; Tables appear here after upload.</span></div></div>
    <div id="scroll">
-   <div id="empty"><div style="font-size:36px;margin-bottom:8px">📄</div><p style="font-weight:600;color:var(--ink);margin:0 0 6px">No document selected</p><p style="margin:0;font-size:13px">Upload or <b>drag &amp; drop</b> a PDF, PowerPoint (.pptx), Word (.docx), or notes image here.<br>Dropping a <b>.pptx</b> prepares AI teaching automatically; dropping a <b>.pdf</b> generates teaching slides &amp; begins class.</p></div>
+   <div id="empty"><div style="font-size:36px;margin-bottom:8px">📄</div><p style="font-weight:600;color:var(--ink);margin:0 0 6px">No document selected</p><p style="margin:0;font-size:13px">Upload or <b>drag &amp; drop</b> a PDF, PowerPoint (.pptx), Word (.docx), or notes image here.<br>Use <b>📖 Read Document</b> for offline browser reading, or <b>🧪 Prepare Lecture / 🎓 Start AI Teaching</b> for intelligent lessons.</p></div>
    <div id="wrap"><canvas id="cv"></canvas><div id="hl"></div><div class="tl" id="tl"></div><div id="prof"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#f5c9a0"/><path d="M12 30c0-14 10-20 20-20s20 6 20 20c-4-8-10-11-20-11s-16 3-20 11z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M26 46q6 5 12 0" stroke="#7c2d12" stroke-width="2" fill="none"/><path d="M14 62q18-14 36 0z" fill="#93c5fd"/></svg></div></div>
    <div id="docView"></div>
   </div>
-  <div id="dropOverlay"><div style="font-size:38px">📥</div><div style="font-size:16px;font-weight:700;color:var(--acc-hover)">Drop PDF, PowerPoint (.pptx), Word (.docx), or Image</div><div class="note">PPTX auto-prepares AI slide teaching · PDF auto-generates AI PPT slides &amp; starts class</div></div>
+  <div id="dropOverlay"><div style="font-size:38px">📥</div><div style="font-size:16px;font-weight:700;color:var(--acc-hover)">Drop PDF, PowerPoint (.pptx), Word (.docx), or Image</div><div class="note">Original PPTX preserves visual slides · PDF supports offline reading or AI PPT generation</div></div>
  </section>
 
  <section class="pane" id="right">
   <div id="setRow">
-   <label>Accent <select id="accent"><option value="IN" selected>🇮🇳 IN</option><option value="SG">🇸🇬 SG</option><option value="US">🇺🇸 US</option><option value="GB">🇬🇧 UK</option></select></label>
-   <label>Voice <select id="gender"><option value="M" selected>Male</option><option value="F">Female</option></select></label>
-   <select id="voice" style="max-width:150px"></select>
-   <label title="Live Kokoro-82M Neural Voice"><input type="checkbox" id="useNeuralLive"> 🎙 Neural</label>
-   <label><input type="checkbox" id="autoRead" checked> Auto-read</label>
-   <button id="bTest">🔈 Test</button>
-   <label>Speed <input id="rate" type="range" min="0.7" max="1.25" step="0.05" value="0.98" style="width:60px"></label>
-   <span class="sp"></span><button id="cfgBtn" title="Manage Prof. Anna pictures and poses">⚙ Picture Setup</button>
+   <div class="voice-group">
+    <label>Accent <select id="accent" title="Preferred voice region/accent"><option value="IN" selected>🇮🇳 IN</option><option value="SG">🇸🇬 SG</option><option value="US">🇺🇸 US</option><option value="GB">🇬🇧 UK</option></select></label>
+    <label>Type <select id="gender" title="Speaker voice gender"><option value="M" selected>Male</option><option value="F">Female</option></select></label>
+    <select id="voice" style="max-width:170px" title="System browser voice"></select>
+   </div>
+   <div class="voice-group">
+    <label title="Live Kokoro-82M Neural Voice (loads in browser when supported; falls back cleanly to browser voice)"><input type="checkbox" id="useNeuralLive"> 🎙 Neural</label>
+    <label title="Automatically advance while reading document sections"><input type="checkbox" id="autoRead"> Auto-read</label>
+    <label title="Speech speed">Speed <input id="rate" type="range" min="0.7" max="1.25" step="0.05" value="0.98" style="width:68px"><span id="rateVal" style="min-width:34px;text-align:right;color:var(--acc-hover);font-weight:600">0.98x</span></label>
+    <button id="bTest" type="button" title="Test selected voice and speed">🔈 Test</button>
+   </div>
+   <span class="sp"></span><button id="cfgBtn" type="button" title="Configure AI Engine (Local/Online) &amp; Presenter Avatar">⚙ AI &amp; Avatar Setup</button>
   </div>
   <div id="ctl"><button id="bPrev">◀ Previous</button><button id="bNext" class="pri">Continue ▶</button><button id="bRep">↻ Repeat</button><button id="bSay">🔊 Speak</button><button id="bPause">⏸ Pause</button><button id="bStop">⏹ Stop</button><button id="bSum">📝 Summary</button></div>
   <div id="preStage">
@@ -964,7 +1039,20 @@ function activeAiLabel(){
 }
 function refreshAiBadge(){const b=$('aiModeBadge');if(b&&typeof window.activeAiLabel==='function')b.textContent=window.activeAiLabel()}
 
-const S={kind:'pdf',pdf:null,pdfBytes:null,imgPages:{},enhanceInk:false,pages:{},page:1,zoom:1,scale:1,sel:null,lesson:null,tok:0,stepTok:0,paused:false,doc:null,snipMode:false,snipCb:null};
+const S={kind:'pdf',pdf:null,pdfBytes:null,imgPages:{},pptxSlideRenders:{},pptxPages:0,enhanceInk:false,pages:{},page:1,zoom:1,scale:1,sel:null,lesson:null,tok:0,stepTok:0,paused:false,doc:null,snipMode:false,snipCb:null};window.S=S;
+function closeAllHdrMenus(){document.querySelectorAll('.hdr-dropdown.on').forEach(d=>d.classList.remove('on'))}
+window.closeAllHdrMenus=closeAllHdrMenus;
+document.addEventListener('click',e=>{
+ const btn=e.target.closest('.hdr-menu-btn');
+ if(btn){
+  e.stopPropagation();
+  const id=btn.dataset.menu,menu=$(id),wasOpen=menu&&menu.classList.contains('on');
+  closeAllHdrMenus();
+  if(menu&&!wasOpen)menu.classList.add('on');
+  return;
+ }
+ if(e.target.closest('.hdr-dropdown button')||!e.target.closest('.hdr-menu-wrap'))closeAllHdrMenus();
+});
 const STOP=new Set('the a an of and or to in on for with by is are was were be this that these those it its as at from which we our their can has have had not but also into than then such using used use'.split(' '));
 const KNOWN=/^(?:[IVX]+\.?\s+|\d+(?:\.\d+)*\.?\s+)?(abstract|keywords?|introduction|literature review|background|methodology|methods?|experimental|results?(?: and discussion)?|discussion|conclusions?|future work|acknowledg(?:e)?ments?|references|bibliography|chapter\s*\d+|summary|notes?)\b/i;
 let tT;function toast(m,ms){const t=$('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||3500)}
@@ -1341,7 +1429,7 @@ function triggerTeacherEntrance(){
   },200);
 }
 
-<!-- PART 6 OF 10 -->
+// PART 6 OF 10
 // ============================================================
 // DOCUMENT PARSING, ZERO-ELLIPSIS COMPLETE THOUGHTS & MEDIA CROPS
 // ============================================================
@@ -1667,17 +1755,99 @@ async function loadDocx(f){
 }
 
 
+async function renderPptxCanvasFallback(doc,slideW,slideH,slideImages,bgRgb,tables){
+ const W=960,H=Math.max(400,Math.min(900,Math.round(W*(slideH/Math.max(1,slideW)))));
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+ ctx.fillStyle=bgRgb||'#ffffff';ctx.fillRect(0,0,W,H);
+ const lum=bgRgb?(parseInt(bgRgb.slice(1,3),16)*0.299+parseInt(bgRgb.slice(3,5),16)*0.587+parseInt(bgRgb.slice(5,7),16)*0.114):255;
+ const fgDefault=lum<125?'#f8fafc':'#172033';
+ const sx=W/Math.max(1,slideW),sy=H/Math.max(1,slideH);
+
+ const drawWrapped=(txt,x,y,maxW,lh,maxLines,col)=>{
+  ctx.fillStyle=col;let words=String(txt||'').split(/\s+/).filter(Boolean),cur='',drawn=0;
+  for(const w of words){
+   const cand=cur?cur+' '+w:w;
+   if(ctx.measureText(cand).width<=maxW){cur=cand}
+   else{if(drawn<maxLines){ctx.fillText(cur,x,y);y+=lh;drawn++}cur=w}
+  }
+  if(cur&&drawn<maxLines){ctx.fillText(cur,x,y);y+=lh}
+  return y;
+ };
+
+ const shapes=[...doc.getElementsByTagNameNS('*','sp')];
+ for(const sp of shapes){
+  const xfrm=sp.getElementsByTagNameNS('*','xfrm')[0];
+  const off=xfrm?.getElementsByTagNameNS('*','off')[0],ext=xfrm?.getElementsByTagNameNS('*','ext')[0];
+  const x=off?Math.round(Number(off.getAttribute('x')||0)*sx):32;
+  const y=off?Math.round(Number(off.getAttribute('y')||0)*sy):32;
+  const w=ext?Math.max(60,Math.round(Number(ext.getAttribute('cx')||slideW*0.85)*sx)):W-64;
+  const h=ext?Math.max(30,Math.round(Number(ext.getAttribute('cy')||slideH*0.2)*sy)):120;
+  const spPr=sp.getElementsByTagNameNS('*','spPr')[0];
+  const srgb=spPr?.getElementsByTagNameNS('*','solidFill')[0]?.getElementsByTagNameNS('*','srgbClr')[0]?.getAttribute('val');
+  if(srgb&&/^[0-9a-f]{6}$/i.test(srgb)){ctx.fillStyle='#'+srgb;ctx.fillRect(x,y,w,h)}
+  const ph=sp.getElementsByTagNameNS('*','ph')[0];
+  const isTitle=!!(ph&&/title|ctrTitle/i.test(ph.getAttribute('type')||''));
+  const paras=[...sp.getElementsByTagNameNS('*','p')];
+  let cy=y+(isTitle?26:20);
+  for(const p of paras){
+   const txt=[...p.getElementsByTagNameNS('*','t')].map(t=>t.textContent||'').join('').trim();
+   if(!txt){cy+=8;continue}
+   const rPr=p.getElementsByTagNameNS('*','rPr')[0];
+   const rClr=rPr?.getElementsByTagNameNS('*','srgbClr')[0]?.getAttribute('val');
+   const szAttr=rPr?.getAttribute('sz');
+   const px=szAttr?Math.max(12,Math.min(34,Math.round((Number(szAttr)/100)*(W/720)))):(isTitle?26:16);
+   ctx.font=(isTitle?'bold ':'')+px+'px Inter,sans-serif';
+   const col=rClr&&/^[0-9a-f]{6}$/i.test(rClr)?'#'+rClr:((srgb&&/^[0-9a-f]{6}$/i.test(srgb)&&parseInt(srgb.slice(0,2),16)<120)?'#f8fafc':fgDefault);
+   cy=drawWrapped((!isTitle&&paras.length>1?'• ':'')+txt,x+8,cy,Math.max(60,w-16),Math.round(px*1.32),5,col)+4;
+  }
+ }
+ for(const item of slideImages){
+  try{
+   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=item.dataUrl});
+   const ix=Math.round((item.x||0)*sx),iy=Math.round((item.y||0)*sy);
+   const iw=Math.max(40,Math.round((item.w||slideW*0.4)*sx)),ih=Math.max(40,Math.round((item.h||slideH*0.45)*sy));
+   ctx.drawImage(im,ix,iy,iw,ih);
+  }catch(e){}
+ }
+ for(const tb of (tables||[])){
+  if(!tb.rows?.length)continue;
+  const tx=Math.round((tb.x||slideW*0.06)*sx),ty=Math.round((tb.y||slideH*0.35)*sy);
+  const tw=Math.max(180,Math.round((tb.w||slideW*0.88)*sx)),th=Math.max(60,Math.round((tb.h||slideH*0.42)*sy));
+  const cols=Math.max(1,tb.rows[0].length),cw=tw/cols,rh=Math.min(34,th/tb.rows.length);
+  tb.rows.slice(0,8).forEach((row,ri)=>{
+   row.forEach((cell,ci)=>{
+    ctx.fillStyle=ri===0?'#1e40af':(ri%2?'#f1f5f9':'#ffffff');
+    ctx.fillRect(tx+ci*cw,ty+ri*rh,cw,rh);
+    ctx.strokeStyle='#94a3b8';ctx.strokeRect(tx+ci*cw,ty+ri*rh,cw,rh);
+    ctx.fillStyle=ri===0?'#ffffff':'#0f172a';ctx.font=(ri===0?'bold ':'')+'12px Inter,sans-serif';
+    ctx.fillText(String(cell||'').slice(0,22),tx+ci*cw+6,ty+ri*rh+18);
+   });
+  });
+ }
+ return{dataUrl:cv.toDataURL('image/png'),W,H};
+}
+
 async function loadPptxFile(file){
  if(!window.JSZip)throw new Error('PowerPoint reader could not load. Check your internet connection and try again.');
  const zip=await JSZip.loadAsync(await file.arrayBuffer());
  const names=Object.keys(zip.files).filter(n=>/^ppt\/slides\/slide\d+\.xml$/i.test(n)).sort((a,b)=>+(a.match(/slide(\d+)/i)||[])[1]-+(b.match(/slide(\d+)/i)||[])[1]);
  if(!names.length)throw new Error('No readable slides were found in this PowerPoint file.');
- S.pdf=null;S.pdfBytes=null;S.imgPages={};S.pages={};setKind('docx');$('wrap').style.display='none';
- const D={title:file.name.replace(/\.pptx$/i,''),sections:[],figs:[],tabs:[],eqs:[],sents:[]},dv=$('docView');
- let allHtml='';
+ let slideW=12192000,slideH=6858000;
+ try{
+  const pXml=await zip.file('ppt/presentation.xml')?.async('string');
+  if(pXml){
+   const pd=new DOMParser().parseFromString(pXml,'application/xml');
+   const sldSz=pd.getElementsByTagNameNS('*','sldSz')[0];
+   if(sldSz){slideW=Number(sldSz.getAttribute('cx'))||slideW;slideH=Number(sldSz.getAttribute('cy'))||slideH}
+  }
+ }catch(e){}
+ S.pdf=null;S.pdfBytes=null;S.imgPages={};S.pages={};S.pptxSlideRenders={};setKind('pptx');$('docView').style.display='none';
+ const D={title:file.name.replace(/\.pptx$/i,''),sections:[],figs:[],tabs:[],eqs:[],sents:[]};
  for(let i=0;i<names.length;i++){
   const xml=await zip.file(names[i]).async('string'),doc=new DOMParser().parseFromString(xml,'application/xml');
-  const shapes=[...doc.getElementsByTagNameNS('*','sp')],blocks=[],lines=[],slideImages=[];
+  const bgClr=doc.getElementsByTagNameNS('*','bg')[0]?.getElementsByTagNameNS('*','srgbClr')[0]?.getAttribute('val');
+  const bgRgb=bgClr&&/^[0-9a-f]{6}$/i.test(bgClr)?'#'+bgClr:'#ffffff';
+  const shapes=[...doc.getElementsByTagNameNS('*','sp')],blocks=[],slideImages=[],tablesGeo=[];
   const relPath=names[i].replace('slides/','slides/_rels/')+'.rels';
   const relFile=zip.file(relPath),relMap={};
   if(relFile){const relDoc=new DOMParser().parseFromString(await relFile.async('string'),'application/xml');[...relDoc.getElementsByTagNameNS('*','Relationship')].forEach(r=>{relMap[r.getAttribute('Id')]=r.getAttribute('Target')})}
@@ -1689,37 +1859,61 @@ async function loadPptxFile(file){
    const entry=zip.file(mediaPath)||zip.file('ppt/media/'+target.split('/').pop());if(!entry)continue;
    const blob=await entry.async('blob'),mime=blob.type||(/\.jpe?g$/i.test(target)?'image/jpeg':'image/png');
    const dataUrl=await new Promise(resolve=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.readAsDataURL(new Blob([blob],{type:mime}))});
-   slideImages.push(dataUrl);
+   const px=pic.getElementsByTagNameNS('*','xfrm')[0],off=px?.getElementsByTagNameNS('*','off')[0],ext=px?.getElementsByTagNameNS('*','ext')[0];
+   slideImages.push({dataUrl,x:Number(off?.getAttribute('x')||0),y:Number(off?.getAttribute('y')||0),w:Number(ext?.getAttribute('cx')||slideW*0.4),h:Number(ext?.getAttribute('cy')||slideH*0.45)});
   }
   for(const shape of shapes){
    const ph=shape.getElementsByTagNameNS('*','ph')[0];
    const texts=[...shape.getElementsByTagNameNS('*','t')].map(x=>x.textContent||'').filter(Boolean);
    const txt=texts.join(' ').replace(/\s+/g,' ').trim();if(!txt)continue;
    const isTitle=!!(ph&&/title|ctrTitle/i.test(ph.getAttribute('type')||''));
-   blocks.push({page:i+1,text:txt,type:isTitle?'heading':'para',x:0,y:0,w:900,h:40});lines.push({text:txt,isTitle});
+   blocks.push({page:i+1,text:txt,type:isTitle?'heading':'para',x:0,y:0,w:960,h:40});
    if(!isTitle)D.sents.push({t:txt,p:i+1,sec:'Slide '+(i+1)});
   }
-  [...doc.getElementsByTagNameNS('*','tbl')].forEach(tb=>{
-   const rows=[...tb.getElementsByTagNameNS('*','tr')].map(tr=>[...tr.getElementsByTagNameNS('*','tc')].map(tc=>[...tc.getElementsByTagNameNS('*','t')].map(t=>t.textContent||'').join(' ').trim()).join(' | '));
-   const txt=rows.join('\n');D.tabs.push({n:String(D.tabs.length+1),page:i+1,text:txt,type:'table'});blocks.push({page:i+1,text:'Table: '+txt,type:'table',x:0,y:0,w:900,h:100});
+  [...doc.getElementsByTagNameNS('*','gf')].forEach(gf=>{
+   const tb=gf.getElementsByTagNameNS('*','tbl')[0];if(!tb)return;
+   const rows=[...tb.getElementsByTagNameNS('*','tr')].map(tr=>[...tr.getElementsByTagNameNS('*','tc')].map(tc=>[...tc.getElementsByTagNameNS('*','t')].map(t=>t.textContent||'').join(' ').trim()));
+   const txt=rows.map(r=>r.join(' | ')).join('\n');
+   D.tabs.push({n:String(D.tabs.length+1),page:i+1,text:txt,type:'table'});blocks.push({page:i+1,text:'Table: '+txt,type:'table',x:0,y:0,w:960,h:100});
+   const off=gf.getElementsByTagNameNS('*','off')[0],ext=gf.getElementsByTagNameNS('*','ext')[0];
+   tablesGeo.push({rows,x:Number(off?.getAttribute('x')||0),y:Number(off?.getAttribute('y')||slideH*0.3),w:Number(ext?.getAttribute('cx')||slideW*0.85),h:Number(ext?.getAttribute('cy')||slideH*0.4)});
   });
-  slideImages.forEach((dataUrl,j)=>{const fig={n:'S'+(i+1)+'-'+(j+1),page:i+1,text:'PowerPoint slide '+(i+1)+' image '+(j+1),type:'figure',dataUrl};D.figs.push(fig);blocks.push({page:i+1,text:fig.text,type:'figure',dataUrl,x:0,y:0,w:900,h:400});});
+  slideImages.forEach((im,j)=>{const fig={n:'S'+(i+1)+'-'+(j+1),page:i+1,text:'PowerPoint slide '+(i+1)+' image '+(j+1),type:'figure',dataUrl:im.dataUrl};D.figs.push(fig);blocks.push({page:i+1,text:fig.text,type:'figure',dataUrl:im.dataUrl,x:0,y:0,w:960,h:400});});
   const items=blocks.map(b=>({kind:b.type==='table'?'tab':b.type==='figure'?'fig':'sent',t:b.text,p:i+1,b}));
-  D.sections.push({name:'Slide '+(i+1),depth:1,page:i+1,text:blocks.map(b=>b.text).join(' '),items});
-  S.pages[i+1]={W:900,H:506,blocks,eqs:[]};
-  allHtml+='<section style="background:#fff;color:#172033;border:1px solid #cbd5e1;border-radius:12px;padding:18px;margin:14px auto;max-width:1000px"><h2 style="color:#0f766e">Slide '+(i+1)+'</h2>'+lines.map(x=>x.isTitle?'<h3>'+esc(x.text)+'</h3>':'<p>'+esc(x.text)+'</p>').join('')+slideImages.map(src=>'<img src="'+src+'" style="display:block;max-width:100%;max-height:480px;object-fit:contain;margin:10px auto">').join('')+'</section>';
+  const titleObj=shapes.find(sp=>/title|ctrTitle/i.test(sp.getElementsByTagNameNS('*','ph')[0]?.getAttribute('type')||''));
+  const sTitle=(titleObj?[...titleObj.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join(' ').trim():'')||('Slide '+(i+1));
+  D.sections.push({name:shortenLabel(sTitle,45),depth:1,page:i+1,text:blocks.map(b=>b.text).join(' '),items});
+  const rendered=await renderPptxCanvasFallback(doc,slideW,slideH,slideImages,bgRgb,tablesGeo);
+  S.pptxSlideRenders[i+1]=rendered.dataUrl;
+  S.pages[i+1]={W:rendered.W,H:rendered.H,blocks,eqs:[]};
  }
- dv.innerHTML=allHtml;S.doc=D;S.page=1;S.pptxPages=names.length;
+ S.doc=D;S.page=1;S.pptxPages=names.length;
 }
 
-async function loadPdfFile(f){S.pptxPages=0;pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await f.arrayBuffer();S.pdfBytes=buf.slice(0);S.pdf=await pdfjsLib.getDocument({data:buf,verbosity:0}).promise;S.imgPages={};S.page=1;setKind('pdf');await analysePDF(f.name.replace(/\.pdf$/i,''))}
+async function loadPdfFile(f){S.pptxPages=0;S.pptxSlideRenders={};pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const buf=await f.arrayBuffer();S.pdfBytes=buf.slice(0);S.pdf=await pdfjsLib.getDocument({data:buf,verbosity:0}).promise;S.imgPages={};S.page=1;setKind('pdf');await analysePDF(f.name.replace(/\.pdf$/i,''))}
 
-function totalPages(){return S.kind==='pdf'&&S.pdf?S.pdf.numPages:S.kind==='images'?Object.keys(S.imgPages).length:S.pptxPages||1}
+function totalPages(){return S.kind==='pdf'&&S.pdf?S.pdf.numPages:S.kind==='images'?Object.keys(S.imgPages).length:S.kind==='pptx'?(S.pptxPages||Object.keys(S.pages).length||1):(S.pptxPages||1)}
 async function getImgEl(p){const r=S.imgPages[p];if(!r)return null;if(!r.img)r.img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=r.src});return r.img}
-function setKind(k){S.kind=k;const d=k==='docx';$('docView').style.display=d?'block':'none';if(!d)$('docView').innerHTML='';(d?$('docView'):$('wrap')).appendChild($('prof'));['pPrev','pNext','pNum'].forEach(i=>$(i).disabled=d);$('btnEnhance').style.display=k==='images'?'':'none';$('btnSnipPage').style.display=(k==='pdf'||k==='images')?'':'none'}
+function setKind(k){S.kind=k;const d=k==='docx';$('docView').style.display=d?'block':'none';if(!d)$('docView').innerHTML='';(d?$('docView'):$('wrap')).appendChild($('prof'));['pPrev','pNext','pNum'].forEach(i=>$(i).disabled=d);$('btnEnhance').style.display=k==='images'?'':'none';$('btnSnipPage').style.display=(k==='pdf'||k==='images'||k==='pptx')?'':'none'}
 async function showPage(n){
  if(S.kind==='docx'){const el=$('docView').children[n-1];if(el)el.scrollIntoView({behavior:'smooth',block:'start'});S.page=n;if(LIBACT>=0&&LIB[LIBACT]){LIB[LIBACT].page=n;StudioDB.savePage(LIB[LIBACT].id,n)}return;}const tot=totalPages();if(!tot)return;n=Math.max(1,Math.min(tot,n));S.page=n;if(LIBACT>=0&&LIB[LIBACT]){LIB[LIBACT].page=n;StudioDB.savePage(LIB[LIBACT].id,n)}const tok=++S.tok,wrap=$('wrap'),cv=$('cv'),tl=$('tl'),dpr=window.devicePixelRatio||1;
- if(S.kind==='images'){const im=await getImgEl(n);if(!im||tok!==S.tok)return;const P=S.pages[n]||{W:im.naturalWidth,H:im.naturalHeight,blocks:[]};S.scale=Math.max(.2,($('scroll').clientWidth-30)/P.W)*S.zoom;const w=Math.round(P.W*S.scale),h=Math.round(P.H*S.scale);wrap.style.display='block';wrap.style.width=w+'px';wrap.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';const ctx=cv.getContext('2d');if(S.enhanceInk){const t=document.createElement('canvas');t.width=P.W;t.height=P.H;t.getContext('2d').drawImage(im,0,0,P.W,P.H);ctx.drawImage(preprocessHandwritingCanvas(t),0,0,cv.width,cv.height)}else ctx.drawImage(im,0,0,cv.width,cv.height);tl.innerHTML='';(P.blocks||[]).forEach(b=>{const s=document.createElement('span');s.style.cssText=`left:${b.x*S.scale}px;top:${b.y*S.scale}px;width:${b.w*S.scale}px;height:${b.h*S.scale}px`;s.textContent=b.text;tl.appendChild(s)})}
+ if(S.kind==='pptx'){
+  const src=S.pptxSlideRenders?.[n];
+  if(src){
+   const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=src}).catch(()=>null);
+   if(im&&tok===S.tok){
+    const nw=im.naturalWidth||960,nh=im.naturalHeight||540;
+    S.pages[n]=Object.assign(S.pages[n]||{blocks:[],eqs:[]},{W:nw,H:nh});
+    S.scale=Math.max(.25,($('scroll').clientWidth-30)/nw)*S.zoom;
+    const w=Math.round(nw*S.scale),h=Math.round(nh*S.scale);
+    wrap.style.display='block';wrap.style.width=w+'px';wrap.style.height=h+'px';
+    cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    tl.innerHTML='';
+   }
+  }
+ }
+ else if(S.kind==='images'){const im=await getImgEl(n);if(!im||tok!==S.tok)return;const P=S.pages[n]||{W:im.naturalWidth,H:im.naturalHeight,blocks:[]};S.scale=Math.max(.2,($('scroll').clientWidth-30)/P.W)*S.zoom;const w=Math.round(P.W*S.scale),h=Math.round(P.H*S.scale);wrap.style.display='block';wrap.style.width=w+'px';wrap.style.height=h+'px';cv.width=w*dpr;cv.height=h*dpr;cv.style.width=w+'px';cv.style.height=h+'px';const ctx=cv.getContext('2d');if(S.enhanceInk){const t=document.createElement('canvas');t.width=P.W;t.height=P.H;t.getContext('2d').drawImage(im,0,0,P.W,P.H);ctx.drawImage(preprocessHandwritingCanvas(t),0,0,cv.width,cv.height)}else ctx.drawImage(im,0,0,cv.width,cv.height);tl.innerHTML='';(P.blocks||[]).forEach(b=>{const s=document.createElement('span');s.style.cssText=`left:${b.x*S.scale}px;top:${b.y*S.scale}px;width:${b.w*S.scale}px;height:${b.h*S.scale}px`;s.textContent=b.text;tl.appendChild(s)})}
  else if(S.pdf){const pg=await S.pdf.getPage(n),v1=pg.getViewport({scale:1});S.scale=Math.max(.3,($('scroll').clientWidth-30)/v1.width)*S.zoom;const vp=pg.getViewport({scale:S.scale});wrap.style.display='block';wrap.style.width=vp.width+'px';wrap.style.height=vp.height+'px';const tc=document.createElement('canvas');tc.width=vp.width*dpr;tc.height=vp.height*dpr;await pg.render({canvasContext:tc.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise;if(tok!==S.tok)return;cv.width=tc.width;cv.height=tc.height;cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';cv.getContext('2d').drawImage(tc,0,0);tl.innerHTML='';tl.style.setProperty('--scale-factor',vp.scale);try{pdfjsLib.renderTextLayer({textContentSource:await pg.getTextContent(),container:tl,viewport:vp,textDivs:[]})}catch(e){}}
  $('pNum').value=n;$('pTot').textContent='/ '+tot;$('zVal').textContent=Math.round(S.zoom*100)+'%';draw();
 }
@@ -1757,7 +1951,7 @@ $('wrap').addEventListener('pointerup',async e=>{
 });
 $('docView').addEventListener('click',e=>{const el=e.target.closest('[data-b]');if(!el||!S.doc)return;document.querySelectorAll('#docView .hl-on').forEach(x=>x.classList.remove('hl-on'));el.classList.add('hl-on');openTarget({title:'Word Section',page:1,steps:[{text:el.textContent,say:el.textContent}]})});
 
-<!-- PART 7 OF 10 -->
+// PART 7 OF 10
 const LIB=[];let LIBACT=-1,LIBID=0,CID=0;const KB={chunks:[],df:{},N:0,avg:1};
 const toks=s=>(String(s||'').toLowerCase().match(/[a-z][a-z0-9]+/g)||[]).filter(w=>!STOP.has(w)).map(w=>w.replace(/(ing|ed|ly|es|s)$/,''));
 function kbRebuild(){KB.chunks=[];LIB.forEach(e=>(e.chunks||[]).forEach(c=>KB.chunks.push(c)));KB.df={};let tot=0;KB.chunks.forEach(c=>{tot+=c.len;c.tf.forEach((v,t)=>{KB.df[t]=(KB.df[t]||0)+1})});KB.N=KB.chunks.length||1;KB.avg=tot/KB.N||1}
@@ -1819,13 +2013,14 @@ function adaptiveRetrieve(q,sc,task){
  const qTerms=new Set(toks(q));arr.forEach(h=>{const txt=(h.c.text+' '+h.c.sec+' '+h.c.docTitle).toLowerCase();h.rerank=h.s+.8*h.coverage+(task.type==='compare'?task.names.reduce((n,x)=>n+(txt.includes(x.toLowerCase())?1.15:0),0):0)+(task.type==='figure'&&/figure|fig\.?/.test(txt)?1:0)+(task.type==='table'&&/table/.test(txt)?1:0)+(task.type==='equation'&&/equation|formula|\bEq\.?/.test(txt)?1:0)});
  return arr.sort((a,b)=>b.rerank-a.rerank).slice(0,task.complexity==='multi-hop'?18:12);
 }
-function libRegister(meta){const e={id:'d'+(++LIBID),name:meta.name,size:meta.size,kind:S.kind,pdf:S.pdf,pdfBytes:meta.pdfBytes||null,sourceBytes:meta.sourceBytes||null,imgDataUrls:meta.imgDataUrls||null,pages:S.pages,doc:S.doc,html:S.kind==='docx'?$('docView').innerHTML:'',page:1,title:S.doc.title||meta.name,customDecks:null,theme:'chalk'};e.chunks=kbChunksFor(e);LIB.push(e);LIBACT=LIB.length-1;kbRebuild();renderLib();StudioDB.save(e)}
+function libRegister(meta){const e={id:'d'+(++LIBID),name:meta.name,size:meta.size,kind:S.kind,pdf:S.pdf,pdfBytes:meta.pdfBytes||null,sourceBytes:meta.sourceBytes||null,imgDataUrls:meta.imgDataUrls||null,pptxSlideRenders:S.kind==='pptx'?S.pptxSlideRenders:null,pptxPages:S.pptxPages||0,pages:S.pages,doc:S.doc,html:S.kind==='docx'?$('docView').innerHTML:'',page:1,title:S.doc.title||meta.name,customDecks:null,theme:'chalk'};e.chunks=kbChunksFor(e);LIB.push(e);LIBACT=LIB.length-1;kbRebuild();renderLib();StudioDB.save(e)}
 function renderLib(){const b=$('libBar');if(!LIB.length){b.className='';b.innerHTML='';return}b.className='on';b.innerHTML='<b style="color:var(--acc-hover)">📚 Library ('+LIB.length+')</b>'+LIB.map((e,i)=>'<span class="libchip'+(i===LIBACT?' act':'')+'" onclick="activateDoc('+i+')">'+esc(shortenLabel(e.title,34))+' <button onclick="event.stopPropagation();removeDoc('+i+')">✕</button></span>').join('')}
 async function activateDoc(i,force,keepSpeech=false){
   const e=LIB[i];if(!e||(!force&&LIBACT===i))return;
   if(!keepSpeech)stopSpeech();
   LIBACT=i;S.pages=e.pages;S.doc=e.doc;S.pdf=e.pdf;S.imgPages={};
-  if(e.kind==='images'){setKind('images');(e.imgDataUrls||[]).forEach((src,k)=>{const P=e.pages[k+1]||{W:1200,H:1600};S.imgPages[k+1]={src,W:P.W,H:P.H,img:null}})}
+  if(e.kind==='pptx'){S.pptxSlideRenders=e.pptxSlideRenders||{};S.pptxPages=e.pptxPages||Object.keys(e.pages||{}).length||1;setKind('pptx')}
+  else if(e.kind==='images'){setKind('images');(e.imgDataUrls||[]).forEach((src,k)=>{const P=e.pages[k+1]||{W:1200,H:1600};S.imgPages[k+1]={src,W:P.W,H:P.H,img:null}})}
   else if(e.kind==='docx'){setKind('docx');$('docView').innerHTML=e.html}
   else{if(!e.pdf&&e.pdfBytes){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';e.pdf=await pdfjsLib.getDocument({data:e.pdfBytes.slice(0),verbosity:0}).promise;S.pdf=e.pdf}setKind('pdf')}
   finalizeUI(e.title);if(e.kind!=='docx')await showPage(e.page||1);renderLib();
@@ -1833,12 +2028,29 @@ async function activateDoc(i,force,keepSpeech=false){
 async function removeDoc(i){const e=LIB[i];if(!e)return;LIB.splice(i,1);StudioDB.del(e.id);kbRebuild();if(!LIB.length){LIBACT=-1;resetUI();renderLib()}else await activateDoc(Math.min(i,LIB.length-1),true)}
 function clearDoc(){if(LIBACT>=0)removeDoc(LIBACT);else resetUI()}
 function clearAllDocs(){LIB.length=0;LIBACT=-1;StudioDB.clear();kbRebuild();resetUI();renderLib()}
-function finalizeUI(t){$('title').value=t;S.doc.title=t;$('hdrCourse').textContent=shortenLabel(t,55);$('empty').style.display='none';const secs=(S.doc.sections||[]).map((s,idx)=>'<button class="chip" onclick="jumpSec('+idx+')">'+esc(shortenLabel(s.name,26))+'</button>').join(''),figs=(S.doc.figs||[]).map((f,idx)=>'<button class="chip" onclick="jumpMedia(\'figs\','+idx+')">📈 Fig '+esc(f.n)+'</button>').join(''),tabs=(S.doc.tabs||[]).map((tb,idx)=>'<button class="chip" onclick="jumpMedia(\'tabs\','+idx+')">📊 Table '+esc(tb.n)+'</button>').join('');$('nav').innerHTML=(secs+figs+tabs)||'<span class="note">Document ready</span>';setStatus(totalPages()+'p · '+(S.doc.figs?.length||0)+' fig · '+(S.doc.tabs?.length||0)+' tab · '+(S.doc.eqs?.length||0)+' eq');$('bTitle').textContent='Document Loaded: '+t;$('bStep').innerHTML='<div class="sbody">Document extracted. Click <b>📖 Read PDF</b> (works offline in browser, no AI needed) or <b>🎓 AI Teaching</b> to generate slides and start the classroom.</div>';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=false});if($('q'))$('q').placeholder='Ask questions grounded in your uploaded document…'}
+function finalizeUI(t){
+ $('title').value=t;S.doc.title=t;$('hdrCourse').textContent=shortenLabel(t,55);$('empty').style.display='none';
+ const secs=(S.doc.sections||[]).map((s,idx)=>'<button class="chip" onclick="jumpSec('+idx+')">'+esc(shortenLabel(s.name,26))+'</button>').join('');
+ const figs=(S.doc.figs||[]).map((f,idx)=>'<button class="chip" onclick="jumpMedia(\'figs\','+idx+')">📈 Fig '+esc(f.n)+'</button>').join('');
+ const tabs=(S.doc.tabs||[]).map((tb,idx)=>'<button class="chip" onclick="jumpMedia(\'tabs\','+idx+')">📊 Table '+esc(tb.n)+'</button>').join('');
+ $('nav').innerHTML=(secs+figs+tabs)||'<span class="note">Document ready</span>';
+ setStatus(totalPages()+'p · '+(S.doc.figs?.length||0)+' fig · '+(S.doc.tabs?.length||0)+' tab · '+(S.doc.eqs?.length||0)+' eq');
+ if(S.kind==='pptx'){
+  $('bTitle').textContent='Original Presentation Loaded: '+t;
+  $('bStep').innerHTML='<div class="sbody"><b>'+totalPages()+' original slides</b> preserved on the viewer.<br>Click <b>🧪 Prepare Lecture</b> or <b>🎓 Start AI Teaching</b> to generate natural slide-by-slide explanations and semantic pointer targeting (without replacing your original slides).</div>';
+ }else{
+  $('bTitle').textContent='Document Loaded: '+t;
+  $('bStep').innerHTML='<div class="sbody">Original document ready on the viewer.<br>Choose <b>📖 Read Document</b> (offline browser reader + word pointer) or <b>🧪 Prepare Lecture / 🎓 Start AI Teaching</b> to generate structured slides &amp; continuous teaching.</div>';
+ }
+ ['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=false});
+ if($('q'))$('q').placeholder='Ask questions grounded in your uploaded document…';
+}
 async function jumpSec(idx){const s=S.doc.sections[idx];if(!s)return;await showPage(s.page);openTarget(await buildStepsForBlock(s.block||{type:'heading',text:s.name,page:s.page,x:20,y:40,w:200,h:20}))}
 async function jumpMedia(k,idx){const b=S.doc[k][idx];if(!b)return;await showPage(b.page);openTarget(await buildStepsForBlock(b))}
 async function startBasicPdfReading(){
   if(!S.doc)return toast('Please upload a PDF or document first.');
   if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
+  ngArmSpeech();
   primeSpeech();
   const bs=(S.pages[S.page]?.blocks)||[];
   const first=bs.find(x=>x.type!=='note'&&x.type!=='eqnum'&&((x.text||'').trim().length>=4||x.eq))||bs[0];
@@ -1851,7 +2063,7 @@ async function startBasicPdfReading(){
     openTarget({title:S.doc.title||'Document Reading',page:S.page||1,steps:[{text:'Ready to read this document.',say:'Ready to read this document.'}]});
   }
 }
-function resetUI(){stopSpeech();ocExit();stClose();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();S.pdf=null;S.doc=null;S.lesson=null;$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ANNA GARRF AI · CLASSROOM READY';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-size:clamp(15px,1.3vw,18px)"><div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div><div style="font-size:.86em;color:#e2e8f0;line-height:1.55">Upload a <b>PDF</b>, <b>PowerPoint (.pptx)</b>, or <b>Word (.docx)</b> file above to generate structured slides and start teaching.</div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true})}
+function resetUI(){stopSpeech();ocExit();stClose();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ANNA GARRF AI · CLASSROOM READY';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-size:clamp(15px,1.3vw,18px)"><div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div><div style="font-size:.86em;color:#e2e8f0;line-height:1.55">Upload a <b>PDF</b>, <b>PowerPoint (.pptx)</b>, or <b>Word (.docx)</b> file above to read or begin intelligent classroom teaching.</div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true})}
 
 // ============================================================
 // BEST ONLINE AI MODELS + NON-VERBATIM ENRICHMENT ENGINE
@@ -2124,7 +2336,7 @@ taskDescription:task + '\n\n' + mathRules
   return s._stylePromise;
 }
 
-<!-- PART 8 OF 10 -->
+// PART 8 OF 10
 // ============================================================
 // NATURAL VOICE ENGINE + WORD-BY-WORD TRACKING + DOUBT AI
 // ============================================================
@@ -2133,8 +2345,22 @@ const FEM=/(neerja|heera|veena|swara|kalpana|aditi|raveena|priya|aria|jenny|mich
 const MAL=/(prabhat|ravi|ravi|rishi|hemant|madhur|neel|arjun|wayne|guy|davis|david|mark|ryan|thomas|george|james|alfred|daniel|oliver|arthur|alex|tom\b|evan|fred|aaron|gordon|brian|matthew|joey|justin|male\b|man\b|google uk english male)/i;
 const LANGS={IN:['en-IN'],SG:['en-SG'],US:['en-US'],GB:['en-GB']},FALL={IN:['en-GB','en-AU','en-US'],SG:['en-IN','en-GB','en-AU','en-US'],US:['en-GB'],GB:['en-AU','en-US']};
 
+window.__NG_SPEECH_ARMED=false;
+window.ngArmSpeech=function(){window.__NG_SPEECH_ARMED=true};
+window.ngCanSpeakNow=function(){
+  const gate=$('pwGate');
+  return Boolean(window.__NG_SPEECH_ARMED&&(!gate||gate.classList.contains('ok')));
+};
+try{
+  localStorage.removeItem('garrf_anna_series_custom_deck');
+  localStorage.removeItem('garrf_anna_visual_edits');
+}catch(e){}
+window.addEventListener('DOMContentLoaded',()=>{try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}});
+window.addEventListener('beforeunload',()=>{try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}});
+
 function primeSpeech(){
   try{
+    if(!window.ngCanSpeakNow())return;
     if('speechSynthesis' in window){
       const u=new SpeechSynthesisUtterance(' ');
       u.volume=0.01;u.rate=2;
@@ -2176,7 +2402,22 @@ function loadVoices(){
   $('voice').innerHTML=list.map(v=>'<option value="'+voices.indexOf(v)+'">'+esc(v.name.replace(/^Microsoft |^Google /,'')+' ('+v.lang+')')+'</option>').join('')||'<option value="-1">Default</option>';
 }
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,600)}
-$('accent').onchange=$('gender').onchange=()=>{loadVoices();try{localStorage.setItem('garrfVoice_v55',JSON.stringify({a:$('accent').value,g:$('gender').value}))}catch(e){}};
+$('accent').onchange=$('gender').onchange=()=>{stopSpeech();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();loadVoices();try{localStorage.setItem('garrfVoice_v55',JSON.stringify({a:$('accent').value,g:$('gender').value}))}catch(e){}};
+if($('voice'))$('voice').onchange=()=>{stopSpeech();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio()};
+if($('rate'))$('rate').oninput=()=>{if($('rateVal'))$('rateVal').textContent=Number($('rate').value||1).toFixed(2)+'x'};
+if($('useNeuralLive')){
+ const neuralSupported=typeof AudioContext!=='undefined'&&typeof WebAssembly!=='undefined';
+ if(!neuralSupported){$('useNeuralLive').disabled=true;$('useNeuralLive').parentElement.title='Neural Kokoro voice requires WebAssembly + Web Audio support in browser'}
+ $('useNeuralLive').onchange=()=>{
+  stopSpeech();
+  if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
+  if($('useNeuralLive').checked&&typeof window.getKokoro!=='function'){
+   $('vstat').textContent='Neural engine will load browser WASM when available (else standard browser voice)';
+  }else if($('vstat')){
+   $('vstat').textContent=$('useNeuralLive').checked?'🎙 Kokoro-82M Neural Voice active':'Standard browser voice active';
+  }
+ };
+}
 const spoken=t=>cleanText(t,true).replace(/\.{2,}|…/g,'').replace(/\$\$?([^$]+)\$\$?/g,'$1').replace(/[α-ωΑ-Ω]/g,c=>' '+(GRN[c]||'')+' ').replace(/\b([A-Z][a-z]+)\s+et al\.?/g,'$1 and colleagues').replace(/\be\.g\.,?/gi,'for example,').replace(/\bi\.e\.,?/gi,'that is,').replace(/\bFigs?\.\s*/g,'Figure ').replace(/\bEqs?\.\s*/g,'Equation ').replace(/\bvs\.?/gi,'versus').replace(/\bcf\.\s*/g,'compare ').replace(/\betc\./g,'etcetera').replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ').replace(/×/g,' times ').replace(/≈/g,' approximately ').replace(/%/g,' percent').replace(/→/g,' leads to ').replace(/\s*[–—]\s*/g,', ').replace(/\s+/g,' ').trim();
 
 function stopSpeech(){
@@ -2201,6 +2442,7 @@ function trackWordsInContainer(containerSelector,inClass,wordIndex){
 }
 
 async function speakPhrases(text,onDone,onPhrase,trackCfg){
+ if(!window.ngCanSpeakNow()){stopSpeech();return}
  const clean=spoken(text);if(!clean){setTimeout(()=>onDone&&onDone(),1500);return}
  stopSpeech();const tok=++speakTok;
  const setTalk=on=>{const st=$('ocTeacherStage');if(st&&(st.classList.contains('walk-in')||st.classList.contains('offscreen')))return;setTeacherState(on?'talking':'idle')};
@@ -2281,21 +2523,23 @@ function renderStep(){
   },null,{sel:'#bStep li.active-step',inClass:false});
  }
 }
-$('bTest').onclick=()=>{primeSpeech();setTeacherPose('open');speakPhrases('Hello, I am Professor Garrf Anna. Welcome to our AI enriched Green Board classroom.')};
+$('bTest').onclick=()=>{ngArmSpeech();primeSpeech();setTeacherPose('open');speakPhrases('Hello, I am Professor Garrf Anna. Welcome to our AI enriched Green Board classroom.')};
 $('bPrev').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx>0){S.lesson.idx--;renderStep()}};
 $('bNext').onclick=async()=>{
  if(!S.doc)return toast('Upload a PDF, Word, or PPTX document first.');
+ ngArmSpeech();
  if(S.paused||(typeof liveAudio!=='undefined'&&liveAudio&&liveAudio.paused)||('speechSynthesis'in window&&speechSynthesis.paused)){$('bPause').click();return;}
  await advancePreStep(true);
 };
 $('autoRead').onchange=()=>{
  if($('autoRead').checked){
+  ngArmSpeech();
   if(S.lesson&&!S.paused&&(!('speechSynthesis'in window)||!speechSynthesis.speaking))renderStep();
  }else{
   S.stepTok++;
  }
 };
-$('bRep').onclick=()=>{if(S.lesson){S.paused=false;if($('bPause'))$('bPause').textContent='⏸ Pause';const L=S.lesson;speakPhrases(L.steps[L.idx].say||L.steps[L.idx].text,null,null,{sel:'#bStep li.active-step',inClass:false})}else if(S.doc)startBasicPdfReading();else toast('Upload a document first.')};
+$('bRep').onclick=()=>{ngArmSpeech();if(S.lesson){S.paused=false;if($('bPause'))$('bPause').textContent='⏸ Pause';const L=S.lesson;speakPhrases(L.steps[L.idx].say||L.steps[L.idx].text,null,null,{sel:'#bStep li.active-step',inClass:false})}else if(S.doc)startBasicPdfReading();else toast('Upload a document first.')};
 $('bSay').onclick=$('bRep').onclick;$('bStop').onclick=stopSpeech;
 if($('ngReadPdfBtn'))$('ngReadPdfBtn').onclick=startBasicPdfReading;
 $('bPause').onclick=()=>{
@@ -2306,6 +2550,7 @@ $('bPause').onclick=()=>{
   else if('speechSynthesis'in window&&speechSynthesis.speaking)speechSynthesis.pause();
   $('bPause').textContent='▶ Resume';$('vstat').textContent='⏸ Paused';
  }else{
+  ngArmSpeech();
   S.paused=false;setTeacherPose('teach');$('bPause').textContent='⏸ Pause';
   if(liveAudio&&liveAudio.paused){liveAudio.play();setTeacherState('talking');$('vstat').textContent='🔊 Speaking…';}
   else if('speechSynthesis'in window&&speechSynthesis.paused){speechSynthesis.resume();setTeacherState('talking');$('vstat').textContent='🔊 Speaking…';}
@@ -2451,7 +2696,7 @@ function evidenceGapMessage(audit){
 }
 
 async function answerQuestion(q,inClass){
- q=q.trim();if(!q)return;primeSpeech();const wasAuto=$('ocAutoPlay').checked;stopSpeech();
+ q=q.trim();if(!q)return;ngArmSpeech();primeSpeech();const wasAuto=$('ocAutoPlay').checked;stopSpeech();
  const task=classifyQuestion(q);
  const sc=(!inClass&&$('scope').value==='cur'&&LIBACT>=0)?new Set([LIB[LIBACT].id]):null;
  const hits=adaptiveRetrieve(q,sc,task);
@@ -2598,7 +2843,7 @@ function setupMic(btnId,inClass){
 }
 setupMic('bMic',false);setupMic('ocMic',true);
 
-<!-- PART 9 OF 10 -->
+// PART 9 OF 10
 // ============================================================
 // LIVE CLASSROOM ENGINE (INSTANT LOAD + NON-VERBATIM AI PREFETCH)
 // ============================================================
@@ -2710,86 +2955,33 @@ function buildClassSlides(mode){
 
 const OC={slides:[],idx:0,page:1,zoom:1,mode:'ug',indianStyle:true,enrichMode:'rich',targetMinutes:45,startTime:0,timerInt:null,run:0,slideTok:0,pgTok:0,advT:null,entryT:null,paused:false,tool:'none',magOn:false,showSrc:false};
 
-/* ANNA RESEARCH SERIES — source-led lecture deck built from the user's earlier ASCE PDF.
-   Source: Annamdas & Soh (2008), Journal of Aerospace Engineering, 21(1), pp. 35–44. */
-const ANNA_SERIES_DECK=[
- {kind:'welcome',_styled:true,title:'Anna Research Series: 3D PZT–Structure Interaction',meta:'ASCE Journal of Aerospace Engineering · 2008 · pp. 35–44',page:1,
-  bullets:['Research focus: a three-dimensional electromechanical model for multiple piezoceramic (PZT) transducers bonded to a host structure.','The paper considers the influence of transducer mass rather than treating each PZT patch as massless.','The proposed model is intended for structural health monitoring across aerospace, civil, and mechanical systems.'],
-  insight:'We will follow the paper in research order: motivation, model assumptions, electromechanical response, numerical analysis, and experimental verification.',
-  tip:'Keep the distinction clear: EMI is the interrogation method; SHM is the structural-health application.',
-  narration:'Welcome to the Anna Research Series. We will study the 2008 ASCE paper on three-dimensional interaction between multiple piezoceramic transducers and a host structure. Every technical point in this series is tied to the uploaded paper.'},
- {kind:'topic',_styled:true,title:'1 · Why EMI is useful for SHM',meta:'Source: Introduction · p. 35',page:1,
-  bullets:['A surface-bonded PZT transducer can act as both actuator and sensor in electromechanical impedance monitoring.','A one-dimensional voltage input interrogates the host structure over a selected frequency range.','The resulting electromechanical admittance signature depends on host stiffness, mass, and damping, as well as PZT geometry and orientation.','Changes in the signature can indicate a change in structural condition.'],
-  insight:'The signature is not a direct photograph of damage. It is a measured response whose changes must be interpreted against a suitable baseline and test conditions.',
-  tip:'Ask: which physical properties of the host structure influence the admittance signature?',
-  narration:'The paper begins with electromechanical impedance monitoring. A bonded PZT is electrically excited, and its response is used to interrogate the local host structure. Changes in the admittance signature can indicate a change in structural integrity.'},
- {kind:'topic',_styled:true,title:'2 · The research gap',meta:'Source: Introduction · p. 35',page:1,
-  bullets:['Earlier single-PZT interaction models commonly neglected the transducer mass.','Several earlier models also imposed restrictions on PZT shape, size, or material isotropy.','A multiple-PZT model that included transducer mass had been proposed, but the paper describes that model as limited to two dimensions.','The research objective is to formulate and experimentally verify a more general three-dimensional multiple-PZT interaction model.'],
-  insight:'The model should represent attached sensors as physical components of the structure, not as weightless idealizations.',
-  tip:'Research gap = neglected PZT mass + limitations in dimensionality and assumed transducer properties.',
-  narration:'The authors identify a modelling gap. Earlier single-transducer models often ignored PZT mass and imposed restrictions. A multiple-transducer model existed, but it was two-dimensional. This paper addresses those limitations with a three-dimensional formulation.'},
- {kind:'topic',_styled:true,title:'3 · What the proposed model adds',meta:'Source: Abstract and Introduction · pp. 35–36',page:2,
-  bullets:['The model represents multiple PZT transducers interacting with the host structure in three dimensions.','It accounts for the mass influence of the attached transducers.','The transducers are subjected to parallel one-dimensional sinusoidal voltage excitation.','The formulation is presented without restricting the host boundary condition or the PZT shape, size, and electrical isotropy.'],
-  insight:'“Three-dimensional” refers to the modelled electromechanical interaction and actuation components; it does not mean every experimental specimen is a 3D solid block.',
-  tip:'Distinguish the authors’ stated model scope from the specific validation specimen.',
-  narration:'The proposed model extends the multiple-PZT interaction problem into three dimensions and includes the mass influence of the transducers. The paper also states that the formulation is not restricted to a particular host boundary condition or PZT geometry and electrical isotropy.'},
- {kind:'topic',_styled:true,title:'4 · Physical interaction and governing fields',meta:'Source: Model formulation · pp. 36–40',page:2,
-  bullets:['The formulation considers displacement components along the X, Y, and Z directions.','Normal stresses and shear stresses act in the three-dimensional host–transducer interaction.','The derivation includes inertia associated with the PZT transducer mass.','The paper combines analytical, semi-analytical, and numerical steps to obtain the model quantities.'],
-  insight:'An attached transducer participates in the coupled response. Its mass and directional deformation can influence the measured electrical response.',
-  tip:'Track the coordinate directions and distinguish normal stress from shear stress when reading the equations.',
-  narration:'The model is formulated in three coordinate directions. It accounts for displacement, normal and shear stresses, and inertia. The authors use a combination of analytical, semi-analytical, and numerical procedures in the derivation.'},
- {kind:'topic',_styled:true,title:'5 · From mechanical response to electrical admittance',meta:'Source: Admittance Formulation · pp. 41–43',page:7,
-  bullets:['The paper derives the electric charge response of each PZT transducer from the coupled electromechanical formulation.','Electrical admittance is defined as the ratio of electric current to applied voltage.','For multiple transducers, the overall admittance is assembled from the individual transducer contributions.','The predicted admittance signatures provide the basis for comparison with measured signatures.'],
-  insight:'The key bridge is electromechanical coupling: mechanical interaction affects the electrical response measured at the transducer terminals.',
-  tip:'Keep charge, current, voltage, impedance, and admittance distinct.',
-  narration:'The paper connects the mechanical model to the electrical measurement. It derives charge and current contributions for each PZT and defines admittance as current divided by voltage. Contributions from multiple transducers are combined.'},
- {kind:'topic',_styled:true,title:'6 · Modal analysis and PZT mass influence',meta:'Source: Modal Analysis · p. 43',page:9,
-  bullets:['The authors perform modal analysis to examine the influence of added PZT mass.','Three transducer-to-host weight ratios are considered: 0.33%, 0.67%, and 1.00%.','The reported modal frequencies differ across the cases as the attached transducer mass changes.','This analysis checks whether the added transducer mass can influence the host structure’s modal response.'],
-  insight:'The mass ratio is a modelling parameter in the paper, not a universal threshold for deciding whether a sensor is negligible.',
-  tip:'Explain why sensor attachment can change the very structure being monitored.',
-  narration:'The authors examine three PZT-to-host weight ratios: zero point three three, zero point six seven, and one percent. Their modal analysis shows differences in modal frequencies across these cases, highlighting the influence of attached transducer mass.'},
- {kind:'topic',_styled:true,title:'7 · Experimental verification',meta:'Source: Experimental Results and Discussion · pp. 43–44',page:9,
-  bullets:['The model is compared with experiments using a laboratory-sized aluminium plate specimen longer than one metre.','The PZT transducers used in the reported cases have dimensions of 10 × 10 × 0.3 mm.','The transducers are excited in parallel using sinusoidal voltage and the response is measured with an impedance analyser.','The paper reports reasonable agreement between predicted and experimental signatures over the considered frequency range up to 30 kHz.'],
-  insight:'The paper cautions that results depend on suitable mesh size and appropriate boundary-condition modelling; ideal free–free support may not be perfectly achieved in practice.',
-  tip:'When evaluating validation, report specimen, sensor dimensions, excitation, measurement instrument, and frequency range.',
-  narration:'The authors validate the model with a laboratory aluminium plate and multiple surface-bonded PZT transducers. They compare predicted and measured signatures and report reasonable agreement over the considered range up to thirty kilohertz.'},
- {kind:'topic',_styled:true,title:'8 · Conclusions and research takeaways',meta:'Source: Conclusions · p. 44',page:10,
-  bullets:['The paper presents a multiple-PZT structure interaction model that includes three-dimensional actuation and transducer mass.','The formulation is presented as applicable to different host boundary conditions and a range of PZT shapes, sizes, and electrical properties.','The experimental comparisons support the model for the cases investigated by the authors.','The authors identify mesh selection and boundary-condition representation as important to prediction accuracy.'],
-  insight:'A strong research conclusion states both what was demonstrated and what still controls model accuracy. Do not generalize beyond tested cases without additional validation.',
-  tip:'Separate the paper’s demonstrated validation from its broader statement of expected applicability.',
-  narration:'The authors conclude that their model offers a general three-dimensional framework for multiple PZT transducers and includes transducer mass. They also emphasize that numerical accuracy depends on suitable mesh size and boundary-condition modelling.'},
- {kind:'end',_styled:true,title:'Research Discussion · Your Turn',meta:'Anna Research Series · Source-based review',page:10,
-  bullets:['Which limitation of earlier EMI models motivated this work?','Why can the mass of multiple PZT transducers influence modal response?','How does the model connect mechanical interaction to electrical admittance?','What evidence supports the model, and what conditions affect prediction accuracy?'],
-  insight:'Prof. Anna is ready for live questions. Ask by voice or type; answers should distinguish the paper’s evidence from general engineering explanation.',
-  tip:'A good research discussion challenges assumptions, evidence, and limits—not just the equations.',
-  narration:'We have completed the paper-led series. Now ask your research questions. I will refer to the paper’s evidence and clearly tell you when the paper does not provide enough information.'}
-];
+const ANNA_SERIES_DECK=[];
 async function startAnnaSeries(){
- primeSpeech();stopSpeech();pendingClassMode='pg';
- OC.mode='pg';OC.indianStyle=true;OC.enrichMode='strict';OC.targetMinutes=30;OC.startTime=Date.now();
- let savedAnnaDeck=null;try{savedAnnaDeck=JSON.parse(localStorage.getItem('garrf_anna_series_custom_deck')||'null')}catch(e){}
- OC.slides=Array.isArray(savedAnnaDeck)&&savedAnnaDeck.length?savedAnnaDeck.map(x=>({...x,bullets:[...(x.bullets||[])]})):ANNA_SERIES_DECK.map(x=>({...x,bullets:[...(x.bullets||[])]}));
- OC.idx=0;OC.paused=false;OC.showSrc=false;
- $('ocMain').classList.add('no-src');$('ocSourceBtn').textContent='📄 Show Source';
- $('ocOverlay').classList.remove('max');$('ocMaxBtn').textContent='⛶';$('ocPause').textContent='⏸ Pause';
- $('ocAutoPlay').checked=false;ocSyncAutoUI();ocSyncDocSel();
- $('ocPaperTitle').textContent='Anna Research Series · Multiple PZT–Structure Interaction';
- $('ocPaperMeta').textContent='PG / Research level · 2008 ASCE paper · 10 slides · source-led, no unsupported claims';
- const sb=$('ocStyleBadge');sb.className='indian';sb.textContent='🇮🇳 Indian Classroom Style';
- $('ocModelUsedBadge').textContent='📖 PDF Source-led';
- $('ocOverlay').classList.add('on');startClassTimer();triggerTeacherEntrance();
- const tok=++OC.slideTok;await ocRenderSlide();
- if(tok===OC.slideTok){clearTimeout(OC.entryT);OC.entryT=setTimeout(()=>{if(tok===OC.slideTok)ocSpeak()},1200)}
+ if(!S.doc||!LIB.length){toast('Upload a PDF or PowerPoint document first.');return;}
+ pendingClassMode='pg';
+ await startTimedClass(30,false);
 }
-
 
 async function startTimedClass(minutes,scopeAll){
   try{
+    ngArmSpeech();
     primeSpeech();
     const indian=document.querySelector('input[name="indianStyle"]:checked')?.value!=='no';
     const enrichMode=document.querySelector('input[name="enrichMode"]:checked')?.value||'rich';
     if($('timePlanDlg').open)$('timePlanDlg').close();
     stopSpeech();
+    if($('ngLevelSelect'))$('ngLevelSelect').value=pendingClassMode||'ug';
+    const st=window.AnnaNextGenBridge?.getState?.();
+    if(st&&st.activeDocId&&typeof window.ngPrepareAndStart==='function'){
+      await window.ngPrepareAndStart({
+        level:pendingClassMode||'ug',
+        style:indian?'indian':'international',
+        depth:enrichMode==='strict'?'summary':'standard',
+        duration:minutes||20,
+        autoStart:true
+      });
+      return;
+    }
     OC.mode=pendingClassMode;OC.indianStyle=indian;OC.enrichMode=enrichMode;OC.targetMinutes=minutes;OC.startTime=Date.now();
     OC.slides=buildLogicalDeck(pendingClassMode,minutes,scopeAll);
     if(!OC.slides.length){toast('No slides could be generated from this file.');return}
@@ -2838,7 +3030,8 @@ async function ocRenderPage(n){
  dv.style.display='none';wrap.style.display='inline-block';
  const sideW=Math.max(240,($('ocPdfSide').clientWidth||420)-28),dpr=window.devicePixelRatio||1;
  try{
-  if(S.kind==='images'){const im=await getImgEl(n);if(!im||tok!==OC.pgTok)return;const P=S.pages[n]||{W:im.naturalWidth,H:im.naturalHeight},fit=sideW/P.W,cssW=Math.round(P.W*fit*OC.zoom),cssH=Math.round(P.H*fit*OC.zoom);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)}
+  if(S.kind==='pptx'){const src=S.pptxSlideRenders?.[n];if(src){const im=await new Promise((res,rej)=>{const x=new Image();x.onload=()=>res(x);x.onerror=rej;x.src=src}).catch(()=>null);if(!im||tok!==OC.pgTok)return;const nw=im.naturalWidth||960,nh=im.naturalHeight||540,fit=sideW/nw,cssW=Math.round(nw*fit*OC.zoom),cssH=Math.round(nh*fit*OC.zoom);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)}}
+  else if(S.kind==='images'){const im=await getImgEl(n);if(!im||tok!==OC.pgTok)return;const P=S.pages[n]||{W:im.naturalWidth,H:im.naturalHeight},fit=sideW/P.W,cssW=Math.round(P.W*fit*OC.zoom),cssH=Math.round(P.H*fit*OC.zoom);cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)}
   else if(S.pdf){const pg=await S.pdf.getPage(n);if(tok!==OC.pgTok)return;const b=pg.getViewport({scale:1}),fit=sideW/b.width,vp=pg.getViewport({scale:Math.min(5,fit*OC.zoom*dpr)}),tc=document.createElement('canvas');tc.width=vp.width;tc.height=vp.height;const tx=tc.getContext('2d');tx.fillStyle='#fff';tx.fillRect(0,0,tc.width,tc.height);await pg.render({canvasContext:tx,viewport:vp}).promise;if(tok!==OC.pgTok)return;const cssW=Math.round(b.width*fit*OC.zoom),cssH=Math.round(b.height*fit*OC.zoom);cv.width=tc.width;cv.height=tc.height;cv.style.width=cssW+'px';cv.style.height=cssH+'px';cv.getContext('2d').drawImage(tc,0,0)}
  }catch(e){}
 }
@@ -2929,11 +3122,10 @@ function ocApplyCorrections(){
 async function ocSaveCorrectedPresentation(){
  ocApplyCorrections();
  const deckCopy=OC.slides.map(x=>({...x,bullets:[...(x.bullets||[])]}));
- try{localStorage.setItem('garrf_anna_series_custom_deck',JSON.stringify(deckCopy));}catch(err){$('ocCorrectionStatus').textContent='Browser storage is full or unavailable. Export the corrected deck before closing.';toast('Could not save Anna Series locally.');return}
  const e=LIBACT>=0?LIB[LIBACT]:null;
  if(e){e.customDecks=e.customDecks||{};e.customDecks[OC.mode]=deckCopy;try{await StudioDB.save(e)}catch(err){console.warn('Course library save failed',err)}}
- $('ocCorrectionStatus').textContent='Saved locally on this browser. Your corrected Anna Series will reopen from this device.';
- toast('Corrected presentation saved on this browser.');
+ $('ocCorrectionStatus').textContent=e?'Saved for this active course document on this browser.':'Corrections applied to current classroom session.';
+ toast(e?'Corrected presentation saved for current document.':'Corrections applied to active session.');
 }
 
 function currentBoardSlide(){return OC&&OC.slides&&OC.slides[OC.idx]?OC.slides[OC.idx]:null}
@@ -2957,8 +3149,9 @@ async function ocApplyVisualCorrection(){
 }
 async function ocSaveVisualCorrection(){
  await ocApplyVisualCorrection();
- try{localStorage.setItem('garrf_anna_visual_edits',JSON.stringify(OC.slides.map(x=>({...x,bullets:[...(x.bullets||[])]}))));toast('Visual corrections saved on this browser.')}
- catch(e){toast('Could not save visual edits. Please export the presentation.')}
+ const e=LIBACT>=0?LIB[LIBACT]:null;
+ if(e){e.customDecks=e.customDecks||{};e.customDecks[OC.mode]=OC.slides.map(x=>({...x,bullets:[...(x.bullets||[])]}));try{await StudioDB.save(e)}catch(err){}}
+ toast('Visual corrections applied.');
 }
 function openPreCorrection(){
  if(OC&&OC.slides?.length&&$('ocOverlay').classList.contains('on'))return ocOpenCorrections();
@@ -3021,12 +3214,13 @@ async function ocGoTo(targetIdx){
   await ocRenderSlide();
   if(tok===OC.slideTok)ocSpeak();
 }
-function ocNext(){if(OC.idx<OC.slides.length-1)ocGoTo(OC.idx+1)}
-function ocPrev(){if(OC.idx>0)ocGoTo(OC.idx-1)}
+function ocNext(){ngArmSpeech();if(OC.idx<OC.slides.length-1)ocGoTo(OC.idx+1)}
+function ocPrev(){ngArmSpeech();if(OC.idx>0)ocGoTo(OC.idx-1)}
 function ocExit(){clearInterval(OC.timerInt);stopSpeech();OC.slideTok++;$('ocToolsDrop').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('ocOverlay').classList.remove('on','max')}
 
 async function ocQuickAction(action){
  const s=OC.slides[OC.idx];if(!s)return;
+ ngArmSpeech();
  primeSpeech();
  const wasAuto=$('ocAutoPlay').checked;
  stopSpeech();
@@ -3061,10 +3255,10 @@ async function ocQuickAction(action){
 
 $('btnUG').onclick=()=>promptTimePlan('ug');
 $('btnPG').onclick=()=>promptTimePlan('pg');
-$('ocStart').onclick=()=>{primeSpeech();ocSpeak()};$('ocNext').onclick=ocNext;$('ocPrev').onclick=ocPrev;$('ocExit').onclick=ocExit;
-$('ocContinueBtn').onclick=()=>{if(OC.paused){$('ocPause').click();return}if(OC.idx<OC.slides.length-1)ocNext();else toast('End of lecture reached.')};
-$('ocAutoPlay').onchange=()=>{ocSyncAutoUI();if($('ocAutoPlay').checked){primeSpeech();OC.paused=false;$('ocPause').textContent='⏸ Pause';ocSpeak()}else{clearTimeout(OC.advT);$('ocStatus').textContent='Auto-Play off'}};
-$('ocPause').onclick=()=>{if(!OC.paused){OC.paused=true;clearTimeout(OC.advT);setTeacherPose('listen');if(liveAudio)liveAudio.pause();else if(speechSynthesis.speaking)speechSynthesis.pause();$('ocPause').textContent='▶ Resume';$('ocStatus').textContent='Paused'}else{OC.paused=false;$('ocPause').textContent='⏸ Pause';setTeacherPose('teach');if(liveAudio&&liveAudio.paused)liveAudio.play();else if(speechSynthesis.paused)speechSynthesis.resume();else ocSpeak()}};
+$('ocStart').onclick=()=>{ngArmSpeech();primeSpeech();ocSpeak()};$('ocNext').onclick=ocNext;$('ocPrev').onclick=ocPrev;$('ocExit').onclick=ocExit;
+$('ocContinueBtn').onclick=()=>{ngArmSpeech();if(OC.paused){$('ocPause').click();return}if(OC.idx<OC.slides.length-1)ocNext();else toast('End of lecture reached.')};
+$('ocAutoPlay').onchange=()=>{ocSyncAutoUI();if($('ocAutoPlay').checked){ngArmSpeech();primeSpeech();OC.paused=false;$('ocPause').textContent='⏸ Pause';ocSpeak()}else{clearTimeout(OC.advT);$('ocStatus').textContent='Auto-Play off'}};
+$('ocPause').onclick=()=>{if(!OC.paused){OC.paused=true;clearTimeout(OC.advT);setTeacherPose('listen');if(liveAudio)liveAudio.pause();else if(speechSynthesis.speaking)speechSynthesis.pause();$('ocPause').textContent='▶ Resume';$('ocStatus').textContent='Paused'}else{ngArmSpeech();OC.paused=false;$('ocPause').textContent='⏸ Pause';setTeacherPose('teach');if(liveAudio&&liveAudio.paused)liveAudio.play();else if(speechSynthesis.paused)speechSynthesis.resume();else ocSpeak()}};
 $('ocMaxBtn').onclick=()=>{const ov=$('ocOverlay'),on=ov.classList.toggle('max');$('ocMaxBtn').textContent=on?'🗗':'⛶';if(on&&ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('ocOverlay').classList.contains('max')){$('ocOverlay').classList.remove('max');$('ocMaxBtn').textContent='⛶';setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)}});
 $('ocSourceBtn').onclick=()=>{OC.showSrc=!OC.showSrc;$('ocMain').classList.toggle('no-src',!OC.showSrc);$('ocSourceBtn').textContent=OC.showSrc?'📄 Hide Source':'📄 Show Source';if(OC.showSrc)setTimeout(()=>ocRenderPage(OC.page),60)};
@@ -3088,7 +3282,7 @@ $('ocCanvasWrap').addEventListener('mouseleave',()=>$('ocLoupe').style.display='
 
 $('ocQGo').onclick=()=>{const q=$('ocQ').value.trim();if(q){$('ocQ').value='';answerQuestion(q,true)}};
 $('ocQ').onkeydown=e=>{if(e.key==='Enter'){const q=$('ocQ').value.trim();if(q){$('ocQ').value='';answerQuestion(q,true)}}};
-$('ocQAResume').onclick=()=>{stopSpeech();$('ocQA').classList.remove('on');setTeacherPose('teach');if($('ocQAResume').dataset.wasAuto==='1')$('ocAutoPlay').checked=true;ocSyncAutoUI();ocSpeak()};
+$('ocQAResume').onclick=()=>{ngArmSpeech();stopSpeech();$('ocQA').classList.remove('on');setTeacherPose('teach');if($('ocQAResume').dataset.wasAuto==='1')$('ocAutoPlay').checked=true;ocSyncAutoUI();ocSpeak()};
 $('ocNotesBtn').onclick=()=>{
   $('ocToolsDrop').classList.remove('on');
   if(!QA_HISTORY.length)return toast('No questions asked yet during this session.');
@@ -3096,7 +3290,7 @@ $('ocNotesBtn').onclick=()=>{
   dlBlob(new Blob([md],{type:'text/markdown'}),safeName(S.doc?.title)+'_QA_Notes.md');
 };
 
-<!-- PART 10 OF 10 -->
+// PART 10 OF 10
 // ============================================================
 // SLIDE STUDIO, MP4/HTML EXPORTERS, AI SETUP & RESTORE
 // ============================================================
@@ -3283,7 +3477,7 @@ async function handleIncomingFiles(files,source){
   try{
    setStatus((/\.pptx$/i.test(f.name)?'Reading presentation ':'Loading ')+f.name+'…');
    if(/\.pptx$/i.test(f.name)){
-    await loadPptxFile(f);finalizeUI(S.doc.title);
+    await loadPptxFile(f);finalizeUI(S.doc.title);await showPage(1);
     libRegister({name:f.name,size:f.size,sourceBytes:await f.arrayBuffer()});
     syncedDocs.push(f);
    }else if(/\.ppt$/i.test(f.name)){
@@ -3358,12 +3552,13 @@ if($('savePictureSetupBtn'))$('savePictureSetupBtn').onclick=()=>{
 if($('cfgTestBtn'))$('cfgTestBtn').onclick=async()=>{if($('cfgTestBtn').disabled)return;
   applyCfgInputs();
   if($('cfgTestOut'))$('cfgTestOut').textContent='Testing connection…';
-  const r=await callBestAI({mode:'test',level:'ug',indianStyle:true,enrichMode:'rich',slideTitle:'Connection Test',context:'Piezoelectric transducers convert mechanical strain into electrical charge.',taskDescription:'Reply with one short warm sentence confirming connection.'});
+  const r=await callBestAI({mode:'test',level:'ug',indianStyle:true,enrichMode:'rich',slideTitle:'Connection Test',context:'Connection verification check.',taskDescription:'Reply with one short warm sentence confirming connection.'});
   if($('cfgTestOut'))$('cfgTestOut').textContent=r?`✔ Connected via ${r.provider}`:'✖ No online AI responded (Local Teacher fallback active)';
 };
 
 $('btnFigs').onclick=()=>{
   if(!S.doc||!(S.doc.figs||[]).length)return toast('No figures detected');
+  ngArmSpeech();
   primeSpeech();
   OC.mode='ug';OC.enrichMode='rich';OC.indianStyle=true;
   OC.slides=S.doc.figs.map(f=>({kind:'fig',media:f,title:'Figure '+f.n,meta:'Page '+f.page,page:f.page,bullets:[plainify(cleanText(f.text,true))],tip:'Examine axes, trends, and physical meaning in Figure '+f.n+'.',narration:'Let us examine Figure '+f.n+'. '+plainify(cleanText(f.text,true)),rawContext:f.text}));
@@ -3375,6 +3570,7 @@ $('btnFigs').onclick=()=>{
 };
 $('btnTabs').onclick=()=>{
   if(!S.doc||!(S.doc.tabs||[]).length)return toast('No tables detected');
+  ngArmSpeech();
   primeSpeech();
   OC.mode='ug';OC.enrichMode='rich';OC.indianStyle=true;
   OC.slides=S.doc.tabs.map(t=>({kind:'tab',media:t,title:'Table '+t.n,meta:'Page '+t.page,page:t.page,bullets:[plainify(cleanText(t.text,true))],tip:'Compare dominant rows and parameter limits in Table '+t.n+'.',narration:'Let us inspect Table '+t.n+'. '+plainify(cleanText(t.text,true)),rawContext:t.text}));
@@ -3385,8 +3581,9 @@ $('btnTabs').onclick=()=>{
   ocRenderSlide().then(()=>{clearTimeout(OC.entryT);OC.entryT=setTimeout(ocSpeak,1450)});
 };
 
-(async function restore(){
+window.ngRestoreCachedDocs=async function(){
   const rows=await StudioDB.loadAll();if(!rows.length)return;
+  LIB.length=0;LIBACT=-1;
   rows.forEach(r=>{
     const n=+String(r.id).replace(/\D/g,'')||0;if(n>LIBID)LIBID=n;
     const e={id:r.id,name:r.name,size:r.size,kind:r.kind,pdf:null,pdfBytes:r.pdfBytes||null,sourceBytes:r.sourceBytes||null,imgDataUrls:r.imgDataUrls||null,pages:r.pages,doc:r.doc,html:r.html||'',page:r.page||1,title:r.title,customDecks:r.customDecks||null,theme:r.theme||'chalk'};
@@ -3394,6 +3591,25 @@ $('btnTabs').onclick=()=>{
   });
   kbRebuild();renderLib();
   if(LIB.length)await activateDoc(LIB.length-1,true);
+};
+window.ngClearCachedDocs=async function(){
+  await StudioDB.clear();
+  LIB.length=0;LIBACT=-1;
+  kbRebuild();resetUI();renderLib();
+  toast('Saved browser document cache cleared.');
+};
+
+(async function restore(){
+  stopSpeech();
+  const rows=await StudioDB.loadAll();
+  if(!rows.length)return;
+  const b=$('libBar');
+  if(b){
+    b.className='on';
+    b.innerHTML=`<span style="color:var(--ink-sec)">📦 ${rows.length} saved session file(s) found in browser storage</span>`+
+      `<button type="button" onclick="window.ngRestoreCachedDocs()">📂 Restore Previous Docs</button>`+
+      `<button type="button" class="warn" onclick="window.ngClearCachedDocs()">🗑 Clear Saved Cache</button>`;
+  }
 })();
 
 // ============================================================

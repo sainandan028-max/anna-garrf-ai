@@ -7,11 +7,10 @@ from urllib.parse import urlparse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-NEXTGEN_DIR = PROJECT_ROOT
-NANDU_DIR = PROJECT_ROOT
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
-ASSETS_DIR = PROJECT_ROOT / "assets"
+NEXTGEN_DIR = Path(__file__).resolve().parent.parent
+NANDU_DIR = NEXTGEN_DIR.parent
+FRONTEND_DIR = NEXTGEN_DIR / "frontend"
+ASSETS_DIR = NANDU_DIR / "assets"
 
 
 class Settings(BaseSettings):
