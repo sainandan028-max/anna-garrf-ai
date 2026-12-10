@@ -537,6 +537,11 @@ def _extract_pptx(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Documen
 
         _walk_shapes(slide.shapes)
 
+        if not title_txt and body_parts:
+            first_cand = re.sub(r"\s+", " ", body_parts[0].splitlines()[0]).strip()
+            if 2 <= len(first_cand) <= 120:
+                title_txt = first_cand
+
         notes_txt = ""
         try:
             if slide.has_notes_slide and slide.notes_slide.notes_text_frame:

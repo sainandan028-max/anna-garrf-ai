@@ -76,7 +76,7 @@ def main() -> int:
         return 2
 
     try:
-        from huggingface_hub import snapshot_download
+        from huggingface_hub import snapshot_download  # type: ignore[import-not-found]
     except ImportError:
         print("Missing 'huggingface_hub'. Install with: pip install huggingface_hub")
         return 3

@@ -55,7 +55,7 @@ def generate_local_response(
 
     with model_manager.inference_lock:
         import torch
-        from transformers import StoppingCriteria, StoppingCriteriaList
+        from transformers import StoppingCriteria, StoppingCriteriaList  # type: ignore[import-not-found]
 
         try:
             prompt_text = processor.apply_chat_template(

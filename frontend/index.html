@@ -33,12 +33,19 @@ select,input[type=text],input[type=number],input[type=password],input[type=url],
 input::placeholder,textarea::placeholder{color:var(--mut)}
 input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
 input[type=range]{accent-color:var(--acc)}
-header,.bar,#ctl,#setRow,#secStrip{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.bar,#ctl,#secStrip{flex-wrap:nowrap;overflow-x:auto;min-height:40px;background:var(--panel);flex:none}
-#setRow{flex-wrap:wrap;min-height:40px;height:auto;background:var(--panel);flex:none}
+header,.bar,#ctl,#setRow,#secStrip{display:flex;gap:5px;align-items:center;padding:4px 10px;background:var(--hdr);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar,#ctl,#secStrip{flex-wrap:nowrap;overflow-x:auto;min-height:34px;background:var(--panel);flex:none}
+#setRow{flex-wrap:wrap;min-height:34px;height:auto;background:var(--panel);flex:none}
 .bar>*,.row>*,#ctl>*,#setRow>*,#secStrip>*{flex:none}#ctl,#setRow{background:var(--bg)}
-.logo{height:44px;display:flex;align-items:center}.logo img{height:44px;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--line-strong)}
-.hdr-txt{line-height:1.28}.hdr-org{font-size:12px;font-weight:700;color:var(--ink)}.hdr-course{font-size:13.5px;font-weight:700;color:#E8D3A5}.hdr-sub{font-size:11px;color:var(--mut)}
+.logo{height:38px;display:flex;align-items:center}.logo img{height:38px;border-radius:8px;background:#fff;padding:2px;border:1px solid var(--line-strong)}
+.hdr-txt{line-height:1.2}.hdr-org{font-size:11.5px;font-weight:700;color:var(--ink)}.hdr-course{font-size:13px;font-weight:700;color:#E8D3A5}.hdr-sub{font-size:10.5px;color:var(--mut)}
+body.ng-teaching-compact header{padding:2px 10px;gap:4px}
+body.ng-teaching-compact .logo,body.ng-teaching-compact .logo img{height:28px}
+body.ng-teaching-compact .hdr-org,body.ng-teaching-compact .hdr-sub{display:none}
+body.ng-teaching-compact .hdr-course{font-size:12.5px}
+body.ng-teaching-compact #hdrSubBar{padding:2px 10px;min-height:24px;font-size:11px}
+body.ng-teaching-compact #setRow,body.ng-teaching-compact #ctl{padding:3px 10px;min-height:30px;gap:4px 6px}
+body.ng-teaching-compact #setRow button,body.ng-teaching-compact #ctl button,body.ng-teaching-compact header button{min-height:24px;padding:2px 7px;font-size:11.5px}
 .hdr-sub a{color:var(--acc);text-decoration:none}.hdr-sub a:hover{color:#E8D3A5;text-decoration:underline}.fl{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin:0 2px;border:1px solid var(--line-strong);border-radius:2px}
 .sp{flex:1}#title{min-width:100px;flex:1;max-width:170px}#status{font:11px monospace;color:var(--ink-sec)}
 footer{padding:5px 10px;background:var(--hdr);border-top:1px solid var(--line);color:var(--mut);font-size:11px;text-align:center}
@@ -99,6 +106,12 @@ body.no-avatar #ocBoard,body.no-avatar #ocMain:not(.no-src) #ocBoard{padding-rig
 #libBar{display:none;align-items:center;gap:6px;padding:4px 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;font-size:12px}#libBar.on{display:flex}
 .libchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--elev);border-radius:999px;padding:3px 9px;cursor:pointer;color:var(--ink-sec)}.libchip.act{border-color:var(--acc);background:var(--acc-subtle);color:#E8D3A5}
 .libchip button{border:0;background:transparent;padding:0 3px;min-height:0;color:var(--mut)}
+.info-dot{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1px solid var(--line-strong);background:var(--elev);color:var(--acc-hover);font-size:10px;font-weight:700;font-style:normal;cursor:help;vertical-align:middle;margin-left:3px;line-height:1;flex:none;transition:border-color .15s,background .15s}
+.info-dot:hover,.info-dot:focus-visible{border-color:var(--acc);background:var(--acc-subtle);color:#F1E9DB;outline:none}
+#ngInfoTip{display:none;position:fixed;z-index:30000;max-width:min(310px,86vw);padding:8px 11px;border-radius:9px;background:#201E1A;border:1px solid #C4A46B;color:#F1E9DB;font-size:12px;line-height:1.45;box-shadow:0 12px 28px rgba(0,0,0,.72);pointer-events:none}
+#ngInfoTip b{color:#E8D3A5}
+@keyframes ngPrepPulse{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+#ngPrepFill.indeterminate{width:42%!important;animation:ngPrepPulse 1.2s ease-in-out infinite}
 dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--line-strong);border-radius:12px;max-width:640px;width:94vw;box-shadow:0 24px 52px rgba(0,0,0,.62)}dialog::backdrop{background:rgba(10,9,7,.76)}dialog input[type=text],dialog input[type=password],dialog input[type=url]{width:100%;margin:4px 0}
 .access-dialog{max-width:520px}.access-notice{padding:11px;background:var(--bg);border:1px solid var(--line);border-radius:8px;color:var(--ink-sec);margin:10px 0}.access-input{width:100%;padding:10px!important;margin:6px 0 10px!important}.access-status{font-size:12px;color:#E8D3A5;min-height:18px}
 #pwGate{position:fixed;inset:0;z-index:20000;background:radial-gradient(circle at 50% 34%,#221e17 0%,#141310 68%,#0d0c0a 100%);display:flex;align-items:center;justify-content:center;padding:16px}#pwGate.ok{display:none}
@@ -151,10 +164,36 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 #ocOverlay.max{padding:0}#ocOverlay.max .ov-box{width:100vw;height:100vh;max-width:none;border-radius:0;border:0}
 #ocOverlay.max #ocSlideTitle{font-size:26px}#ocOverlay.max #ocSlideBody{font-size:18.5px}
 
+/* COMPACT CLASSROOM UPPER BAR WHILE TEACHING + FULLSCREEN VIDEO MODE */
+#ocOverlay.ng-teaching-compact #ocTop{padding:3px 8px;gap:4px}
+#ocOverlay.ng-teaching-compact #ocPaperMeta{display:none}
+#ocOverlay.ng-teaching-compact #ocProgress{padding:3px 10px;font-size:11px}
+#ocOverlay.ng-teaching-compact #ocAskBar{padding:4px 10px}
+#ocOverlay.ng-teaching-compact #ocCaption{padding:4px 12px;min-height:26px;font-size:13px}
+#ocOverlay.video-mode{background:#000}
+#ocOverlay.video-mode #ocTop{position:absolute;top:0;left:0;right:0;z-index:45;background:rgba(18,17,14,.86);backdrop-filter:blur(8px);border-bottom:1px solid rgba(196,164,107,.35);opacity:0;transform:translateY(-100%);pointer-events:none;transition:opacity .24s ease,transform .24s ease}
+#ocOverlay.video-mode.hud-visible #ocTop{opacity:1;transform:translateY(0);pointer-events:auto}
+#ocOverlay.video-mode #ocAskBar,#ocOverlay.video-mode #ocProgress{display:none}
+#ocOverlay.video-mode #ocStage{padding:10px 14px 30px}
+#ocOverlay.video-mode #ocBoard{padding:20px 340px 54px 28px}
+#ocOverlay.video-mode #ocSlideTitle{font-size:clamp(24px,2.2vw,32px)}
+#ocOverlay.video-mode #ocSlideBody{font-size:clamp(17px,1.45vw,21px)}
+#ocOverlay.video-mode #ocTeacherStage{width:330px}
+#ocOverlay.video-mode #ocTeacherActor .anna-base{max-height:82vh}
+#ocOverlay.video-mode #ocCaption{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:min(78vw,960px);border:1px solid rgba(196,164,107,.45);border-radius:10px;background:rgba(16,15,12,.84);backdrop-filter:blur(6px);text-align:center;z-index:35;box-shadow:0 8px 24px rgba(0,0,0,.55);transition:bottom .22s ease}
+#ocOverlay.video-mode.hud-visible #ocCaption{bottom:64px}
+#ocVideoHud{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10040;background:rgba(20,19,16,.92);border:1px solid var(--acc);border-radius:999px;padding:6px 14px;align-items:center;gap:6px;box-shadow:0 12px 32px rgba(0,0,0,.7);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .24s ease}
+#ocOverlay.video-mode #ocVideoHud{display:flex}
+#ocOverlay.video-mode.hud-visible #ocVideoHud{opacity:1;pointer-events:auto}
+#ocVideoHud button{padding:4px 10px;min-height:26px;font-size:11.5px;border-radius:999px}
+#ocVideoHudIdx{font-size:11.5px;color:#E8D3A5;font-weight:600;padding:0 4px;white-space:nowrap}
+
 /* PART 2 OF 10 */
 /* LIVE CLASSROOM STAGE */
 #ocMain{flex:1;min-height:0;display:grid;grid-template-columns:1.28fr .72fr;grid-template-rows:minmax(0,1fr)}#ocMain.no-src{grid-template-columns:1fr}#ocMain.no-src #ocPdfSide{display:none}
-#ocTop,#stTop{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 12px;background:var(--hdr);border-bottom:1px solid var(--line);position:relative;z-index:30}
+#ocTop,#stTop{display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:5px;padding:4px 10px;background:var(--hdr);border-bottom:1px solid var(--line);position:relative;z-index:30}
+#ocTop button{padding:3px 8px;min-height:25px;font-size:11.5px;white-space:nowrap}
+#ocTop .row{flex-wrap:nowrap;gap:4px}
 .oc-tools-wrap{position:relative}
 #ocToolsDrop{display:none;position:absolute;right:0;top:110%;background:var(--surface-dialog);border:1px solid var(--line-strong);border-radius:8px;padding:8px;box-shadow:0 12px 28px rgba(0,0,0,.6);z-index:50;min-width:215px;flex-direction:column;gap:6px}
 #ocToolsDrop.on{display:flex}#ocToolsDrop button{width:100%;text-align:left}
@@ -460,8 +499,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
     <button type="button" onclick="clearDoc();closeAllHdrMenus()">🗑 Clear Active Document</button>
     <button type="button" onclick="clearAllDocs();closeAllHdrMenus()">🧹 Clear All Documents</button>
     <div class="hdr-sep"></div>
-    <button id="saveModuleBtn" type="button" title="Export the complete course module (documents, bookmarks &amp; edits without API keys)">💾 Save Module</button>
-    <button id="restoreModuleBtn" type="button" title="Restore a saved course module archive">📦 Restore Module</button>
+    <button id="saveModuleBtn" type="button" title="Export a .garrfmodule ZIP backup (documents, slides, corrections, bookmarks &amp; non-secret preferences; API keys excluded)">💾 Save Module <span class="info-dot" tabindex="0" data-tip="<b>Save Module (.garrfmodule)</b><br>Downloads a portable ZIP containing uploaded documents, slide renders/lessons, edits, bookmarks, and voice preferences. API keys &amp; passwords are never exported.">i</span></button>
+    <button id="restoreModuleBtn" type="button" title="Load a saved .garrfmodule backup archive (prompts to replace or merge current session)">📦 Restore Module <span class="info-dot" tabindex="0" data-tip="<b>Restore Module</b><br>Opens a .garrfmodule ZIP backup and restores documents, lessons, edits, and bookmarks (asks whether to replace or merge).">i</span></button>
    </div>
   </div>
   <input id="file" type="file" multiple accept=".pdf,.docx,.doc,image/*,.png,.jpg,.jpeg,.webp" hidden>
@@ -469,22 +508,25 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <input id="teacherFilesInput" type="file" multiple accept="image/*" hidden>
   <input id="restoreModuleFile" type="file" accept=".garrfmodule,.zip,application/zip" hidden>
 
-  <button id="ngReadPdfBtn" disabled title="Document Reader Workflow: read uploaded PDF, Word, or notes in browser with voice &amp; reading pointer (no AI key required)">📖 Read Document</button>
+  <button id="ngReadPdfBtn" disabled title="Document Reader Workflow: read uploaded PDF, Word, or notes in browser with voice &amp; reading pointer (no AI key required)">📖 Read Document</button><span class="info-dot" tabindex="0" data-tip="<b>Document Reader (No AI Required)</b><br>Reads your uploaded PDF, Word, or notes aloud using browser voice with a reading pointer and page highlights.">i</span>
+  <button id="ngEnableAiHint" type="button" class="warn" title="Configure &amp; verify Online API or Anna GARRF AI to unlock AI Lesson Generation, Live Class &amp; .pptx Export">🔒 Enable AI Teaching</button>
 
-  <select id="ngLevelSelect" disabled title="Teaching depth level for AI Teaching (UG = Undergraduate intuition, PG = Postgraduate rigor)" style="min-height:28px;padding:3px 8px;font-size:12px">
-   <option value="ug" selected>UG Level</option>
-   <option value="pg">PG Level</option>
-  </select>
-  <button id="ngPrepareBtn" disabled title="Prepare AI Presentation / Slide Explanations &amp; Validate Visuals before starting">🧪 Prepare Lecture</button>
-  <button id="ngStartTeachingBtn" class="pri" disabled title="AI Teaching Workflow: prepare (if needed) &amp; start continuous Prof. Anna classroom">🎓 Start AI Teaching</button>
+  <span id="ngAiTeachGroup" style="display:none;align-items:center;gap:6px;flex-wrap:wrap">
+   <select id="ngLevelSelect" disabled title="Teaching depth level for AI Teaching (UG = Undergraduate intuition, PG = Postgraduate rigor)" style="min-height:28px;padding:3px 8px;font-size:12px">
+    <option value="ug" selected>UG Level</option>
+    <option value="pg">PG Level</option>
+   </select>
+   <button id="ngPrepareBtn" disabled title="Prepare AI Presentation / Slide Explanations &amp; Validate Visuals before starting">🧪 Prepare Lecture</button>
+   <button id="ngStartTeachingBtn" class="pri" disabled title="AI Teaching Workflow: prepare (if needed) &amp; start continuous Prof. Anna classroom">🎓 Start AI Teaching</button>
 
-  <div class="hdr-menu-wrap">
-   <button type="button" class="hdr-menu-btn" data-menu="menuLiveClass" title="Launch timed UG or PG live class planning">🎓 Live Class ▾</button>
-   <div id="menuLiveClass" class="hdr-dropdown">
-    <button id="btnUG" type="button" disabled title="Configure &amp; start Undergraduate live class">🎓 Live Class (UG)</button>
-    <button id="btnPG" type="button" disabled title="Configure &amp; start Postgraduate / Research live class">📚 Live Class (PG)</button>
+   <div class="hdr-menu-wrap">
+    <button type="button" class="hdr-menu-btn" data-menu="menuLiveClass" title="Launch timed UG or PG live class planning (duration, Indian/Intl style, depth)">🎓 Live Class ▾</button>
+    <div id="menuLiveClass" class="hdr-dropdown">
+     <button id="btnUG" type="button" disabled title="Configure &amp; start Undergraduate live class with custom timing &amp; style">🎓 Live Class (UG)</button>
+     <button id="btnPG" type="button" disabled title="Configure &amp; start Postgraduate / Research live class with custom timing &amp; style">📚 Live Class (PG)</button>
+    </div>
    </div>
-  </div>
+  </span>
 
   <div class="hdr-menu-wrap">
    <button type="button" class="hdr-menu-btn" data-menu="menuPresentation" title="Editable PowerPoint export, Slide Studio editor, and Video/HTML export">🖥 Presentation ▾</button>
@@ -521,6 +563,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <span id="status">No document</span>
  <span id="ngRagStatus" class="note" style="color:var(--acc-hover)"></span>
  <div class="sp"></div>
+ <button id="ngCompactHdrBtn" type="button" title="Toggle compact upper menu to give more vertical space to document and blackboard" style="padding:2px 8px;min-height:22px;font-size:11px">⇕ Compact Menu</button>
  <span id="accessState" class="note" style="display:none" aria-live="polite"></span>
  <span id="aiModeBadge" class="ai-badge" title="Click to configure Anna GARRF AI (local), Online API, or Presenter Avatar">⚙ Configure AI (Not Connected)</span>
 </div>
@@ -554,18 +597,18 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <div id="setRow">
    <div class="voice-group">
     <label>Accent <select id="accent" title="Preferred voice region/accent"><option value="IN" selected>🇮🇳 IN</option><option value="SG">🇸🇬 SG</option><option value="US">🇺🇸 US</option><option value="GB">🇬🇧 UK</option></select></label>
-    <label>Type <select id="gender" title="Speaker voice gender"><option value="M" selected>Male</option><option value="F">Female</option></select></label>
-    <select id="voice" style="max-width:170px" title="System browser voice"></select>
+    <label>Voice <select id="gender" title="Speaker voice gender"><option value="M" selected>Male</option><option value="F">Female</option></select></label>
+    <select id="voice" style="max-width:160px" title="System browser voice"></select>
+    <label title="Browser Kokoro-82M Neural Voice (~85MB cached on first use; falls back to browser voice if unavailable)"><input type="checkbox" id="useNeuralLive"> 🎙 Neural</label><span class="info-dot" tabindex="0" data-tip="<b>Neural Voice (Kokoro-82M)</b><br>Downloads &amp; caches browser WASM neural voice (~85 MB once). Falls back cleanly to your system browser voice if unavailable.">i</span>
    </div>
    <div class="voice-group">
-    <label title="Live Kokoro-82M Neural Voice (loads in browser when supported; falls back cleanly to browser voice)"><input type="checkbox" id="useNeuralLive"> 🎙 Neural</label>
-    <label title="Automatically advance while reading document sections"><input type="checkbox" id="autoRead"> Auto-read</label>
-    <label title="Speech speed">Speed <input id="rate" type="range" min="0.7" max="1.25" step="0.05" value="0.98" style="width:68px"><span id="rateVal" style="min-width:34px;text-align:right;color:var(--acc-hover);font-weight:600">0.98x</span></label>
-    <button id="bTest" type="button" title="Test selected voice and speed">🔈 Test</button>
+    <label title="Speaking speed (1.0× = normal rate)">Speed <input id="rate" type="range" min="0.75" max="1.75" step="0.05" value="1.0" style="width:68px"><span id="rateVal" style="min-width:40px;text-align:right;color:var(--acc-hover);font-weight:600">1.0×</span></label><span class="info-dot" tabindex="0" data-tip="<b>Speech Speed</b><br>Controls speaking speed (0.75× slower to 1.75× faster; 1.0× is normal professor pace). Applies to Document Reader and AI Teaching.">i</span>
+    <label title="Automatically advance pages/sections while reading in Document Reader"><input type="checkbox" id="autoRead"> Auto-read</label><span class="info-dot" tabindex="0" data-tip="<b>Reader Auto-read</b><br>For offline Document Reader only: automatically advances through sections after reading finishes. (Separate from Classroom Auto-Advance.)">i</span>
+    <button id="bTest" type="button" title="Speak a sample sentence using selected accent, voice &amp; speed">🔈 Test Voice</button>
    </div>
-   <span class="sp"></span><button id="cfgBtn" type="button" title="Configure AI Engine (Local/Online) &amp; Presenter Avatar">⚙ AI &amp; Avatar Setup</button>
+   <span class="sp"></span><button id="cfgBtn" type="button" title="Configure AI Engine (Anna GARRF AI local or Online API) &amp; Presenter Avatar">⚙ AI &amp; Avatar Setup</button>
   </div>
-  <div id="ctl"><button id="bPrev">◀ Previous</button><button id="bNext" class="pri">Continue ▶</button><button id="bRep">↻ Repeat</button><button id="bSay">🔊 Speak</button><button id="bPause">⏸ Pause</button><button id="bStop">⏹ Stop</button><button id="bSum">📝 Summary</button></div>
+  <div id="ctl"><button id="bPrev">◀ Previous</button><button id="bNext" class="pri">Continue ▶</button><button id="bRep">↻ Repeat</button><button id="bSay">🔊 Speak</button><button id="bPause">⏸ Pause</button><button id="bStop">⏹ Stop</button><button id="bSum">📝 Summary</button><button id="ngPreVideoFsBtn" class="warn" type="button" title="Open classroom in distraction-free Fullscreen Video Mode">📺 Video Mode</button></div>
   <div id="preStage">
    <div id="board">
      <div class="row" style="justify-content:flex-end;margin-bottom:5px"><button id="preCorrectionBtn" class="pri">✏️ Corrections</button></div>
@@ -620,13 +663,13 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 <!-- PART 4 OF 10 -->
 <div id="ocOverlay" class="ov"><div class="ov-box">
  <div id="ocTop">
-  <div id="ocProf" style="display:flex;align-items:center;gap:6px"><svg width="28" height="28" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#e8b896"/><path d="M12 28c0-13 9-18 20-18s20 5 20 18c-4-7-10-10-20-10s-16 3-20 10z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2.2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M25 46q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></svg><b id="ocFacultyName" style="color:var(--acc-hover)">Prof. Anna</b></div>
-  <div style="flex:1;min-width:140px;text-align:center"><h2 id="ocPaperTitle" style="margin:0;font-size:14px;color:var(--acc-hover);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:var(--mut)"></small></div>
+  <div id="ocProf" style="display:flex;align-items:center;gap:5px;flex:none"><svg width="22" height="22" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#e8b896"/><path d="M12 28c0-13 9-18 20-18s20 5 20 18c-4-7-10-10-20-10s-16 3-20 10z" fill="#374151"/><g fill="none" stroke="#111" stroke-width="2.2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><path d="M25 46q7 4 14 0" stroke="#7c2d12" stroke-width="2" fill="none"/></svg><b id="ocFacultyName" style="color:var(--acc-hover);font-size:12px">Prof. Anna</b></div>
+  <div style="flex:1 1 120px;min-width:100px;display:flex;align-items:baseline;gap:6px;overflow:hidden"><h2 id="ocPaperTitle" style="margin:0;font-size:13px;color:var(--acc-hover);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small></div>
   <div class="row">
-   <button id="ocStart" class="pri">🔊 Explain</button><button id="ocPrev">◀ Prev</button><button id="ocContinueBtn" class="pri">Continue ▶</button><button id="ocNext">Next ▶</button><button id="ocPause">⏸ Pause</button><button id="ocRepeatBtn" title="Repeat current slide">↻ Repeat</button><button id="ocStopBtn" title="Stop speaking">⏹ Stop</button>
-   <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer"><input type="checkbox" id="ocAutoPlay"> Auto</label>
-   <button id="ocSourceBtn">📄 Show Source</button>
-   <button id="ocCorrectionsBtn" class="pri" title="Edit and save lecturer corrections for this slide">✏️ Corrections</button>
+   <button id="ocStart" class="pri">▶ Start Teaching</button><button id="ocPrev" title="Previous slide">◀</button><button id="ocContinueBtn" class="pri" title="Resume from pause/stop or advance to the next segment/slide">Continue ▶</button><button id="ocNext" title="Next slide">▶</button><button id="ocPause">⏸ Pause</button><button id="ocRepeatBtn" title="Replay the current slide explanation from the beginning">↻</button><button id="ocStopBtn" title="Stop speaking and save resume checkpoint">⏹</button>
+   <label style="font-size:11.5px;display:flex;align-items:center;gap:3px;cursor:pointer;white-space:nowrap" title="Continuously teach slides one after another without stopping"><input type="checkbox" id="ocAutoPlay"> Auto</label><span class="info-dot" tabindex="0" data-tip="<b>Automatic Teaching</b><br>When checked, the professor finishes each slide and automatically advances to the next slide until completion.">i</span>
+   <button id="ocSourceBtn" title="Show or hide the original PDF page / PowerPoint source viewer">📄 Source</button>
+   <button id="ocCorrectionsBtn" class="pri" title="Edit and save lecturer corrections for this slide">✏️ Edit</button>
    <div class="oc-tools-wrap">
     <button id="ocToolsBtn">🧰 Tools ▾</button>
     <div id="ocToolsDrop">
@@ -640,7 +683,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
      <button id="ocExportFromClass" class="pri">🎥 Export Video / HTML</button>
     </div>
    </div>
-   <button id="ocMaxBtn" class="warn">⛶</button><button id="ocExit">✕ Exit</button>
+   <button id="ocVideoFsBtn" class="pri" type="button" title="Fullscreen Video Mode (auto-hiding menus, full blackboard &amp; professor view)">📺 Video</button>
+   <button id="ocMaxBtn" class="warn" title="Toggle Fullscreen Classroom">⛶</button><button id="ocExit" title="Exit Classroom">✕</button>
   </div>
  </div>
  <div id="ocMain" class="no-src">
@@ -694,7 +738,16 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <div id="ocCaption"></div>
  <div id="ocAskBar"><span>✋ Raise Hand:</span><input id="ocQ" type="text" placeholder="Ask by text or voice: explain, compare, show figures, tables, equations, references…"><select id="ocVoiceLang" title="Voice language"><option value="en-IN">EN</option><option value="te-IN">తెలుగు</option><option value="hi-IN">हिन्दी</option><option value="ta-IN">தமிழ்</option><option value="kn-IN">ಕನ್ನಡ</option></select><button id="ocQGo" class="pri">Ask AI</button><button id="ocMic" title="Speak your question">🎤</button></div>
  <div id="ocQA"><h4 id="ocQATitle" style="margin:0 0 6px;color:var(--acc-hover)">Answer</h4><div id="ocQABody" style="font-size:14.5px;line-height:1.55"></div><div class="row" style="margin-top:10px"><button id="ocQAResume" class="pri">▶ Resume Class</button><button onclick="stopSpeech();$('ocQA').classList.remove('on')">✕ Close</button></div></div>
- <div id="ocProgress"><span id="ocIdx">Slide 0/0</span><span id="ocTimerLbl" style="color:#E8D3A5">⏱ 00:00</span><div id="ocBar"><i id="ocBarFill"></i></div><span id="ocStatus">Ready</span></div>
+ <div id="ocProgress"><span id="ocIdx">Slide 0/0</span><select id="ocSlideSel" title="Jump directly to any slide during lecture or preview" style="max-width:210px;min-height:24px;padding:2px 6px;font-size:11.5px"></select><span id="ocTimerLbl" style="color:#E8D3A5">⏱ 00:00</span><div id="ocBar"><i id="ocBarFill"></i></div><span id="ocStatus">Ready</span></div>
+ <div id="ocVideoHud" aria-label="Fullscreen Video Mode controls">
+  <button id="ocHudPrev" type="button" title="Previous Slide">◀ Prev</button>
+  <button id="ocHudPause" type="button" class="pri" title="Play / Pause">⏸ Pause</button>
+  <button id="ocHudNext" type="button" title="Next Slide">Next ▶</button>
+  <button id="ocHudStop" type="button" title="Stop">⏹ Stop</button>
+  <span id="ocVideoHudIdx">Slide 0/0</span>
+  <button id="ocHudAsk" type="button" class="warn" title="Pause and ask Prof. Anna a question">✋ Ask</button>
+  <button id="ocHudExitVideo" type="button" title="Exit Fullscreen Video Mode">✕ Exit Video</button>
+ </div>
 </div></div>
 <div id="ocLoupe"><canvas id="ocLoupeCv" width="150" height="150"></canvas></div>
 
@@ -923,15 +976,21 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  </div>
 </dialog>
 
-<dialog id="helpDlg"><div style="padding:12px">
- <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;color:var(--ink)">❓ Help — Anna GARRF AI</h3><button onclick="$('helpDlg').close()">✕</button></div>
- <ul style="font-size:13px;line-height:1.6;color:var(--ink-sec);padding-left:18px;margin:0">
-  <li><b>AI Modes (Two Options)</b>: Open <b>AI &amp; Picture Setup</b> to choose either <b>Anna GARRF AI</b> (integrated local engine on capable institutional machines) or <b>Online API</b> (with explicit consent and session-only API keys).</li>
-  <li><b>Document &amp; Slide Teaching</b>: Upload a PDF or Word document to generate structured slides and export an editable <code>.pptx</code> file, or upload an existing <code>.pptx</code> deck for continuous Prof. Anna classroom teaching.</li>
-  <li><b>5 Anna Poses</b>: Loads <code>anna.png</code>, <code>anna_attention.jpeg</code>, <code>anna_thumbs.jpeg</code>, <code>anna_point.jpeg</code>, and <code>anna_open.jpeg</code>, or custom uploaded portraits saved locally in your browser.</li>
-  <li><b>Live Questions</b>: Ask typed or voice questions anytime during class. Prof. Anna answers from your uploaded document with source citations and resumes from the exact slide and point.</li>
+<dialog id="helpDlg" style="max-width:680px"><div style="padding:14px">
+ <div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0;color:var(--ink)">❓ Complete User Guide — ACHARYA / Anna GARRF AI</h3><button onclick="$('helpDlg').close()">✕</button></div>
+ <ul style="font-size:12.8px;line-height:1.58;color:var(--ink-sec);padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px">
+  <li><b>1. Document Reader (Works Without AI)</b>: Upload or drag &amp; drop a PDF, Word (<code>.docx</code>), or handwritten image, then click <b>📖 Read Document</b> (or any section/figure/table pill). Navigate pages, bookmark pages, zoom, adjust speech <b>Speed (1.0×)</b>, and use <b>Auto-read</b> to read sections automatically.</li>
+  <li><b>2. AI Modes (Two Options)</b>: Open <b>⚙ AI &amp; Avatar Setup</b> to configure either <b>Anna GARRF AI</b> (integrated local LLM on capable computers) or <b>Online API</b> (Gemini, OpenAI, Anthropic, OpenRouter, custom endpoint). Enter credentials, check consent, and click <b>Test Connection</b> to unlock intelligent teaching workflows.</li>
+  <li><b>3. PDF vs PPTX Teaching Workflows</b>:
+   <br>• <b>PDF / Word:</b> Preserves original viewer; when AI Teaching starts, generates a structured lesson deck and allows exporting an editable <code>.pptx</code> file.
+   <br>• <b>PowerPoint (.pptx):</b> Preserves your original visual slides, backgrounds, charts, and layout, and prepares slide-by-slide professor narration + semantic pointer cues without overwriting your slide design.</li>
+  <li><b>4. Lecture Preparation &amp; Continuous Classroom</b>: Choose <b>UG Level</b> or <b>PG Level</b> and click <b>🧪 Prepare Lecture</b> to build visuals &amp; scripts with real progress feedback, or <b>🎓 Start AI Teaching</b> (or <b>Live Class ▾</b> for timed crash/standard/masterclass plans). Check <b>Auto-Advance</b> for uninterrupted slide-to-slide teaching, jump to any slide via the bottom slide selector, or use <b>Pause / Continue / Stop / Repeat</b> anytime.</li>
+  <li><b>5. Voice Controls</b>: Choose <b>Accent</b>, <b>Voice</b> gender, system voice, <b>Neural</b> (Kokoro-82M browser WASM), and <b>Speed (0.75×–1.75×)</b>. Use <b>🔈 Test Voice</b> to preview.</li>
+  <li><b>6. Save &amp; Restore Module</b>: <b>💾 Save Module</b> exports a portable <code>.garrfmodule</code> ZIP archive containing uploaded documents, extracted structures, slide renders/lessons, edits, bookmarks, presenter preferences, and non-secret settings (API keys and passwords are <b>never</b> saved). <b>📦 Restore Module</b> reloads that archive (prompting to replace or merge).</li>
+  <li><b>7. Presenter Avatar &amp; Support Tools</b>: Customize or upload lecturer portraits in <b>👨‍🏫 Presenter Avatar</b>, edit slides in <b>🎬 Slide Studio</b> or <b>✏️ Corrections</b>, inspect <b>Figures / Tables Walkthroughs</b>, and ask grounded spoken/typed questions via <b>✋ Raise Hand</b>.</li>
  </ul>
 </div></dialog>
+<div id="ngInfoTip" role="tooltip" aria-hidden="true"></div>
 
 <!-- PART 5 OF 10 -->
 <script>
@@ -2034,15 +2093,17 @@ function finalizeUI(t){
  const figs=(S.doc.figs||[]).map((f,idx)=>'<button class="chip" onclick="jumpMedia(\'figs\','+idx+')">📈 Fig '+esc(f.n)+'</button>').join('');
  const tabs=(S.doc.tabs||[]).map((tb,idx)=>'<button class="chip" onclick="jumpMedia(\'tabs\','+idx+')">📊 Table '+esc(tb.n)+'</button>').join('');
  $('nav').innerHTML=(secs+figs+tabs)||'<span class="note">Document ready</span>';
- setStatus(totalPages()+'p · '+(S.doc.figs?.length||0)+' fig · '+(S.doc.tabs?.length||0)+' tab · '+(S.doc.eqs?.length||0)+' eq');
+ setStatus((S.kind==='pptx'?totalPages()+' slides':totalPages()+'p')+' · '+(S.doc.figs?.length||0)+' fig · '+(S.doc.tabs?.length||0)+' tab · '+(S.doc.eqs?.length||0)+' eq');
  if(S.kind==='pptx'){
   $('bTitle').textContent='Original Presentation Loaded: '+t;
-  $('bStep').innerHTML='<div class="sbody"><b>'+totalPages()+' original slides</b> preserved on the viewer.<br>Click <b>🧪 Prepare Lecture</b> or <b>🎓 Start AI Teaching</b> to generate natural slide-by-slide explanations and semantic pointer targeting (without replacing your original slides).</div>';
+  $('bStep').innerHTML='<div class="sbody"><b>'+totalPages()+' original slides</b> preserved on the viewer.<br>Once AI is configured, click <b>🧪 Prepare Lecture</b> or <b>🎓 Start AI Teaching</b> to generate slide-by-slide explanations (without replacing your original slides).</div>';
  }else{
   $('bTitle').textContent='Document Loaded: '+t;
-  $('bStep').innerHTML='<div class="sbody">Original document ready on the viewer.<br>Choose <b>📖 Read Document</b> (offline browser reader + word pointer) or <b>🧪 Prepare Lecture / 🎓 Start AI Teaching</b> to generate structured slides &amp; continuous teaching.</div>';
+  $('bStep').innerHTML='<div class="sbody">Original document ready on the viewer.<br>Click <b>📖 Read Document</b> (or any section/figure above) to read immediately without AI, or configure AI to generate structured slides and teach continuously.</div>';
  }
- ['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=false});
+ ['btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn'].forEach(id=>{if($(id))$(id).disabled=false});
+ if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();
+ else{['btnUG','btnPG','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=false});}
  if($('q'))$('q').placeholder='Ask questions grounded in your uploaded document…';
 }
 async function jumpSec(idx){const s=S.doc.sections[idx];if(!s)return;await showPage(s.page);openTarget(await buildStepsForBlock(s.block||{type:'heading',text:s.name,page:s.page,x:20,y:40,w:200,h:20}))}
@@ -2050,6 +2111,7 @@ async function jumpMedia(k,idx){const b=S.doc[k][idx];if(!b)return;await showPag
 async function startBasicPdfReading(){
   if(!S.doc)return toast('Please upload a PDF or document first.');
   if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
+  if(_ngCompactUserOverride===null&&typeof setNgCompactHeader==='function')setNgCompactHeader(true);
   ngArmSpeech();
   primeSpeech();
   const bs=(S.pages[S.page]?.blocks)||[];
@@ -2063,7 +2125,7 @@ async function startBasicPdfReading(){
     openTarget({title:S.doc.title||'Document Reading',page:S.page||1,steps:[{text:'Ready to read this document.',say:'Ready to read this document.'}]});
   }
 }
-function resetUI(){stopSpeech();ocExit();stClose();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ANNA GARRF AI · CLASSROOM READY';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-size:clamp(15px,1.3vw,18px)"><div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div><div style="font-size:.86em;color:#e2e8f0;line-height:1.55">Upload a <b>PDF</b>, <b>PowerPoint (.pptx)</b>, or <b>Word (.docx)</b> file above to read or begin intelligent classroom teaching.</div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true})}
+function resetUI(){stopSpeech();ocExit();stClose();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ANNA GARRF AI · CLASSROOM READY';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-size:clamp(15px,1.3vw,18px)"><div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div><div style="font-size:.86em;color:#e2e8f0;line-height:1.55">Upload a <b>PDF</b>, <b>PowerPoint (.pptx)</b>, or <b>Word (.docx)</b> file above to read or begin intelligent classroom teaching.</div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true});if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();}
 
 // ============================================================
 // BEST ONLINE AI MODELS + NON-VERBATIM ENRICHMENT ENGINE
@@ -2390,21 +2452,41 @@ function pickVoices(){
   const ex=pool.filter(v=>vGender(v)===g),unk=pool.filter(v=>vGender(v)==='?');
   return{list:(ex.length?ex:unk.length?unk:pool).slice().sort((a,b)=>vQuality(b,acc)-vQuality(a,acc)),matched:ex.length>0};
 }
+function formatSpeedLabel(v){const n=Math.round((Number(v)||1.0)*20)/20;return (n%1===0?n.toFixed(1):String(Number(n.toFixed(2))))+'×';}
+function normalizeSpeechRate(v){const n=Number(v);if(!Number.isFinite(n)||n<0.75||n>1.75)return 1.0;return Math.round(n*20)/20;}
+function saveVoicePrefs(){try{localStorage.setItem('garrfVoice_v55',JSON.stringify({a:$('accent')?.value||'IN',g:$('gender')?.value||'M',r:normalizeSpeechRate($('rate')?.value)}))}catch(e){}}
 function loadVoices(){
   if(!('speechSynthesis' in window))return;
   voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-  if(!voices.length)return;
   if(!loadVoices.d){
-    try{const p=JSON.parse(localStorage.getItem('garrfVoice_v55')||'null');if(p){$('accent').value=p.a;$('gender').value=p.g}else{$('accent').value='IN';$('gender').value='M'}}catch(e){$('accent').value='IN';$('gender').value='M'}
+    try{const p=JSON.parse(localStorage.getItem('garrfVoice_v55')||'null');if(p){$('accent').value=p.a||'IN';$('gender').value=p.g||'M';if($('rate')){const cleanR=normalizeSpeechRate(p.r??1.0);$('rate').value=String(cleanR);if($('rateVal'))$('rateVal').textContent=formatSpeedLabel(cleanR);}}else{$('accent').value='IN';$('gender').value='M';if($('rate'))$('rate').value='1.0';if($('rateVal'))$('rateVal').textContent='1.0×';}}catch(e){$('accent').value='IN';$('gender').value='M'}
     loadVoices.d=1;
   }
+  if(!voices.length)return;
   const{list}=pickVoices();
   $('voice').innerHTML=list.map(v=>'<option value="'+voices.indexOf(v)+'">'+esc(v.name.replace(/^Microsoft |^Google /,'')+' ('+v.lang+')')+'</option>').join('')||'<option value="-1">Default</option>';
 }
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,600)}
-$('accent').onchange=$('gender').onchange=()=>{stopSpeech();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();loadVoices();try{localStorage.setItem('garrfVoice_v55',JSON.stringify({a:$('accent').value,g:$('gender').value}))}catch(e){}};
+$('accent').onchange=$('gender').onchange=()=>{stopSpeech();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();loadVoices();saveVoicePrefs();};
 if($('voice'))$('voice').onchange=()=>{stopSpeech();if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio()};
-if($('rate'))$('rate').oninput=()=>{if($('rateVal'))$('rateVal').textContent=Number($('rate').value||1).toFixed(2)+'x'};
+if($('rate')){
+ $('rate').value='1.0';
+ if($('rateVal'))$('rateVal').textContent='1.0×';
+ $('rate').oninput=()=>{
+  const cleanR=normalizeSpeechRate($('rate').value);
+  $('rate').value=String(cleanR);
+  if($('rateVal'))$('rateVal').textContent=formatSpeedLabel(cleanR);
+  if(liveAudio)liveAudio.playbackRate=cleanR;
+  if(window.AnnaTeachingController&&window.AnnaTeachingController.activeAudio){window.AnnaTeachingController.activeAudio.playbackRate=cleanR;}
+ };
+ $('rate').onchange=()=>{
+  const cleanR=normalizeSpeechRate($('rate').value);
+  saveVoicePrefs();
+  if(window.AnnaTeachingController&&window.AnnaTeachingController.state==='speaking'){
+   window.AnnaTeachingController.playFrom(window.AnnaTeachingController.slideIdx,window.AnnaTeachingController.segmentIdx);
+  }
+ };
+}
 if($('useNeuralLive')){
  const neuralSupported=typeof AudioContext!=='undefined'&&typeof WebAssembly!=='undefined';
  if(!neuralSupported){$('useNeuralLive').disabled=true;$('useNeuralLive').parentElement.title='Neural Kokoro voice requires WebAssembly + Web Audio support in browser'}
@@ -2430,6 +2512,7 @@ function stopSpeech(){
   if(st&&!st.classList.contains('walk-in')&&!st.classList.contains('offscreen'))setTeacherState('idle');
   document.querySelectorAll('.w.on').forEach(el=>el.classList.remove('on'));
   document.querySelectorAll('#ocSlideBody li.active-pt').forEach(el=>el.classList.remove('active-pt'));
+  if(_ngCompactUserOverride===null&&typeof setNgCompactHeader==='function'&&!$('ocOverlay')?.classList.contains('on'))setNgCompactHeader(false);
 }
 
 function trackWordsInContainer(containerSelector,inClass,wordIndex){
@@ -2986,8 +3069,9 @@ async function startTimedClass(minutes,scopeAll){
     OC.slides=buildLogicalDeck(pendingClassMode,minutes,scopeAll);
     if(!OC.slides.length){toast('No slides could be generated from this file.');return}
     OC.idx=0;OC.paused=false;OC.showSrc=false;
-    $('ocMain').classList.add('no-src');$('ocSourceBtn').textContent='📄 Show Source';
-    $('ocOverlay').classList.remove('max');$('ocMaxBtn').textContent='⛶';$('ocPause').textContent='⏸ Pause';
+    $('ocMain').classList.add('no-src');$('ocSourceBtn').textContent='📄 Source';
+    $('ocOverlay').classList.remove('max','video-mode','hud-visible','ng-teaching-compact');$('ocMaxBtn').textContent='⛶';$('ocPause').textContent='⏸ Pause';
+    if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='📺 Video';
     ocSyncAutoUI();ocSyncDocSel();
     $('ocPaperTitle').textContent=S.doc?.title||'Live Classroom';
     $('ocPaperMeta').textContent=`${minutes} min · ${indian?'🇮🇳 Indian':'🌍 Intl'} · ${enrichMode==='rich'?'✨ AI Enriched':'📄 Rephrased'} · ${OC.slides.length} Slides`;
@@ -3044,6 +3128,7 @@ async function ocRenderSlide(){
  $('ocDrawCv').getContext('2d').clearRect(0,0,$('ocDrawCv').width,$('ocDrawCv').height);
  $('ocSlideTitle').textContent=s.title;$('ocSlideMeta').textContent=(s.meta||'')+' · Slide '+(myIdx+1)+'/'+OC.slides.length;
  $('ocIdx').textContent='Slide '+(myIdx+1)+'/'+OC.slides.length;$('ocBarFill').style.width=((myIdx+1)/OC.slides.length*100)+'%';
+ const _sSel=$('ocSlideSel');if(_sSel){if(_sSel.options.length!==OC.slides.length){_sSel.innerHTML=OC.slides.map((sl,idx)=>'<option value="'+idx+'">Slide '+(idx+1)+': '+esc(shortenLabel(sl.title||'Slide',34))+'</option>').join('');}_sSel.value=String(myIdx);}
 
  if(!s._styled&&s.kind!=='welcome'&&s.kind!=='end'){
    $('ocSlideBody').innerHTML=`<p style="color:#fde68a;font-family:'Patrick Hand',sans-serif;font-size:21px">✨ Prof. Anna is rephrasing &amp; enriching this topic via ${esc(activeAiLabel())}…</p>`;
@@ -3216,7 +3301,7 @@ async function ocGoTo(targetIdx){
 }
 function ocNext(){ngArmSpeech();if(OC.idx<OC.slides.length-1)ocGoTo(OC.idx+1)}
 function ocPrev(){ngArmSpeech();if(OC.idx>0)ocGoTo(OC.idx-1)}
-function ocExit(){clearInterval(OC.timerInt);stopSpeech();OC.slideTok++;$('ocToolsDrop').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('ocOverlay').classList.remove('on','max')}
+function ocExit(){clearInterval(OC.timerInt);stopSpeech();OC.slideTok++;$('ocToolsDrop').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('ocOverlay').classList.remove('on','max','video-mode','hud-visible','ng-teaching-compact');document.body.classList.remove('ng-teaching-compact');if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='📺 Video';}
 
 async function ocQuickAction(action){
  const s=OC.slides[OC.idx];if(!s)return;
@@ -3259,9 +3344,96 @@ $('ocStart').onclick=()=>{ngArmSpeech();primeSpeech();ocSpeak()};$('ocNext').onc
 $('ocContinueBtn').onclick=()=>{ngArmSpeech();if(OC.paused){$('ocPause').click();return}if(OC.idx<OC.slides.length-1)ocNext();else toast('End of lecture reached.')};
 $('ocAutoPlay').onchange=()=>{ocSyncAutoUI();if($('ocAutoPlay').checked){ngArmSpeech();primeSpeech();OC.paused=false;$('ocPause').textContent='⏸ Pause';ocSpeak()}else{clearTimeout(OC.advT);$('ocStatus').textContent='Auto-Play off'}};
 $('ocPause').onclick=()=>{if(!OC.paused){OC.paused=true;clearTimeout(OC.advT);setTeacherPose('listen');if(liveAudio)liveAudio.pause();else if(speechSynthesis.speaking)speechSynthesis.pause();$('ocPause').textContent='▶ Resume';$('ocStatus').textContent='Paused'}else{ngArmSpeech();OC.paused=false;$('ocPause').textContent='⏸ Pause';setTeacherPose('teach');if(liveAudio&&liveAudio.paused)liveAudio.play();else if(speechSynthesis.paused)speechSynthesis.resume();else ocSpeak()}};
-$('ocMaxBtn').onclick=()=>{const ov=$('ocOverlay'),on=ov.classList.toggle('max');$('ocMaxBtn').textContent=on?'🗗':'⛶';if(on&&ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('ocOverlay').classList.contains('max')){$('ocOverlay').classList.remove('max');$('ocMaxBtn').textContent='⛶';setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)}});
-$('ocSourceBtn').onclick=()=>{OC.showSrc=!OC.showSrc;$('ocMain').classList.toggle('no-src',!OC.showSrc);$('ocSourceBtn').textContent=OC.showSrc?'📄 Hide Source':'📄 Show Source';if(OC.showSrc)setTimeout(()=>ocRenderPage(OC.page),60)};
+$('ocMaxBtn').onclick=()=>{const ov=$('ocOverlay');ov.classList.remove('video-mode','hud-visible');if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='📺 Video';const on=ov.classList.toggle('max');$('ocMaxBtn').textContent=on?'🗗':'⛶';if(on&&ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)};
+let _ngVideoHudT=null;
+function ngBumpVideoHud(){
+  const ov=$('ocOverlay');if(!ov||!ov.classList.contains('video-mode'))return;
+  ov.classList.add('hud-visible');
+  clearTimeout(_ngVideoHudT);
+  _ngVideoHudT=setTimeout(()=>{const pState=document.body.dataset.ngPlaybackState||'';if(ov.classList.contains('video-mode')&&!OC.paused&&pState!=='paused')ov.classList.remove('hud-visible');},2600);
+}
+function ngSyncVideoHud(){
+  const idxEl=$('ocVideoHudIdx'),srcIdx=$('ocIdx');
+  if(idxEl&&srcIdx)idxEl.textContent=srcIdx.textContent||'Slide 0/0';
+  const hp=$('ocHudPause'),pBtn=$('ocPause');
+  if(hp&&pBtn)hp.textContent=pBtn.textContent;
+}
+function ocEnterVideoMode(){
+  const ov=$('ocOverlay');if(!ov)return;
+  ov.classList.add('on','max','video-mode','hud-visible');
+  OC.showSrc=false;$('ocMain')?.classList.add('no-src');
+  if($('ocSourceBtn'))$('ocSourceBtn').textContent='📄 Source';
+  if($('ocMaxBtn'))$('ocMaxBtn').textContent='🗗';
+  if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='✕ Exit Video';
+  ngSyncVideoHud();ngBumpVideoHud();
+  if(ov.requestFullscreen)ov.requestFullscreen().catch(()=>{});
+  setTimeout(()=>{window.AnnaTeachingController?.fitBoardContent?.();},140);
+}
+function ocExitVideoMode(){
+  const ov=$('ocOverlay');if(!ov)return;
+  ov.classList.remove('video-mode','hud-visible');
+  clearTimeout(_ngVideoHudT);
+  if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='📺 Video';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  ov.classList.remove('max');if($('ocMaxBtn'))$('ocMaxBtn').textContent='⛶';
+  setTimeout(()=>{window.AnnaTeachingController?.fitBoardContent?.();},140);
+}
+window.ocEnterVideoMode=ocEnterVideoMode;window.ocExitVideoMode=ocExitVideoMode;
+if($('ocVideoFsBtn'))$('ocVideoFsBtn').onclick=()=>{const ov=$('ocOverlay');if(ov.classList.contains('video-mode'))ocExitVideoMode();else ocEnterVideoMode();};
+if($('ocHudPrev'))$('ocHudPrev').onclick=()=>$('ocPrev')?.click();
+if($('ocHudPause'))$('ocHudPause').onclick=()=>{const st=document.body.dataset.ngPlaybackState||'';if(!OC.paused&&st!=='speaking'&&st!=='paused'&&st!=='transitioning')$('ocStart')?.click();else $('ocPause')?.click();setTimeout(ngSyncVideoHud,60);ngBumpVideoHud();};
+if($('ocHudNext'))$('ocHudNext').onclick=()=>$('ocNext')?.click();
+if($('ocHudStop'))$('ocHudStop').onclick=()=>$('ocStopBtn')?.click();
+if($('ocHudAsk'))$('ocHudAsk').onclick=()=>{ocExitVideoMode();setTimeout(()=>$('ocQ')?.focus(),120);};
+if($('ocHudExitVideo'))$('ocHudExitVideo').onclick=ocExitVideoMode;
+$('ocOverlay')?.addEventListener('mousemove',ngBumpVideoHud);
+$('ocOverlay')?.addEventListener('touchstart',ngBumpVideoHud,{passive:true});
+if($('ocIdx')&&typeof MutationObserver!=='undefined'){
+  new MutationObserver(()=>ngSyncVideoHud()).observe($('ocIdx'),{childList:true,characterData:true,subtree:true});
+}
+let _ngCompactUserOverride=null;
+function setNgCompactHeader(on){
+  document.body.classList.toggle('ng-teaching-compact',!!on);
+  const b=$('ngCompactHdrBtn');if(b)b.textContent=on?'⇕ Expand Menu':'⇕ Compact Menu';
+  const ov=$('ocOverlay');if(ov&&ov.classList.contains('on'))ov.classList.toggle('ng-teaching-compact',!!on);
+}
+if($('ngCompactHdrBtn'))$('ngCompactHdrBtn').onclick=()=>{
+  const next=!document.body.classList.contains('ng-teaching-compact');
+  _ngCompactUserOverride=next;setNgCompactHeader(next);
+};
+window.ngSyncMainPlaybackUI=(next)=>{
+  const active=['speaking','transitioning','answering'].includes(next);
+  if(_ngCompactUserOverride===null)setNgCompactHeader(active);
+  const ov=$('ocOverlay');if(ov&&ov.classList.contains('on'))ov.classList.toggle('ng-teaching-compact',active);
+  ngSyncVideoHud();
+  if(next==='paused'&&ov?.classList.contains('video-mode'))ov.classList.add('hud-visible');
+};
+if($('ngPreVideoFsBtn'))$('ngPreVideoFsBtn').onclick=async()=>{
+  if(!S.doc)return toast('Upload a PDF, PowerPoint (.pptx), or Word file first.');
+  ngArmSpeech();primeSpeech();
+  const ctrl=window.AnnaTeachingController;
+  if(ctrl&&ctrl.hasActiveLesson()){
+    if(!ctrl.lesson){return;}
+    $('ocPaperTitle').textContent=S.doc?.title||ctrl.lesson.lesson_title||'Live Classroom';
+    ocEnterVideoMode();
+    if(ctrl.state!=='speaking')ctrl.start();
+    return;
+  }
+  const st=window.AnnaNextGenBridge?.getState?.();
+  if(window.AnnaNextGenBridge?.isAiReady?.()&&st&&st.activeDocId&&typeof window.ngPrepareAndStart==='function'){
+    await window.ngPrepareAndStart({level:$('ngLevelSelect')?.value||'ug',style:'indian',depth:'standard',duration:20,autoStart:true});
+    if(ctrl&&ctrl.hasActiveLesson())ocEnterVideoMode();
+    return;
+  }
+  OC.slides=buildLogicalDeck($('ngLevelSelect')?.value||'ug',20,false);
+  if(!OC.slides.length)return toast('No slides available for Fullscreen Video Mode.');
+  OC.idx=0;OC.paused=false;OC.showSrc=false;
+  $('ocPaperTitle').textContent=S.doc?.title||'Live Classroom';
+  $('ocPaperMeta').textContent=`20 min · ${OC.slides.length} Slides`;
+  ocEnterVideoMode();startClassTimer();triggerTeacherEntrance();await ocRenderSlide();ocSpeak();
+};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){const ov=$('ocOverlay');if(ov.classList.contains('video-mode')){ov.classList.remove('video-mode','hud-visible');if($('ocVideoFsBtn'))$('ocVideoFsBtn').textContent='📺 Video';}if(ov.classList.contains('max')){ov.classList.remove('max');$('ocMaxBtn').textContent='⛶';setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)}}});
+$('ocSourceBtn').onclick=()=>{OC.showSrc=!OC.showSrc;$('ocMain').classList.toggle('no-src',!OC.showSrc);$('ocSourceBtn').textContent=OC.showSrc?'📄 Hide Source':'📄 Source';if(OC.showSrc)setTimeout(()=>ocRenderPage(OC.page),60)};
 $('ocToolsBtn').onclick=e=>{e.stopPropagation();$('ocToolsDrop').classList.toggle('on')};
 document.addEventListener('click',e=>{if(!e.target.closest('.oc-tools-wrap'))$('ocToolsDrop').classList.remove('on')});
 $('ocReEnrichBtn').onclick=async()=>{
@@ -3673,20 +3845,28 @@ async function saveEntireModule(){
     const portableDocs=LIB.map(e=>({
       id:e.id,name:e.name,size:e.size,kind:e.kind,title:e.title,page:e.page||1,
       pdfBytes:e.pdfBytes?bytesToBase64(e.pdfBytes):null,sourceBytes:e.sourceBytes?bytesToBase64(e.sourceBytes):null,imgDataUrls:e.imgDataUrls||null,
+      pptxSlideRenders:e.kind==='pptx'?(e.pptxSlideRenders||null):null,pptxPages:e.pptxPages||0,
       pages:stripPages(e.pages),doc:stripDoc(e.doc),html:e.html||'',
       customDecks:e.customDecks||null,theme:e.theme||'chalk',ts:Date.now()
     }));
     const assets=await getStoreRows('assets');
+    const activeLesson=window.AnnaTeachingController&&window.AnnaTeachingController.hasActiveLesson()
+      ? JSON.parse(JSON.stringify(window.AnnaTeachingController.lesson))
+      : null;
+    const checkpoint=window.AnnaTeachingController&&window.AnnaTeachingController.hasActiveLesson()
+      ? {slideIdx:window.AnnaTeachingController.slideIdx,segmentIdx:window.AnnaTeachingController.segmentIdx,state:window.AnnaTeachingController.state}
+      : null;
     const data={
-      format:'GARRF-ANNA-MODULE',version:1,createdAt:new Date().toISOString(),
+      format:'GARRF-ANNA-MODULE',version:2,createdAt:new Date().toISOString(),
       moduleTitle:document.getElementById('title')?.value||'GARRF Course Module',
       activeDocumentId:activeModuleDocId(),activePage:S.page||1,
       documents:portableDocs,assets,localSettings:portableLocalSettings(),
       bookmarks:readModuleBookmarks(),qaHistory:typeof QA_HISTORY!=='undefined'?QA_HISTORY:[],
-      notes:'API keys and passwords are intentionally excluded. Configure credentials on each computer or store provider secrets in Cloudflare Worker Secrets.'
+      activeLesson,playbackCheckpoint:checkpoint,
+      notes:'API keys, passwords, and secrets are intentionally excluded. Configure credentials separately in AI Setup.'
     };
     const zip=new JSZip();zip.file('module.json',JSON.stringify(data));
-    zip.file('README.txt','GARRF Prof. GARRF-Anna Portable Course Module\n\nRestore this .garrfmodule file in Prof. GARRF-Anna using Restore Module.\nCourse documents, extracted content, cached professor assets, slide corrections, preferences and page bookmarks are included where available.\nAPI keys, account passwords and secrets are excluded for security. Configure them separately on each computer or use Cloudflare Worker Secrets.\nOnline search uses the same active Founder’s/Teachers’ GARRF Worker URL as AI requests. The Worker must support POST {action: search, query, maxResults} and return {results:[{title,url,snippet}]}.\n');
+    zip.file('README.txt','ACHARYA / Anna GARRF AI Portable Course Module (.garrfmodule)\n\nContains: Uploaded documents, extracted structures, preserved PowerPoint slide visuals, prepared lesson & slide corrections, presenter preferences, bookmarks, and Q&A history.\nExcluded: API keys, access passwords, and secrets.\nRestore via File -> Restore Module.\n');
     const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:4}});
     const a=document.createElement('a'),url=URL.createObjectURL(blob);
     a.href=url;a.download=(String(data.moduleTitle).replace(/[^a-z0-9_-]+/gi,'_').slice(0,60)||'GARRF_Module')+'.garrfmodule';
@@ -3711,7 +3891,7 @@ async function restoreEntireModule(file){
     for(const raw of data.documents){
       const r={...raw,pdfBytes:raw.pdfBytes?base64ToBuffer(raw.pdfBytes):null,sourceBytes:raw.sourceBytes?base64ToBuffer(raw.sourceBytes):null};
       if(LIB.some(x=>x.id===r.id))r.id='d'+Date.now()+'_'+Math.random().toString(36).slice(2,8);
-      const doc={id:r.id,name:r.name,size:r.size,kind:r.kind,pdfBytes:r.pdfBytes,sourceBytes:r.sourceBytes,imgDataUrls:r.imgDataUrls,pages:r.pages,doc:rehydrateDoc(r.doc),html:r.html||'',page:r.page||1,title:r.title,customDecks:r.customDecks||null,theme:r.theme||'chalk'};
+      const doc={id:r.id,name:r.name,size:r.size,kind:r.kind,pdfBytes:r.pdfBytes,sourceBytes:r.sourceBytes,imgDataUrls:r.imgDataUrls,pptxSlideRenders:r.pptxSlideRenders||null,pptxPages:r.pptxPages||0,pages:r.pages,doc:rehydrateDoc(r.doc),html:r.html||'',page:r.page||1,title:r.title,customDecks:r.customDecks||null,theme:r.theme||'chalk'};
       await StudioDB.save(doc);
     }
     for(const a of (data.assets||[]))if(a&&a.id)await StudioDB.saveAsset(a.id,a.val);
@@ -3723,17 +3903,28 @@ async function restoreEntireModule(file){
     rows.forEach(r=>{
       if(LIB.some(x=>x.id===r.id))return;
       const n=+String(r.id).replace(/\D/g,'')||0;if(n>LIBID)LIBID=n;
-      const e={id:r.id,name:r.name,size:r.size,kind:r.kind,pdf:null,pdfBytes:r.pdfBytes||null,sourceBytes:r.sourceBytes||null,imgDataUrls:r.imgDataUrls||null,pages:r.pages,doc:r.doc,html:r.html||'',page:r.page||1,title:r.title,customDecks:r.customDecks||null,theme:r.theme||'chalk'};
+      const e={id:r.id,name:r.name,size:r.size,kind:r.kind,pdf:null,pdfBytes:r.pdfBytes||null,sourceBytes:r.sourceBytes||null,imgDataUrls:r.imgDataUrls||null,pptxSlideRenders:r.pptxSlideRenders||null,pptxPages:r.pptxPages||0,pages:r.pages,doc:r.doc,html:r.html||'',page:r.page||1,title:r.title,customDecks:r.customDecks||null,theme:r.theme||'chalk'};
       e.chunks=kbChunksFor(e);LIB.push(e);
     });
     kbRebuild();renderLib();
     const targetIndex=LIB.findIndex(x=>x.id===data.activeDocumentId);
     if(LIB.length)await activateDoc(targetIndex>=0?targetIndex:LIB.length-1,true);
+    if(typeof window.ngSyncRestoredDocs==='function'){await window.ngSyncRestoredDocs(LIB);}
+    if(data.activeLesson&&window.AnnaTeachingController){
+      window.AnnaTeachingController.lesson=data.activeLesson;
+      window.AnnaTeachingController.preparedSlides=[];
+      window.AnnaTeachingController._syncLegacyOCSlides();
+      if(data.playbackCheckpoint){
+        window.AnnaTeachingController.slideIdx=data.playbackCheckpoint.slideIdx||0;
+        window.AnnaTeachingController.segmentIdx=data.playbackCheckpoint.segmentIdx||0;
+      }
+      window.AnnaTeachingController.setWorkflowState('ready');
+    }
     if(document.getElementById('title'))document.getElementById('title').value=data.moduleTitle||'';
-    if(document.getElementById('hdrCourse'))document.getElementById('hdrCourse').textContent=data.moduleTitle||'AI Enriched Live Classroom Studio';
+    if(document.getElementById('hdrCourse'))document.getElementById('hdrCourse').textContent=data.moduleTitle||'Evidence-Audited Intelligent Classroom Studio';
     if(data.activePage&&LIB.length)await showPage(data.activePage);
-    refreshAiBadge();renderModuleBookmarks();
-    toast('Module restored: '+data.documents.length+' document(s). Add your API keys on this computer in ⚙ Setup.',6000);
+    refreshAiBadge();renderModuleBookmarks();loadVoices.d=0;loadVoices();
+    toast('Module restored: '+data.documents.length+' document(s). API keys are excluded by design — configure AI in ⚙ Setup if needed.',6000);
   }catch(err){console.error(err);toast('Restore failed: '+err.message,7000)}
 }
 document.getElementById('saveModuleBtn')?.addEventListener('click',saveEntireModule);
@@ -3741,6 +3932,35 @@ document.getElementById('restoreModuleBtn')?.addEventListener('click',()=>docume
 document.getElementById('restoreModuleFile')?.addEventListener('change',e=>{
   const f=e.target.files?.[0];e.target.value='';if(f)restoreEntireModule(f);
 });
+
+(function initAccessibleTooltips(){
+  const tip=$('ngInfoTip');if(!tip)return;
+  let hideT=null,activeAnchor=null;
+  function show(el){
+    clearTimeout(hideT);
+    const html=el?.getAttribute?.('data-tip');if(!html)return;
+    activeAnchor=el;
+    tip.innerHTML=html;
+    tip.style.display='block';
+    tip.setAttribute('aria-hidden','false');
+    const r=el.getBoundingClientRect();
+    const tw=tip.offsetWidth||280,th=tip.offsetHeight||80;
+    const left=Math.max(8,Math.min(window.innerWidth-tw-8,r.left+r.width/2-tw/2));
+    const top=(r.bottom+th+10<window.innerHeight)?(r.bottom+8):Math.max(8,r.top-th-8);
+    tip.style.left=left+'px';tip.style.top=top+'px';
+  }
+  function hide(){clearTimeout(hideT);tip.style.display='none';tip.setAttribute('aria-hidden','true');activeAnchor=null;}
+  document.addEventListener('mouseover',e=>{const d=e.target.closest?.('.info-dot');if(d)show(d);});
+  document.addEventListener('mouseout',e=>{const d=e.target.closest?.('.info-dot');if(d)hideT=setTimeout(hide,120);});
+  document.addEventListener('focusin',e=>{const d=e.target.closest?.('.info-dot');if(d)show(d);});
+  document.addEventListener('focusout',e=>{const d=e.target.closest?.('.info-dot');if(d)hide();});
+  document.addEventListener('click',e=>{
+    const d=e.target.closest?.('.info-dot');
+    if(d){e.preventDefault();e.stopPropagation();if(activeAnchor===d&&tip.style.display==='block')hide();else show(d);return;}
+    if(tip.style.display==='block')hide();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+})();
 
 </script>
 <script src="js/pointer-engine.js"></script>

@@ -91,7 +91,9 @@
       this.activeAudio = null;
       this.advanceTimer = null;
       this.silentTimer = null;
+      this.speechKeepAlive = null;
       this.prefetchCache = new Map();
+      this._prefetchedVisualUrls = new Set();
       this.interruptedAt = null;
       this.lastStopCheckpoint = null;
       window.addEventListener("resize", () => this.fitBoardContent());
@@ -169,10 +171,28 @@
       }
     }
 
+    getSnapshot() {
+      return {
+        state: this.state,
+        hasLesson: this.hasActiveLesson(),
+        lessonId: this.lesson?.lesson_id || null,
+        workflow: this.lesson?.workflow || null,
+        slideIdx: this.slideIdx,
+        segmentIdx: this.segmentIdx,
+        totalSlides: this.lesson?.slides?.length || 0,
+        autoAdvance: Boolean(document.getElementById("ocAutoPlay")?.checked),
+        speed: Number(document.getElementById("rate")?.value || 1.0),
+      };
+    }
+
     cancelAllAudio() {
       this.playToken++;
       clearTimeout(this.advanceTimer);
       clearTimeout(this.silentTimer);
+      clearInterval(this.speechKeepAlive);
+      this.advanceTimer = null;
+      this.silentTimer = null;
+      this.speechKeepAlive = null;
       if (this.activeAudio) {
         try {
           this.activeAudio.pause();
@@ -238,6 +258,15 @@
       this._setState("ready");
     }
 
+    _syncSlideSelector() {
+      const sel = document.getElementById("ocSlideSel");
+      if (!sel || !this.hasActiveLesson()) return;
+      sel.innerHTML = this.lesson.slides
+        .map((sl, i) => `<option value="${i}">Slide ${i + 1}: ${escHtml(String(sl.title || "Untitled").slice(0, 42))}</option>`)
+        .join("");
+      sel.value = String(this.slideIdx);
+    }
+
     _syncLegacyOCSlides() {
       if (!window.OC || !this.lesson) return;
       window.OC.slides = this.lesson.slides.map((sl) => ({
@@ -253,22 +282,28 @@
       }));
       window.OC.idx = this.slideIdx;
       window.OC.indianStyle = this.lesson.teaching_style !== "international";
+      this._syncSlideSelector();
     }
 
     async _prefetchSlideVisuals(idx) {
       if (!this.hasActiveLesson() || idx < 0 || idx >= this.lesson.slides.length) return;
       const sl = this.lesson.slides[idx];
       if (sl.slide_render_url) {
-        await new Promise((res) => {
-          const im = new Image();
-          im.onload = () => res(true);
-          im.onerror = () => res(false);
-          const full = typeof window.AnnaNextGenBridge?.apiUrl === "function" && !/^https?:|^data:/.test(sl.slide_render_url)
-            ? window.AnnaNextGenBridge.apiUrl(sl.slide_render_url)
-            : sl.slide_render_url;
-          im.src = full;
-          setTimeout(() => res(false), 1800);
-        });
+        const full = typeof window.AnnaNextGenBridge?.apiUrl === "function" && !/^https?:|^data:/.test(sl.slide_render_url)
+          ? window.AnnaNextGenBridge.apiUrl(sl.slide_render_url)
+          : sl.slide_render_url;
+        if (!this._prefetchedVisualUrls.has(full)) {
+          await new Promise((res) => {
+            const im = new Image();
+            im.onload = () => {
+              this._prefetchedVisualUrls.add(full);
+              res(true);
+            };
+            im.onerror = () => res(false);
+            im.src = full;
+            setTimeout(() => res(false), 1800);
+          });
+        }
       }
       if (typeof window.ngResolveVisualAsset !== "function") return;
       for (const ve of sl.visual_elements || []) {
@@ -390,7 +425,7 @@
       if (!ov) return;
       this._syncLegacyOCSlides();
       const auto = document.getElementById("ocAutoPlay");
-      if (auto) auto.checked = Boolean(startTeaching);
+      if (auto) auto.checked = true;
       if (typeof window.ocSyncAutoUI === "function") window.ocSyncAutoUI();
 
       document.getElementById("ocPaperTitle").textContent = this.lesson.lesson_title || "Anna GARRF AI Classroom";
@@ -451,6 +486,18 @@
 
       const total = this.lesson.slides.length;
       const sid = sl.slide_id || `sl_${this.slideIdx + 1}`;
+      const sel = document.getElementById("ocSlideSel");
+      if (sel && sel.options.length === total) {
+        sel.value = String(this.slideIdx);
+      } else {
+        this._syncSlideSelector();
+      }
+      if (this.lesson.workflow === "pptx_teaching" && window.S?.kind === "pptx" && typeof window.showPage === "function") {
+        const refPage = (sl.source_refs && sl.source_refs[0]) || sl.slide_number || this.slideIdx + 1;
+        if (window.S.page !== refPage) {
+          window.showPage(refPage);
+        }
+      }
       const titleEl = document.getElementById("ocSlideTitle");
       if (titleEl) {
         titleEl.textContent = sl.title;
@@ -458,7 +505,10 @@
       }
       const metaEl = document.getElementById("ocSlideMeta");
       if (metaEl) {
-        metaEl.textContent = `${sl.layout_type.replace(/_/g, " ")} · Refs p.${(sl.source_refs || [1]).join(", ")} · Slide ${this.slideIdx + 1}/${total}`;
+        const refLabel = this.lesson.workflow === "pptx_teaching"
+          ? `Original Slide ${(sl.source_refs && sl.source_refs[0]) || sl.slide_number || this.slideIdx + 1}`
+          : `PDF Refs p.${(sl.source_refs || [1]).join(", ")}`;
+        metaEl.textContent = `${sl.layout_type.replace(/_/g, " ")} · ${refLabel} · Slide ${this.slideIdx + 1}/${total}`;
       }
       const idxEl = document.getElementById("ocIdx");
       if (idxEl) idxEl.textContent = `Slide ${this.slideIdx + 1}/${total}`;
@@ -668,6 +718,8 @@
             const finish = () => {
               if (settled) return;
               settled = true;
+              clearInterval(this.speechKeepAlive);
+              this.speechKeepAlive = null;
               resolve();
             };
             const u = new SpeechSynthesisUtterance(spokenText);
@@ -676,8 +728,23 @@
             if (Array.isArray(window.voices) && window.voices[voiceIdx]) {
               u.voice = window.voices[voiceIdx];
               u.lang = u.voice.lang;
+            } else {
+              const acc = document.getElementById("accent")?.value || "IN";
+              u.lang = ({ IN: "en-IN", SG: "en-SG", US: "en-US", GB: "en-GB" })[acc] || "en-IN";
             }
-            const safety = setTimeout(finish, Math.max(3000, Math.min(22000, estMs + 2500)));
+            const safetyMs = Math.max(3000, Math.min(24000, Math.round((estMs / Math.max(0.5, rate)) + 2500)));
+            const safety = setTimeout(() => finish(), safetyMs);
+            clearInterval(this.speechKeepAlive);
+            this.speechKeepAlive = setInterval(() => {
+              if (myToken !== this.playToken) {
+                clearInterval(this.speechKeepAlive);
+                return;
+              }
+              if (speechSynthesis.speaking && !speechSynthesis.paused) {
+                speechSynthesis.pause();
+                speechSynthesis.resume();
+              }
+            }, 11000);
             u.onend = () => {
               clearTimeout(safety);
               finish();
@@ -693,7 +760,8 @@
       }
 
       await new Promise((resolve) => {
-        this.silentTimer = setTimeout(resolve, Math.min(1600, Math.max(450, estMs * 0.28)));
+        const waitMs = Math.min(1600, Math.max(420, (estMs * 0.28) / Math.max(0.5, rate)));
+        this.silentTimer = setTimeout(resolve, waitMs);
       });
     }
 
@@ -852,6 +920,8 @@
       }
       if (this.state === "paused") {
         this.resume();
+      } else if (this.state === "ready") {
+        this._setState("ready", "Auto-Advance ON — click ▶ Start Teaching");
       } else if (this.state === "idle") {
         const nextIdx = this.slideIdx < this.lesson.slides.length - 1 ? this.slideIdx + 1 : this.slideIdx;
         this.playFrom(nextIdx, 0);
@@ -938,16 +1008,29 @@
       return true;
     }
 
+    async goToSlide(targetIdx, opts = {}) {
+      if (!this.hasActiveLesson()) return;
+      const idx = Math.max(0, Math.min(this.lesson.slides.length - 1, Number(targetIdx) || 0));
+      const wasActive = ["speaking", "transitioning", "answering"].includes(this.state);
+      const shouldPlay = Boolean(opts.forcePlay) || wasActive;
+      this.cancelAllAudio();
+      if (window.PointerEngine) window.PointerEngine.clearHighlight();
+      this.slideIdx = idx;
+      this.segmentIdx = 0;
+      this.lastStopCheckpoint = this.state === "paused" || this.state === "stopped" ? { slideIdx: idx, segmentIdx: 0 } : null;
+      if (shouldPlay) {
+        if (typeof window.ngArmSpeech === "function") window.ngArmSpeech();
+        await this.playFrom(idx, 0);
+      } else {
+        await this.renderCurrentSlide();
+        if (this.state === "completed") this._setState("ready");
+      }
+    }
+
     nextSlide() {
       if (!this.hasActiveLesson()) return;
       if (this.slideIdx < this.lesson.slides.length - 1) {
-        if (this.state === "ready" || this.state === "paused" || this.state === "stopped") {
-          this.slideIdx += 1;
-          this.segmentIdx = 0;
-          this.renderCurrentSlide();
-          return;
-        }
-        this.playFrom(this.slideIdx + 1, 0);
+        this.goToSlide(this.slideIdx + 1);
       } else if (typeof window.toast === "function") {
         window.toast("Already on the last slide.");
       }
@@ -956,13 +1039,7 @@
     prevSlide() {
       if (!this.hasActiveLesson()) return;
       if (this.slideIdx > 0) {
-        if (this.state === "ready" || this.state === "paused" || this.state === "stopped") {
-          this.slideIdx -= 1;
-          this.segmentIdx = 0;
-          this.renderCurrentSlide();
-          return;
-        }
-        this.playFrom(this.slideIdx - 1, 0);
+        this.goToSlide(this.slideIdx - 1);
       } else if (typeof window.toast === "function") {
         window.toast("Already on the first slide.");
       }

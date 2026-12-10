@@ -23,6 +23,8 @@
     apiKey: "",
     explicitConsent: false,
     connectionVerified: false,
+    isTestingConnection: false,
+    lastConnectionError: "",
     localStatus: null,
     deploymentInfo: null,
     backendUrl: "",
@@ -135,6 +137,61 @@
     return Boolean(NG.onlineProvider && NG.apiKey && NG.explicitConsent);
   }
 
+  function getAiReadinessState() {
+    if (NG.isTestingConnection) return "testing";
+    if (NG.mode === "garrf_anna_ai") {
+      return NG.localStatus && NG.localStatus.ready ? "local_ready" : "local_missing";
+    }
+    if (NG.connectionVerified && NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
+      return "connected";
+    }
+    if (NG.lastConnectionError) return "connection_failed";
+    if (NG.onlineProvider && NG.apiKey && NG.explicitConsent) return "configured_untested";
+    return "not_configured";
+  }
+
+  function isAiReady() {
+    const st = getAiReadinessState();
+    return st === "connected" || st === "local_ready";
+  }
+
+  function syncWorkflowAvailability() {
+    const hasDoc = Boolean((window.S && window.S.doc) || NG.activeDocId);
+    const aiReady = isAiReady();
+    const teachGroup = g("ngAiTeachGroup");
+    const aiHintBtn = g("ngEnableAiHint");
+    if (teachGroup) teachGroup.style.display = aiReady ? "inline-flex" : "none";
+    if (aiHintBtn) {
+      aiHintBtn.style.display = aiReady ? "none" : "";
+      const st = getAiReadinessState();
+      if (st === "configured_untested") {
+        aiHintBtn.textContent = "🧪 Test AI to Enable Teaching";
+      } else if (st === "connection_failed") {
+        aiHintBtn.textContent = "⚠ Retry AI Setup";
+      } else {
+        aiHintBtn.textContent = "🔒 Enable AI Teaching";
+      }
+    }
+    const canRunBackendAi = hasDoc && aiReady && !NG.uploading && Boolean(NG.activeDocId);
+    ["ngPrepareBtn", "ngLevelSelect", "ngStartTeachingBtn", "ngExportPptxBtn", "ngExportPptxDlgBtn", "btnUG", "btnPG", "qGo", "bMic"].forEach((id) => {
+      const btn = g(id);
+      if (btn) btn.disabled = !canRunBackendAi;
+    });
+    ["ngReadPdfBtn", "btnFigs", "btnTabs", "btnStudio", "btnExport"].forEach((id) => {
+      const btn = g(id);
+      if (btn) btn.disabled = !hasDoc;
+    });
+    const qIn = g("q");
+    if (qIn) {
+      qIn.placeholder = !hasDoc
+        ? "Upload a document first…"
+        : aiReady
+        ? "Ask questions grounded in your uploaded document…"
+        : "Reader active · Configure AI (⚙) to enable AI Q&A…";
+    }
+  }
+  window.ngSyncWorkflowAvailability = syncWorkflowAvailability;
+
   function populateModelSuggestions(provider, discoveredModels) {
     const dl = g("ngModelSuggestions");
     if (!dl) return;
@@ -147,26 +204,35 @@
 
   function updateBadges() {
     const badge = g("aiModeBadge");
-    if (!badge) return;
-    badge.classList.remove("connected", "warn");
-    if (NG.mode === "garrf_anna_ai") {
-      const ready = NG.localStatus && NG.localStatus.ready;
-      const label = (NG.localStatus && NG.localStatus.model_profile) || "Anna GARRF AI";
-      badge.textContent = ready ? `🧠 ${label} (Ready)` : `🧠 ${label} (Setup Required)`;
-      badge.classList.add(ready ? "connected" : "warn");
-      badge.title = "Hardware-adaptive Anna GARRF local engine — click to configure AI settings";
-    } else if (NG.connectionVerified && NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
-      badge.textContent = `✔ Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
-      badge.classList.add("connected");
-      badge.title = "Verified Online API session — click to configure AI settings";
-    } else if (NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
-      badge.textContent = `☁ Online API: ${NG.onlineProvider} (Not Tested)`;
-      badge.classList.add("warn");
-      badge.title = "Connection not tested yet — click to test connection";
-    } else {
-      badge.textContent = "⚙ Configure AI (Not Connected)";
-      badge.title = "Click to configure Anna GARRF AI or Online API";
+    if (badge) {
+      badge.classList.remove("connected", "warn");
+      const st = getAiReadinessState();
+      if (NG.mode === "garrf_anna_ai") {
+        const label = (NG.localStatus && NG.localStatus.model_profile) || "Anna GARRF AI";
+        badge.textContent = st === "local_ready" ? `🧠 ${label} (Ready)` : `🧠 ${label} (Setup Required)`;
+        badge.classList.add(st === "local_ready" ? "connected" : "warn");
+        badge.title = "Hardware-adaptive Anna GARRF local engine — click to configure AI settings";
+      } else if (st === "testing") {
+        badge.textContent = "🧪 Testing AI Connection…";
+        badge.classList.add("warn");
+      } else if (st === "connected") {
+        badge.textContent = `✔ Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
+        badge.classList.add("connected");
+        badge.title = "Verified Online API session — click to configure AI settings";
+      } else if (st === "connection_failed") {
+        badge.textContent = `✖ Online API: ${NG.onlineProvider || "Provider"} (Failed)`;
+        badge.classList.add("warn");
+        badge.title = NG.lastConnectionError || "Connection failed — click to retry";
+      } else if (st === "configured_untested") {
+        badge.textContent = `☁ Online API: ${NG.onlineProvider} (Not Tested)`;
+        badge.classList.add("warn");
+        badge.title = "Connection not tested yet — click to test connection";
+      } else {
+        badge.textContent = "⚙ Configure AI (Not Connected)";
+        badge.title = "Click to configure Anna GARRF AI or Online API";
+      }
     }
+    syncWorkflowAvailability();
   }
 
   function escTxt(s) {
@@ -281,6 +347,10 @@
   }
 
   function readDialogToState() {
+    const prevProv = NG.onlineProvider;
+    const prevKey = NG.apiKey;
+    const prevBase = NG.onlineBaseUrl;
+    const prevConsent = NG.explicitConsent;
     NG.mode = g("ngModeSelect").value;
     if (g("ngLocalPref")) NG.localPref = g("ngLocalPref").value || "balanced";
     if (g("ngLocalProfile")) NG.localProfile = g("ngLocalProfile").value || "auto";
@@ -290,6 +360,15 @@
     NG.onlineBaseUrl = g("ngOnlineBaseUrl").value.trim();
     NG.apiKey = g("ngOnlineKey").value.trim();
     NG.explicitConsent = Boolean(g("ngOnlineConsent").checked);
+    if (
+      prevProv !== NG.onlineProvider ||
+      prevKey !== NG.apiKey ||
+      prevBase !== NG.onlineBaseUrl ||
+      prevConsent !== NG.explicitConsent
+    ) {
+      NG.connectionVerified = false;
+      NG.lastConnectionError = "";
+    }
     updateBadges();
   }
 
@@ -313,6 +392,9 @@
         return;
       }
     }
+    NG.isTestingConnection = true;
+    NG.lastConnectionError = "";
+    updateBadges();
     out.textContent = "Testing connection…";
     out.style.color = "#E8D3A5";
     try {
@@ -322,22 +404,30 @@
         body: JSON.stringify(buildProviderConfig()),
       });
       const data = await res.json();
+      NG.isTestingConnection = false;
       if (!res.ok) {
-        out.textContent = "✖ " + (data.detail || "Connection failed");
-        out.style.color = "#ef4444";
         NG.connectionVerified = false;
+        NG.lastConnectionError = data.detail || "Connection failed";
+        out.textContent = "✖ " + NG.lastConnectionError;
+        out.style.color = "#ef4444";
         updateBadges();
         return;
       }
       NG.connectionVerified = Boolean(data.ok);
+      NG.lastConnectionError = data.ok ? "" : (data.message || "Provider check incomplete");
       if (data.ok && Array.isArray(data.models) && data.models.length) {
         populateModelSuggestions(NG.onlineProvider, data.models);
       }
       out.textContent = (data.ok ? "✔ " : "⚠ ") + data.message;
       out.style.color = data.ok ? "#10b981" : "#f59e0b";
       updateBadges();
+      if (data.ok && typeof window.toast === "function") {
+        window.toast("✔ AI connected! AI Teaching & Export controls are now enabled.");
+      }
     } catch (err) {
+      NG.isTestingConnection = false;
       NG.connectionVerified = false;
+      NG.lastConnectionError = err.message;
       out.textContent = "✖ Backend error: " + err.message;
       out.style.color = "#ef4444";
       updateBadges();
@@ -355,9 +445,18 @@
       };
     }
 
+    const aiHintBtn = g("ngEnableAiHint");
+    if (aiHintBtn) {
+      aiHintBtn.addEventListener("click", () => {
+        syncDialogFromState();
+        refreshLocalStatus();
+        g("dlg").showModal();
+      });
+    }
+
     const cfgBtn = g("cfgBtn");
     if (cfgBtn) {
-      cfgBtn.textContent = "⚙ AI & Picture Setup";
+      cfgBtn.textContent = "⚙ AI & Avatar Setup";
       cfgBtn.addEventListener("click", () => {
         syncDialogFromState();
         refreshLocalStatus();
@@ -389,6 +488,17 @@
         syncDialogFromState();
       });
     }
+
+    ["ngOnlineKey", "ngOnlineModel", "ngOnlineBaseUrl", "ngOnlineConsent"].forEach((id) => {
+      const el = g(id);
+      if (el) {
+        el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+          NG.connectionVerified = false;
+          NG.lastConnectionError = "";
+          readDialogToState();
+        });
+      }
+    });
 
     const testBtn = g("ngTestBtn");
     if (testBtn) testBtn.addEventListener("click", testConnection);
@@ -460,6 +570,10 @@
   }
 
   function enableLessonButtons(enabled) {
+    if (typeof window.ngSyncWorkflowAvailability === "function") {
+      window.ngSyncWorkflowAvailability();
+      return;
+    }
     ["ngPrepareBtn", "ngLevelSelect", "ngStartTeachingBtn", "ngExportPptxBtn", "ngExportPptxDlgBtn", "btnUG", "btnPG", "btnExport", "qGo", "bMic"].forEach((id) => {
       const btn = g(id);
       if (btn) btn.disabled = !enabled;
@@ -471,7 +585,18 @@
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!["pdf", "pptx", "docx", "txt"].includes(ext)) return null;
     NG.uploadedFiles.set(file.name, file);
-    NG.activeFilename = file.name;
+    NG.uploading = true;
+    NG.activeFilename = null;
+    NG.activeDocId = null;
+    NG.activeLesson = null;
+    NG.visualAssetCache.clear();
+    if (window.AnnaTeachingController) {
+      window.AnnaTeachingController.cancelAllAudio();
+      window.AnnaTeachingController.lesson = null;
+      window.AnnaTeachingController.preparedSlides = [];
+      window.AnnaTeachingController.setWorkflowState("idle");
+    }
+    syncWorkflowAvailability();
 
     const badge = g("ngRagStatus");
     if (badge) {
@@ -506,12 +631,10 @@
           file_type: data.document.file_type,
           title: data.document.title,
         });
+        NG.activeFilename = file.name;
         NG.activeDocId = data.document.doc_id;
         NG.activeLesson = null;
-        NG.visualAssetCache.clear();
         if (window.AnnaTeachingController) {
-          window.AnnaTeachingController.lesson = null;
-          window.AnnaTeachingController.preparedSlides = [];
           window.AnnaTeachingController.setWorkflowState("document_loaded");
         }
         // Populate authentic server-rendered PPTX slide URLs when available
@@ -533,7 +656,6 @@
           badge.textContent = `${data.document.filename} (${data.document.total_pages} ${ext === "pptx" ? "slides" : "pages"}, ${data.chunk_count} chunks)`;
           badge.style.color = "#10b981";
         }
-        enableLessonButtons(true);
         return data.document;
       }
     } catch (err) {
@@ -544,6 +666,9 @@
             : `AI backend unavailable — Basic PDF Reader (📖 Read PDF) still works offline`;
         badge.style.color = "#f59e0b";
       }
+    } finally {
+      NG.uploading = false;
+      syncWorkflowAvailability();
     }
     return null;
   }
@@ -592,7 +717,23 @@
     }
   }
 
-  function setPrepBar(visible, stageText = "", pct = 0, metaText = "", isError = false) {
+  window.ngSyncRestoredDocs = async function (docsList) {
+    for (const item of docsList || []) {
+      const bytes = item.sourceBytes || item.pdfBytes;
+      if (!bytes || !item.name) continue;
+      const mime = item.kind === "pptx"
+        ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        : item.kind === "docx"
+        ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        : "application/pdf";
+      try {
+        const f = new File([bytes], item.name, { type: mime });
+        await syncFileToBackend(f);
+      } catch {}
+    }
+  };
+
+  function setPrepBar(visible, stageText = "", pct = null, metaText = "", isError = false) {
     const bar = g("ngPrepBar");
     if (!bar) return;
     bar.style.display = visible ? "flex" : "none";
@@ -605,7 +746,13 @@
       st.style.color = isError ? "#f87171" : "var(--acc-hover)";
     }
     if (fill) {
-      fill.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+      if (pct === null || pct === undefined || Number.isNaN(Number(pct))) {
+        fill.classList.add("indeterminate");
+        fill.style.width = "42%";
+      } else {
+        fill.classList.remove("indeterminate");
+        fill.style.width = `${Math.max(0, Math.min(100, Number(pct)))}%`;
+      }
       fill.style.background = isError ? "#dc2626" : "var(--acc)";
     }
     if (meta) meta.textContent = metaText;
@@ -643,7 +790,7 @@
     if (window.AnnaTeachingController) {
       window.AnnaTeachingController.setWorkflowState("preparing", `Preparing ${level.toUpperCase()} lecture…`);
     }
-    setPrepBar(true, "Loading document & initializing preparation…", 6, `${level.toUpperCase()} · ${strategy.replace("_", " ")}`);
+    setPrepBar(true, "Initializing preparation pipeline…", null, `${level.toUpperCase()} · ${strategy.replace("_", " ")}`);
 
     NG.prepCancelled = false;
     const cfg = hasConfiguredAI() ? buildProviderConfig() : null;
@@ -678,8 +825,10 @@
           const etaPart = st.eta_seconds != null && st.eta_seconds > 0 ? ` · ETA ~${Math.round(st.eta_seconds)}s` : "";
           const slidePart = st.total_slides ? ` · Slides ${st.completed_slides}/${st.total_slides}` : "";
           const segPart = st.total_segments ? ` · Segs ${st.completed_segments}/${st.total_segments}` : "";
-          const pct = Math.min(96, Math.max(6, Number(st.progress || 10)));
-          setPrepBar(true, st.message || st.stage || "Preparing…", pct, `${pct}% · ${st.elapsed_seconds || 0}s${slidePart}${segPart}${etaPart}`);
+          const hasMeasured = Boolean(st.total_slides || Number(st.progress) > 0);
+          const pct = hasMeasured ? Math.min(99, Math.max(1, Number(st.progress || 0))) : null;
+          const pctText = pct !== null ? `${pct}% · ` : "";
+          setPrepBar(true, st.message || st.stage || "Preparing…", pct, `${pctText}${st.elapsed_seconds || 0}s${slidePart}${segPart}${etaPart}`);
           if (st.status === "completed" && st.lesson_id) {
             lessonId = st.lesson_id;
             break;
@@ -694,7 +843,7 @@
         }
         if (NG.prepCancelled) throw new Error("Lecture preparation cancelled.");
         if (lessonId) {
-          setPrepBar(true, "Validating visuals & preparing narration segments…", 97, "Finalizing…");
+          setPrepBar(true, "Validating visuals & preparing narration segments…", null, "Finalizing lesson…");
           const lRes = await apiFetch(`/api/lessons/${encodeURIComponent(SESSION_ID)}/${encodeURIComponent(lessonId)}`);
           if (lRes.ok) {
             const lesson = await lRes.json();
@@ -1104,6 +1253,19 @@
       );
     }
 
+    const ocSlideSel = g("ocSlideSel");
+    if (ocSlideSel) {
+      ocSlideSel.addEventListener("change", (e) => {
+        const idx = Number(e.target.value);
+        if (ctrl() && ctrl().hasActiveLesson()) {
+          if (["speaking", "transitioning", "answering"].includes(ctrl().state)) arm();
+          ctrl().goToSlide(idx);
+        } else if (typeof window.ocGoTo === "function") {
+          window.ocGoTo(idx);
+        }
+      });
+    }
+
     const cancelPrepBtn = g("ngCancelPrepBtn");
     if (cancelPrepBtn) {
       cancelPrepBtn.addEventListener("click", async () => {
@@ -1318,6 +1480,15 @@
   window.AnnaNextGenBridge = {
     getSessionId: () => SESSION_ID,
     getState: () => NG,
+    getAiReadinessState,
+    isAiReady,
+    getAppState: () => ({
+      documentLoaded: Boolean((window.S && window.S.doc) || NG.activeDocId),
+      documentType: window.S?.kind || null,
+      aiState: getAiReadinessState(),
+      aiReady: isAiReady(),
+      playback: window.AnnaTeachingController?.getSnapshot?.() || null,
+    }),
     getConfig: buildProviderConfig,
     apiUrl,
     apiFetch,

@@ -187,7 +187,7 @@ class AIProvider(ABC):
         ...
 
     @abstractmethod
-    async def stream_response(
+    def stream_response(
         self, messages: list[ChatMessage], request_id: str | None = None
     ) -> AsyncIterator[str]:
         ...

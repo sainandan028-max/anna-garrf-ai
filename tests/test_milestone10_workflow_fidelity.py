@@ -185,3 +185,52 @@ def test_semantic_pointer_does_not_cycle_word_count_blindly():
     assert prep.segments[2].target_element_id == "sl_01_img1"
     assert prep.segments[2].bbox is not None
     assert abs(prep.segments[2].bbox.x0 - 0.1) < 1e-4
+
+
+def test_lesson_planner_circuit_breaker_trips_on_provider_auth_error():
+    import asyncio
+    from backend.providers.base import ProviderError
+    from backend.schemas.ai import ModelCapabilities, ProviderConnectionConfig
+    from backend.schemas.documents import DocumentIR
+
+    class _FailingProvider:
+        def __init__(self):
+            self.config = ProviderConnectionConfig(
+                mode="online_api",
+                provider="gemini",
+                model="gemini-2.5-flash",
+                api_key="invalid-key",
+                explicit_online_consent=True,
+            )
+            self.calls = 0
+
+        def get_capabilities(self):
+            return ModelCapabilities(
+                supports_streaming=False,
+                supports_structured_output=True,
+                supports_vision=False,
+            )
+
+        async def generate_structured_output(self, messages, schema, request_id=None):
+            self.calls += 1
+            raise ProviderError("Invalid API key", status_code=401, code="auth_error")
+
+    pages = [
+        DocumentPageOrSlide(number=i, kind="pptx_slide", title=f"Slide {i}", text=f"Content for slide {i} explaining resonance.")
+        for i in range(1, 6)
+    ]
+    doc_ir = DocumentIR(
+        doc_id="doc_cb_test",
+        filename="five_slides.pptx",
+        file_type="pptx",
+        title="Five Slides Deck",
+        total_pages=5,
+        pages=pages,
+        checksum="cb_checksum_5",
+    )
+    failing = _FailingProvider()
+    req = LessonGenerateRequest(session_id="cb_sess", doc_id="doc_cb_test", allow_deterministic_fallback=True, bypass_cache=True)
+    plan = asyncio.run(__import__("backend.teaching.lesson_planner", fromlist=["generate_lesson_plan"]).generate_lesson_plan(doc_ir, req, provider_override=failing))
+    assert failing.calls == 1, f"Expected circuit breaker to stop after 1 auth failure, got {failing.calls} calls"
+    assert len(plan.slides) == 5
+    assert any("Stopped retrying external AI" in w for w in plan.warnings)

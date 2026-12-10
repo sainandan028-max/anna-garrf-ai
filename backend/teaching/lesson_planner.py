@@ -315,6 +315,13 @@ async def _bounded_json_call(
     raise last_err  # type: ignore[misc]
 
 
+def _should_trip_breaker(exc: Exception, consecutive_failures: int) -> bool:
+    """Stop hammering an external provider after auth/bad-request/rate-limit or repeated failures."""
+    if isinstance(exc, ProviderError) and exc.status_code in (400, 401, 403, 404, 429):
+        return True
+    return consecutive_failures >= 2
+
+
 def _build_document_outline(doc: DocumentIR) -> str:
     lines: list[str] = [f"Title: {doc.title} ({doc.file_type.upper()}, {doc.total_pages} pages/slides)"]
     for p in doc.pages[:40]:
@@ -669,6 +676,7 @@ async def generate_lesson_plan(
         slides: list[TeachingSlide] = []
         total = max(1, len(doc.pages))
         ai_limit = min(3, total) if req.preparation_strategy == "quick_start" else total
+        consecutive_ai_failures = 0
 
         for idx, p in enumerate(doc.pages, 1):
             if job:
@@ -721,6 +729,7 @@ async def generate_lesson_plan(
                         if str(item.get("spoken_text", "")).strip()
                     ]
                     if nar_list:
+                        consecutive_ai_failures = 0
                         base_slide.narration_segments = nar_list
                         base_slide.understanding_question = str(raw_slide.get("understanding_question") or base_slide.understanding_question)
                         base_slide.transition_text = str(raw_slide.get("transition_text") or base_slide.transition_text)
@@ -731,7 +740,13 @@ async def generate_lesson_plan(
                         if not base_slide.speaker_notes:
                             base_slide.speaker_notes = full_narr
                 except Exception as exc:
+                    if not req.allow_deterministic_fallback:
+                        raise
+                    consecutive_ai_failures += 1
                     warnings.append(f"Slide {idx} used fallback script: {exc}")
+                    if _should_trip_breaker(exc, consecutive_ai_failures):
+                        warnings.append(f"Stopped retrying external AI after Slide {idx} error; completed remaining slides offline.")
+                        adapter = None
 
             slides.append(base_slide)
 
@@ -782,6 +797,7 @@ async def generate_lesson_plan(
     outline = _build_document_outline(doc)
     desired_slides = req.target_slide_count or min(12, max(4, len(doc.pages) + 2))
     plan_json: Optional[dict[str, Any]] = None
+    consecutive_pdf_failures = 0
 
     if adapter:
         try:
@@ -802,8 +818,15 @@ async def generate_lesson_plan(
                 ],
                 PLAN_JSON_SCHEMA,
             )
+            consecutive_pdf_failures = 0
         except Exception as exc:
+            if not req.allow_deterministic_fallback:
+                raise
+            consecutive_pdf_failures += 1
             warnings.append(f"Lesson plan AI fallback used: {exc}")
+            if _should_trip_breaker(exc, consecutive_pdf_failures):
+                warnings.append("External AI unavailable/invalid; using offline structural planner for slides.")
+                adapter = None
 
     # Normalize or construct deterministic slide outline
     slides_spec: list[dict[str, Any]] = []
@@ -948,6 +971,7 @@ async def generate_lesson_plan(
                     if str(it.get("spoken_text", "")).strip()
                 ]
                 if ai_segs:
+                    consecutive_pdf_failures = 0
                     slide.narration_segments = ai_segs
                     segs, actions, full_narr = _segments_to_actions(slide)
                     slide.narration_segments = segs
@@ -955,7 +979,13 @@ async def generate_lesson_plan(
                     slide.teacher_narration = full_narr
                     slide.speaker_notes = full_narr
             except Exception as exc:
+                if not req.allow_deterministic_fallback:
+                    raise
+                consecutive_pdf_failures += 1
                 warnings.append(f"Slide {idx} used deterministic fallback: {exc}")
+                if _should_trip_breaker(exc, consecutive_pdf_failures):
+                    warnings.append(f"Stopped retrying external AI after Slide {idx} error; completed remaining slides offline.")
+                    adapter = None
 
         slides.extend(_split_dense_table_slides(slide, req))
 

@@ -316,6 +316,7 @@ def export_lesson_to_pptx(
         else:
             _add_chrome(slide, sl, total, lesson, theme, logo_path)
             img_payload: tuple[bytes, str] | None = None
+            img_cap = ""
             if asset_lookup is not None:
                 for ve in sl.visual_elements:
                     if ve.kind == "image" and ve.content:
@@ -339,7 +340,8 @@ def export_lesson_to_pptx(
 
         # Embed teacher narration into PowerPoint speaker notes
         notes_frame = slide.notes_slide.notes_text_frame
-        notes_frame.text = sl.speaker_notes or sl.teacher_narration or ""
+        if notes_frame is not None:
+            notes_frame.text = sl.speaker_notes or sl.teacher_narration or ""
 
     buf = io.BytesIO()
     prs.save(buf)

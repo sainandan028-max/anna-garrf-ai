@@ -123,7 +123,7 @@ class ModelManager:
                 self._unload_unlocked()
 
             import torch
-            from transformers import AutoModelForImageTextToText, AutoProcessor
+            from transformers import AutoModelForImageTextToText, AutoProcessor  # type: ignore[import-not-found]
 
             load_kwargs: dict[str, Any] = {
                 "local_files_only": True,
@@ -135,7 +135,7 @@ class ModelManager:
                     load_kwargs["torch_dtype"] = torch.bfloat16
                     load_kwargs["device_map"] = "auto"
                 elif eff_prec == "4bit_nf4" and status_info["runtime_packages"]["bitsandbytes"]:
-                    from transformers import BitsAndBytesConfig
+                    from transformers import BitsAndBytesConfig  # type: ignore[import-not-found]
 
                     load_kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True)
                     load_kwargs["device_map"] = "auto"
