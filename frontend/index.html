@@ -274,23 +274,23 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <div class="row"><input id="pwInput" type="password" placeholder="Enter password" autocomplete="current-password" maxlength="64" aria-label="Access password"><button class="pri" id="pwGo" type="button">Unlock</button></div>
  <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;cursor:pointer"><input type="checkbox" id="pwShow"> Show password</label>
  <div id="pwMsg" style="min-height:18px;font-size:12.5px;color:#f87171;margin-top:4px"></div>
- <div id="pwLock">Too many failed attempts. Please wait <b id="pwTimer">3:00</b>.</div>
 </div></div>
 <script>
 (function(){
- var K=[68,68,94,78,67,89,88],L=180000,KF='garrf_v49_f',KL='garrf_v49_l';
- var g=function(i){return document.getElementById(i)},gs=function(k){try{return localStorage.getItem(k)}catch(e){return null}},ss=function(k,v){try{localStorage.setItem(k,v)}catch(e){}},rs=function(k){try{localStorage.removeItem(k)}catch(e){}};
+ var K=[68,68,94,78,67,89,88],KF='garrf_v49_f',KL='garrf_v49_l';
+ var g=function(i){return document.getElementById(i)},rs=function(k){try{localStorage.removeItem(k)}catch(e){}};
+ // Clear any prior lockout state from older sessions
+ rs(KF);rs(KL);
  window.lockApp=function(){g('pwInput').value='';g('pwMsg').textContent='';g('pwGate').classList.remove('ok');try{g('pwInput').focus()}catch(e){}};
- var tid=null;
- function upd(){var u=parseInt(gs(KL)||'0',10)||0,left=u-Date.now();
-  if(left>0){g('pwLock').classList.add('on');var s=Math.ceil(left/1000);g('pwTimer').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');g('pwGo').disabled=true;g('pwInput').disabled=true;if(!tid)tid=setInterval(upd,500)}
-  else{g('pwLock').classList.remove('on');g('pwGo').disabled=false;g('pwInput').disabled=false;if(tid){clearInterval(tid);tid=null}if(u>0){rs(KL);ss(KF,'0')}}}
  function chk(v){return v.length===K.length&&[].every.call(v,function(c,i){return(c.charCodeAt(0)^13)===K[i]})}
- function go(){if((parseInt(gs(KL)||'0',10)||0)>Date.now()){upd();return}
-  var v=(g('pwInput').value||'').trim();if(chk(v)){rs(KF);rs(KL);g('pwGate').classList.add('ok');return}
-  var f=(parseInt(gs(KF)||'0',10)||0)+1;ss(KF,String(f));
-  if(f>=3){ss(KL,String(Date.now()+L));g('pwMsg').textContent='Locked.';upd()}else{g('pwMsg').textContent='Incorrect password. '+(3-f)+' attempt(s) left.';g('pwInput').value='';g('pwInput').focus()}}
- upd();g('pwGo').onclick=go;g('pwInput').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}};
+ function go(){
+  var v=(g('pwInput').value||'').trim();
+  if(chk(v)){g('pwMsg').textContent='';g('pwGate').classList.add('ok');return}
+  g('pwMsg').textContent='Incorrect password. Please try again.';
+  g('pwInput').value='';g('pwInput').focus();
+ }
+ g('pwGo').disabled=false;g('pwInput').disabled=false;
+ g('pwGo').onclick=go;g('pwInput').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go()}};
  g('pwShow').onchange=function(){g('pwInput').type=g('pwShow').checked?'text':'password'};
  setTimeout(function(){try{g('pwInput').focus()}catch(e){}},60);
 })();
