@@ -344,10 +344,11 @@
       );
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="ng-step-box" style="text-align:center;color:#9c9689;padding:24px">No saved lectures yet. Upload a PDF or PPTX and click <b>🎓 AI Teaching</b> to prepare and save your first reusable lecture.</div>`;
+        listEl.innerHTML = `<div class="ng-step-box" style="text-align:center;color:#9c9689;padding:24px">No saved lectures yet. Upload a PDF or PPTX and click <b>AI Teaching</b> to prepare and save your first reusable lecture.</div>`;
         return;
       }
 
+      const ic = (name) => `<svg class="ico" aria-hidden="true"><use href="#i-${name}"/></svg>`;
       listEl.innerHTML = filtered
         .map((r) => {
           const modePill =
@@ -364,21 +365,21 @@
                 ${modePill}
               </div>
               <div class="ng-lib-meta">
-                <span>📄 ${escHtml(r.source_filename || "Source document")}</span>
-                <span>📑 ${escHtml(r.slide_count)} slides</span>
-                <span>🎓 ${escHtml(String(r.audience_level || "ug").toUpperCase())}</span>
-                <span>⏱ ${escHtml(formatDuration(r.estimated_duration_seconds))}</span>
-                <span>🕒 ${escHtml(formatDate(r.last_opened_at || r.updated_at))}</span>
+                <span>${ic("file")} ${escHtml(r.source_filename || "Source document")}</span>
+                <span>${ic("layers")} ${escHtml(r.slide_count)} slides</span>
+                <span>${ic("grad")} ${escHtml(String(r.audience_level || "ug").toUpperCase())}</span>
+                <span>${ic("clock")} ${escHtml(formatDuration(r.estimated_duration_seconds))}</span>
+                <span>${escHtml(formatDate(r.last_opened_at || r.updated_at))}</span>
               </div>
               ${r.custom_instructions ? `<div class="note" style="color:#d6cfc0;font-style:italic">“${escHtml(r.custom_instructions.slice(0, 120))}${r.custom_instructions.length > 120 ? "…" : ""}”</div>` : ""}
               <div class="row" style="gap:5px;flex-wrap:wrap;margin-top:2px">
-                <button type="button" class="pri" data-act="play" data-id="${escHtml(r.lecture_id)}">▶ Play</button>
-                ${hasResume ? `<button type="button" data-act="resume" data-id="${escHtml(r.lecture_id)}">⏯ Resume S${(r.checkpoint.slide_index || 0) + 1}</button>` : ""}
-                <button type="button" data-act="details" data-id="${escHtml(r.lecture_id)}">ℹ Details</button>
-                <button type="button" data-act="rename" data-id="${escHtml(r.lecture_id)}">✏ Rename</button>
-                <button type="button" data-act="instr" data-id="${escHtml(r.lecture_id)}">📝 Instructions</button>
-                <button type="button" data-act="export" data-id="${escHtml(r.lecture_id)}">💾 Export</button>
-                <button type="button" class="warn" data-act="delete" data-id="${escHtml(r.lecture_id)}">🗑 Delete</button>
+                <button type="button" class="pri" data-act="play" data-id="${escHtml(r.lecture_id)}">${ic("play")} Play</button>
+                ${hasResume ? `<button type="button" data-act="resume" data-id="${escHtml(r.lecture_id)}">${ic("repeat")} Resume S${(r.checkpoint.slide_index || 0) + 1}</button>` : ""}
+                <button type="button" data-act="details" data-id="${escHtml(r.lecture_id)}">${ic("info")} Details</button>
+                <button type="button" data-act="rename" data-id="${escHtml(r.lecture_id)}">${ic("edit")} Rename</button>
+                <button type="button" data-act="instr" data-id="${escHtml(r.lecture_id)}">${ic("note")} Instructions</button>
+                <button type="button" data-act="export" data-id="${escHtml(r.lecture_id)}">${ic("download")} Export</button>
+                <button type="button" class="warn" data-act="delete" data-id="${escHtml(r.lecture_id)}">${ic("trash")} Delete</button>
               </div>
             </div>`;
         })

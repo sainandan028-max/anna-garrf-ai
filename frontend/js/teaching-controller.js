@@ -69,7 +69,7 @@
 
     return `
       <div class="ng-visual-card" data-el-id="${escHtml(elementId)}">
-        <div class="ng-visual-title">📊 ${escHtml(chart.title || chart.series_name || "Data Chart")}</div>
+        <div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-chart"/></svg> ${escHtml(chart.title || chart.series_name || "Data Chart")}</div>
         <svg viewBox="0 0 ${w} ${h}" style="width:100%;max-height:175px;display:block">
           <line x1="${padL}" y1="16" x2="${padL}" y2="${16 + innerH}" stroke="#64748b" stroke-width="1"/>
           <line x1="${padL}" y1="${16 + innerH}" x2="${w - 8}" y2="${16 + innerH}" stroke="#64748b" stroke-width="1"/>
@@ -111,33 +111,34 @@
       if (badge) {
         const labels = {
           idle: "Ready",
-          document_loaded: "Document loaded — ready to Read or Prepare AI",
+          document_loaded: "Document loaded — Read or Prepare AI",
           preparing: "Preparing lecture…",
-          ready: "Lecture ready — click ▶ Start Teaching",
-          speaking: document.getElementById("ocAutoPlay")?.checked ? "Teaching (Auto-Continuous)…" : "Teaching Slide…",
+          ready: "Lecture ready — press Start Teaching",
+          speaking: document.getElementById("ocAutoPlay")?.checked ? "Teaching (Auto)…" : "Teaching Slide…",
           paused: "Paused (position saved)",
-          stopped: "Stopped (checkpoint saved — press Continue ▶ or ▶ Start Teaching)",
+          stopped: "Stopped (checkpoint saved)",
           listening: "Listening to student question…",
           answering: "Answering student question…",
           transitioning: "Advancing to next slide…",
-          completed: "✔ Class finished",
+          completed: "Class finished",
           error: "Playback error — retry available",
         };
         badge.textContent = customLabel || labels[next] || next;
       }
+      const icFn = window.ic || (() => "");
       const startBtn = document.getElementById("ocStart");
       if (startBtn) {
         if (next === "ready" || next === "stopped" || next === "completed" || next === "idle") {
-          startBtn.textContent = next === "completed" ? "↻ Restart Class" : "▶ Start Teaching";
+          startBtn.innerHTML = next === "completed" ? icFn("repeat") + " Restart" : icFn("play") + " Start";
         } else if (next === "paused") {
-          startBtn.textContent = "▶ Resume";
+          startBtn.innerHTML = icFn("repeat") + " Restart Slide";
         } else if (next === "speaking") {
-          startBtn.textContent = "🔊 Replay Slide";
+          startBtn.innerHTML = icFn("volume") + " Replay Slide";
         }
       }
       const pauseBtn = document.getElementById("ocPause");
       if (pauseBtn) {
-        pauseBtn.textContent = next === "paused" ? "▶ Resume" : "⏸ Pause";
+        pauseBtn.innerHTML = next === "paused" ? icFn("play") + " Resume" : icFn("pause") + " Pause";
         pauseBtn.disabled = !["speaking", "paused", "transitioning"].includes(next);
       }
       const stopBtn = document.getElementById("ocStopBtn");
@@ -442,7 +443,7 @@
       if (sb) {
         const isIndian = this.lesson.teaching_style !== "international";
         sb.className = isIndian ? "indian" : "foreign";
-        sb.textContent = isIndian ? "🇮🇳 Indian Classroom Style" : "🌍 International Academic Style";
+        sb.textContent = isIndian ? "Indian Classroom Style" : "International Academic Style";
       }
       const mb = document.getElementById("ocModelUsedBadge");
       if (mb && typeof window.activeAiLabel === "function") {
@@ -450,6 +451,7 @@
       }
       if (window.OC) {
         window.OC.startTime = Date.now();
+        window.OC.paused = !startTeaching;
         window.OC.targetMinutes = this.lesson.estimated_duration_minutes || 20;
         if (typeof window.startClassTimer === "function") window.startClassTimer();
         if (typeof window.ocSyncDocSel === "function") window.ocSyncDocSel();
@@ -556,19 +558,19 @@
           (sl.visual_elements || []).forEach((ve, i) => {
             const id = ve.element_id || `ve-${i}`;
             if (ve.kind === "equation") {
-              visualsHtml += `<div class="ng-visual-card ng-eq-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">∑ ${escHtml(ve.title || "Equation")}</div><div class="ng-eq-math">${escHtml(ve.content)}</div></div>`;
+              visualsHtml += `<div class="ng-visual-card ng-eq-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-sigma"/></svg> ${escHtml(ve.title || "Equation")}</div><div class="ng-eq-math">${escHtml(ve.content)}</div></div>`;
             } else if (ve.kind === "table" && ve.rows && ve.rows.length) {
               const rowsHtml = ve.rows
                 .map((r, rIdx) => `<tr>${r.map((c) => (rIdx === 0 ? `<th>${escHtml(c)}</th>` : `<td>${escHtml(c)}</td>`)).join("")}</tr>`)
                 .join("");
-              visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">📋 ${escHtml(ve.title || "Table")}</div><table class="ng-table">${rowsHtml}</table></div>`;
+              visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-table"/></svg> ${escHtml(ve.title || "Table")}</div><table class="ng-table">${rowsHtml}</table></div>`;
             } else if (ve.kind === "image") {
               const imgSrc = resolvedImages.get(id) || ve.data_url || ve.asset_url || "";
               const cap = ve.caption || ve.title || `Source Visual (p./Slide ${ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1})`;
               if (imgSrc) {
-                visualsHtml += `<div class="ng-visual-card ng-img-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">🖼 ${escHtml(cap)}</div><div class="ng-img-frame"><img class="ng-board-img" src="${escHtml(imgSrc)}" data-el-id="${escHtml(id)}" alt="${escHtml(cap)}"></div></div>`;
+                visualsHtml += `<div class="ng-visual-card ng-img-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-image"/></svg> ${escHtml(cap)}</div><div class="ng-img-frame"><img class="ng-board-img" src="${escHtml(imgSrc)}" data-el-id="${escHtml(id)}" alt="${escHtml(cap)}"></div></div>`;
               } else {
-                visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title">🖼 ${escHtml(cap)}</div><div style="font-size:12.5px;color:#cbd5e1">Visual region referenced from source p./Slide ${escHtml(ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1)} (use Show Source for full context).</div></div>`;
+                visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-image"/></svg> ${escHtml(cap)}</div><div style="font-size:12.5px;color:#cbd5e1">Visual region referenced from source p./Slide ${escHtml(ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1)} (use Show Source for full context).</div></div>`;
               }
             }
           });
@@ -577,7 +579,7 @@
             const nodes = sl.diagram_nodes
               .map((n, i) => `<span class="ng-flow-node" data-el-id="node-${i}">${escHtml(n)}</span>${i < sl.diagram_nodes.length - 1 ? '<span class="ng-flow-arrow">→</span>' : ""}`)
               .join("");
-            visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(`${sid}_diag1`)}"><div class="ng-visual-title">🔀 Concept Flow</div><div class="ng-flow-row">${nodes}</div></div>`;
+            visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(`${sid}_diag1`)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-flow"/></svg> Concept Flow</div><div class="ng-flow-row">${nodes}</div></div>`;
           }
 
           if (sl.chart_spec) {
@@ -586,7 +588,7 @@
 
           if (!visualsHtml && sl.equations && sl.equations.length) {
             visualsHtml += sl.equations
-              .map((eq, i) => `<div class="ng-visual-card ng-eq-card" data-el-id="${escHtml(`${sid}_eq${i + 1}`)}"><div class="ng-visual-title">∑ Equation ${i + 1}</div><div class="ng-eq-math">${escHtml(eq)}</div></div>`)
+              .map((eq, i) => `<div class="ng-visual-card ng-eq-card" data-el-id="${escHtml(`${sid}_eq${i + 1}`)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-sigma"/></svg> Equation ${i + 1}</div><div class="ng-eq-math">${escHtml(eq)}</div></div>`)
               .join("");
           }
 
@@ -629,7 +631,7 @@
         if (sl.practical_example) {
           enrichEl.style.display = "block";
           enrichEl.setAttribute("data-el-id", `${sid}_ex1`);
-          enrichEl.innerHTML = `<b>🌍 Practical Application:</b> ${escHtml(sl.practical_example)}`;
+          enrichEl.innerHTML = `<b><svg class="ico ico-gold"><use href="#i-globe"/></svg> Practical Application:</b> ${escHtml(sl.practical_example)}`;
         } else {
           enrichEl.style.display = "none";
         }
@@ -640,7 +642,7 @@
         if (sl.understanding_question) {
           tipEl.style.display = "block";
           tipEl.setAttribute("data-el-id", "quiz-box");
-          tipEl.innerHTML = `<b>❓ Check Yourself:</b> ${escHtml(sl.understanding_question)}`;
+          tipEl.innerHTML = `<b><svg class="ico ico-gold"><use href="#i-help"/></svg> Check Yourself:</b> ${escHtml(sl.understanding_question)}`;
         } else {
           tipEl.style.display = "none";
         }
@@ -731,10 +733,13 @@
             };
             const u = new SpeechSynthesisUtterance(spokenText);
             u.rate = rate;
-            const voiceIdx = Number(document.getElementById("voice")?.value ?? -1);
-            if (Array.isArray(window.voices) && window.voices[voiceIdx]) {
-              u.voice = window.voices[voiceIdx];
-              u.lang = u.voice.lang;
+            const pickedVoice =
+              typeof window.getSelectedVoiceObj === "function"
+                ? window.getSelectedVoiceObj()
+                : (Array.isArray(window.voices) ? window.voices[Number(document.getElementById("voice")?.value ?? -1)] : null);
+            if (pickedVoice) {
+              u.voice = pickedVoice;
+              u.lang = pickedVoice.lang;
             } else {
               const acc = document.getElementById("accent")?.value || "IN";
               u.lang = ({ IN: "en-IN", SG: "en-SG", US: "en-US", GB: "en-GB" })[acc] || "en-IN";
@@ -797,6 +802,7 @@
 
       this.slideIdx = Math.max(0, Math.min(this.lesson.slides.length - 1, slideIndex));
       this.segmentIdx = Math.max(0, segmentIndex);
+      if (window.OC) window.OC.paused = false;
       this._setState("speaking");
       await this.renderCurrentSlide();
       if (myToken !== this.playToken || this.state === "paused") return;
@@ -817,7 +823,7 @@
         }
 
         const cap = document.getElementById("ocCaption");
-        if (cap) cap.textContent = "🔊 " + seg.raw_text;
+        if (cap) cap.textContent = seg.raw_text;
 
         const targetEl = window.PointerEngine ? window.PointerEngine.pointToSegment(seg) : null;
         this.applyAvatarPose(seg.pose || "speak", true, targetEl);
@@ -847,7 +853,8 @@
       } else {
         const cap = document.getElementById("ocCaption");
         const isLast = this.slideIdx >= this.lesson.slides.length - 1;
-        if (cap) cap.textContent = isLast ? "✔ End of lecture reached." : "✔ Slide finished — press Continue ▶ for next slide.";
+        if (window.OC) window.OC.paused = true;
+        if (cap) cap.textContent = isLast ? "End of lecture reached." : "Slide finished — press Continue for next slide.";
         this._setState(isLast ? "completed" : "idle");
       }
     }
@@ -942,9 +949,10 @@
     stop() {
       this.lastStopCheckpoint = { slideIdx: this.slideIdx, segmentIdx: this.segmentIdx };
       this.cancelAllAudio();
+      if (window.OC) window.OC.paused = true;
       if (window.PointerEngine) window.PointerEngine.clearHighlight();
       const cap = document.getElementById("ocCaption");
-      if (cap) cap.textContent = "⏹ Stopped — press Continue ▶ or ▶ Start Teaching to resume from checkpoint.";
+      if (cap) cap.textContent = "Stopped — press Continue or Start Teaching to resume from checkpoint.";
       this._setState("stopped");
       this._persistCheckpoint("paused");
     }
@@ -968,8 +976,8 @@
       if (qaTitle) {
         qaTitle.textContent =
           variant === "simpler"
-            ? `👶 Simpler Explanation — ${sl?.title || "Current Slide"}`
-            : `🔬 Detailed Explanation — ${sl?.title || "Current Slide"}`;
+            ? `Simpler Explanation — ${sl?.title || "Current Slide"}`
+            : `Detailed Explanation — ${sl?.title || "Current Slide"}`;
       }
       if (qaBody) qaBody.innerHTML = '<p style="color:var(--acc-hover)">Preparing tailored explanation…</p>';
 
@@ -1080,7 +1088,7 @@
       const qaTitle = document.getElementById("ocQATitle");
       const qaBody = document.getElementById("ocQABody");
       if (qaPanel) qaPanel.classList.add("on");
-      if (qaTitle) qaTitle.textContent = "❓ Student Question — " + question.slice(0, 64);
+      if (qaTitle) qaTitle.textContent = "Student Question — " + question.slice(0, 64);
       if (qaBody) qaBody.innerHTML = '<p style="color:#fbbf24">Prof. Anna is consulting your uploaded course material…</p>';
 
       this.applyAvatarPose("think", false, null);

@@ -164,12 +164,13 @@
     if (aiHintBtn) {
       aiHintBtn.style.display = aiReady ? "none" : "";
       const st = getAiReadinessState();
+      const icFn = window.ic || (() => "");
       if (st === "configured_untested") {
-        aiHintBtn.textContent = "🧪 Test AI to Enable Teaching";
+        aiHintBtn.innerHTML = icFn("flask") + " Test AI to Enable";
       } else if (st === "connection_failed") {
-        aiHintBtn.textContent = "⚠ Retry AI Setup";
+        aiHintBtn.innerHTML = icFn("alert") + " Retry AI Setup";
       } else {
-        aiHintBtn.textContent = "🔒 Enable AI Teaching";
+        aiHintBtn.innerHTML = icFn("lock") + " Enable AI Teaching";
       }
     }
     const canRunBackendAi = hasDoc && aiReady && !NG.uploading && Boolean(NG.activeDocId);
@@ -207,28 +208,29 @@
     if (badge) {
       badge.classList.remove("connected", "warn");
       const st = getAiReadinessState();
+      const icFn = window.ic || (() => "");
       if (NG.mode === "garrf_anna_ai") {
         const label = (NG.localStatus && NG.localStatus.model_profile) || "Anna GARRF AI";
-        badge.textContent = st === "local_ready" ? `🧠 ${label} (Ready)` : `🧠 ${label} (Setup Required)`;
+        badge.innerHTML = st === "local_ready" ? `${icFn("cpu")} ${escTxt(label)} (Ready)` : `${icFn("cpu")} ${escTxt(label)} (Setup Required)`;
         badge.classList.add(st === "local_ready" ? "connected" : "warn");
         badge.title = "Hardware-adaptive Anna GARRF local engine — click to configure AI settings";
       } else if (st === "testing") {
-        badge.textContent = "🧪 Testing AI Connection…";
+        badge.innerHTML = `${icFn("flask")} Testing AI Connection…`;
         badge.classList.add("warn");
       } else if (st === "connected") {
-        badge.textContent = `✔ Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
+        badge.innerHTML = `${icFn("check")} Online API: ${escTxt(NG.onlineProvider)}${NG.onlineModel ? " · " + escTxt(NG.onlineModel) : ""}`;
         badge.classList.add("connected");
         badge.title = "Verified Online API session — click to configure AI settings";
       } else if (st === "connection_failed") {
-        badge.textContent = `✖ Online API: ${NG.onlineProvider || "Provider"} (Failed)`;
+        badge.innerHTML = `${icFn("alert")} Online API: ${escTxt(NG.onlineProvider || "Provider")} (Failed)`;
         badge.classList.add("warn");
         badge.title = NG.lastConnectionError || "Connection failed — click to retry";
       } else if (st === "configured_untested") {
-        badge.textContent = `☁ Online API: ${NG.onlineProvider} (Not Tested)`;
+        badge.innerHTML = `${icFn("cloud")} Online API: ${escTxt(NG.onlineProvider)} (Not Tested)`;
         badge.classList.add("warn");
         badge.title = "Connection not tested yet — click to test connection";
       } else {
-        badge.textContent = "⚙ Configure AI (Not Connected)";
+        badge.innerHTML = `${icFn("settings")} Configure AI`;
         badge.title = "Click to configure Anna GARRF AI or Online API";
       }
     }
@@ -456,8 +458,9 @@
 
     const cfgBtn = g("cfgBtn");
     if (cfgBtn) {
-      cfgBtn.textContent = "⚙ AI & Avatar Setup";
+      cfgBtn.innerHTML = (window.ic ? window.ic("settings") + " " : "") + "AI & Avatar Setup";
       cfgBtn.addEventListener("click", () => {
+        document.getElementById("voiceSettingsPop")?.classList.remove("on");
         syncDialogFromState();
         refreshLocalStatus();
       });
@@ -1129,12 +1132,13 @@
         (e) => {
           if (ctrl() && ctrl().hasActiveLesson()) {
             e.stopImmediatePropagation();
+            const icFn = window.ic || (() => "");
             if (ctrl().state === "paused") {
-              ocPause.textContent = "⏸ Pause";
+              ocPause.innerHTML = icFn("pause") + " Pause";
               arm();
               ctrl().resume();
             } else {
-              ocPause.textContent = "▶ Resume";
+              ocPause.innerHTML = icFn("play") + " Resume";
               ctrl().pause();
             }
           }
@@ -1350,15 +1354,15 @@
     window.activeAiLabel = () => {
       if (NG.mode === "garrf_anna_ai") {
         const ready = NG.localStatus && NG.localStatus.ready;
-        return ready ? "🧠 Anna GARRF AI (9B Ready)" : "🧠 Anna GARRF AI (Setup Required)";
+        return ready ? "Anna GARRF AI (Ready)" : "Anna GARRF AI (Setup Req.)";
       }
       if (NG.connectionVerified && NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
-        return `✔ Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
+        return `Online API: ${NG.onlineProvider}${NG.onlineModel ? " · " + NG.onlineModel : ""}`;
       }
       if (NG.onlineProvider && NG.apiKey && NG.explicitConsent) {
-        return `☁ Online API: ${NG.onlineProvider} (Not Tested)`;
+        return `Online API: ${NG.onlineProvider} (Not Tested)`;
       }
-      return "⚙ Configure AI (Not Connected)";
+      return "Configure AI";
     };
 
     const origResetUI = window.resetUI;
