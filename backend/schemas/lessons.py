@@ -83,6 +83,9 @@ class TeachingAction(BaseModel):
 class NarrationSegment(BaseModel):
     segment_id: str
     spoken_text: str
+    board_note: str = ""
+    board_action: Literal["heading", "write_note", "equation_step", "example", "diagram", "callout", "hold", "none"] = "write_note"
+    pointer_surface: Literal["board", "slide", "none"] = "board"
     target_element_id: Optional[str] = None
     bbox: Optional[BoundingBox] = None
     pose: AvatarPose = "explain"

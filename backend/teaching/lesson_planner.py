@@ -236,14 +236,21 @@ def _match_semantic_target(
     return None, None
 
 
+VALID_BOARD_ACTIONS: set[str] = {
+    "heading", "write_note", "equation_step", "example", "diagram", "callout", "hold", "none",
+}
+VALID_POINTER_SURFACES: set[str] = {"board", "slide", "none"}
+
 _LEADING_GREETING_RE = re.compile(
     r"^\s*(?:welcome\s+back(?:\s+(?:everyone|students|class|all|again))?(?:\s+to\s+[^.!?:]+)?|"
     r"welcome\s+(?:everyone|students|class|all)(?:\s+to\s+[^.!?:]+)?|"
-    r"welcome\s+to\s+(?:slide\s+\d+|this\s+slide|our\s+(?:next\s+)?slide|anna\s+garrf\s+ai)[^.!?:]*|"
-    r"(?:hello|hi|hey)\s+(?:everyone|students|class|all|again)|"
+    r"welcome\s+to\s+(?:slide\s+\d+|this\s+(?:slide|session|lecture|lesson)|our\s+(?:next\s+)?(?:slide|session|lecture)|anna\s+garrf(?:\s+ai)?)[^.!?:]*|"
+    r"(?:hello|hi|hey)(?:\s+(?:everyone|students|class|all|again))?(?:\s*[!.,—:-]+)|"
     r"good\s+(?:morning|afternoon|evening)(?:\s+(?:everyone|students|class|all))?|"
-    r"(?:i\s+am|this\s+is)\s+(?:prof(?:essor)?\.?\s+)?(?:anna|garrf[- ]anna)(?:\s+ai)?)"
-    r"[,!.:;\-\u2014\s]+",
+    r"(?:let\s+me\s+)?(?:introduce\s+myself|re-?introduce\s+myself)[^.!?:]*|"
+    r"(?:i\s+am|this\s+is)\s+(?:prof(?:essor)?\.?\s+)?(?:anna|garrf[- ]anna)(?:\s+ai)?|"
+    r"today\s+we\s+(?:are\s+going\s+to|will)\s+(?:learn|discuss|explore|look\s+at)\s+(?:about\s+)?)"
+    r"[,!.:;\-\u2014\s]*",
     re.IGNORECASE,
 )
 
@@ -263,6 +270,17 @@ def strip_repetitive_greetings(text: str, is_opening_slide: bool) -> str:
     if cleaned and cleaned[0].islower():
         cleaned = cleaned[0].upper() + cleaned[1:]
     return cleaned or s
+
+
+def _make_concise_board_note(text: str, max_words: int = 14) -> str:
+    """Compress a spoken line or bullet into a concise chalkboard phrase."""
+    t = re.sub(r"\s+", " ", str(text or "")).strip(" •-\t")
+    if not t:
+        return ""
+    words = t.split()
+    if len(words) <= max_words:
+        return t
+    return " ".join(words[:max_words]).rstrip(".,;:")
 
 
 def _segments_to_actions(
@@ -288,16 +306,52 @@ def _segments_to_actions(
         default_pose: AvatarPose = "point" if target else "explain"
         pose: AvatarPose = seg.pose if seg.pose in VALID_POSES else default_pose
         spoken = strip_repetitive_greetings(seg.spoken_text.strip(), is_opening_slide=is_opening)
+
+        b_action = seg.board_action if seg.board_action in VALID_BOARD_ACTIONS else "write_note"
+        b_note = (seg.board_note or "").strip()
+        if not b_note and target and target in valid_ids:
+            vel = valid_ids[target]
+            if vel.kind == "heading":
+                b_action = "heading"
+                b_note = _make_concise_board_note(vel.content or slide.title, 10)
+            elif vel.kind == "equation":
+                b_action = "equation_step"
+                b_note = vel.content[:90]
+            elif vel.kind == "callout":
+                b_action = "example"
+                b_note = _make_concise_board_note(vel.content, 16)
+            elif vel.kind == "bullet":
+                b_action = "write_note"
+                b_note = _make_concise_board_note(vel.content, 15)
+            elif vel.kind in ("image", "diagram", "table", "chart"):
+                b_action = "diagram"
+                b_note = _make_concise_board_note(vel.caption or vel.title or vel.content, 12)
+        elif not b_note:
+            b_action = "none"
+
+        raw_surf = seg.pointer_surface if seg.pointer_surface in VALID_POINTER_SURFACES else "none"
+        if target is None and bbox is None and b_action in ("none", "hold"):
+            p_surface = "none"
+        elif raw_surf == "slide" and (bbox is not None or slide.preserved_original):
+            p_surface = "slide"
+        elif target is not None or b_note:
+            p_surface = "board" if raw_surf != "none" else "none"
+        else:
+            p_surface = "none"
+
         clean_seg = NarrationSegment(
             segment_id=seg.segment_id or f"{slide.slide_id}_seg{idx}",
             spoken_text=spoken,
+            board_note=b_note,
+            board_action=b_action,  # type: ignore[arg-type]
+            pointer_surface=p_surface,  # type: ignore[arg-type]
             target_element_id=target,
             bbox=bbox,
             pose=pose,
             pause_ms=seg.pause_ms,
         )
         segs.append(clean_seg)
-        if target or bbox is not None:
+        if p_surface != "none" and (target or bbox is not None):
             actions.append(TeachingAction(action_type="point", target_element_id=target, pose=pose, pause_ms=120))
             actions.append(TeachingAction(action_type="highlight", target_element_id=target, pose=pose, pause_ms=0))
         actions.append(
@@ -464,17 +518,26 @@ def _deterministic_slide_from_page(
     if any(el.kind == "image" for el in elements) and layout not in ("comparison_table", "mathematical_derivation", "data_chart"):
         layout = "image_explanation"
 
+    intro_transitions = [
+        f"Building on the previous idea, let us examine {title}.",
+        f"Next, let us unpack how {title} works in practice.",
+        f"Turning to {title}, notice the core principle behind it.",
+        f"Now let us connect what we saw to {title}.",
+    ]
     intro = (
-        f"Look closely at Slide {slide_num}, {title}. Let us understand why this concept matters first."
-        if req.teaching_style == "indian"
-        else f"In Slide {slide_num}, let us examine {title} and its underlying principle."
+        f"In this lecture, we begin with {title} and explore why it matters conceptually."
+        if slide_num == 1
+        else intro_transitions[(slide_num - 2) % len(intro_transitions)]
     )
-    raw_segs = [NarrationSegment(segment_id=f"{sid}_seg1", spoken_text=intro, target_element_id=f"{sid}_heading", pose="welcome" if slide_num == 1 else "explain")]
+    raw_segs = [NarrationSegment(segment_id=f"{sid}_seg1", spoken_text=intro, board_note=title[:80], board_action="heading", pointer_surface="board", target_element_id=f"{sid}_heading", pose="welcome" if slide_num == 1 else "explain")]
     for bi, b in enumerate(bullets, 1):
         raw_segs.append(
             NarrationSegment(
                 segment_id=f"{sid}_seg{bi+1}",
-                spoken_text=f"Notice this key idea: {b}",
+                spoken_text=f"Key idea here: {b}",
+                board_note=_make_concise_board_note(b, 14),
+                board_action="write_note",
+                pointer_surface="board",
                 target_element_id=f"{sid}_b{bi}",
                 pose="point" if bi % 2 == 1 else "explain",
             )
@@ -680,7 +743,9 @@ async def generate_lesson_plan(
             "preparation_strategy": req.preparation_strategy,
             "language": req.language,
             "math_depth": req.math_depth,
-            "schema_version": "2.1",
+            "lecture_title": (req.lecture_title or "").strip(),
+            "custom_instructions": (req.custom_instructions or "").strip(),
+            "schema_version": "2.2",
         }
     )
     if not req.bypass_cache:
@@ -730,6 +795,7 @@ async def generate_lesson_plan(
                         {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
                         for el in base_slide.visual_elements[:12]
                     ]
+                    prev_taught = "; ".join(s.title for s in slides[-3:]) or "None (opening slide)"
                     raw_slide = await _bounded_json_call(
                         adapter,
                         [
@@ -738,11 +804,12 @@ async def generate_lesson_plan(
                                 role="user",
                                 content=(
                                     f"Whole Presentation Outline:\n{outline[:2400 if compact_mode else 4500]}\n\n"
-                                    f"Context: Previous='{prev_title}' -> Current Slide {idx}/{total}='{p.title}' -> Next='{next_title}'.\n"
-                                    f"Preserve the original slide content; DO NOT redesign it.\n"
+                                    f"Continuity: Slide {idx}/{total} ('{p.title}') | Previously taught: {prev_taught} | Next: '{next_title}'.\n"
+                                    f"{'This is Slide 1: you may briefly welcome students once.' if idx == 1 else 'NO greeting, NO welcome, NO re-introduction! Bridge naturally from the previous slide.'}\n"
+                                    f"Preserve the original slide on the LEFT; write concise progressive chalkboard notes (`board_note`, ≤14 words) on the RIGHT that EXPLAIN (never duplicate) the slide.\n"
                                     f"Slide Text:\n{p.text[:ctx_limit]}\n"
                                     f"Speaker Notes:\n{p.speaker_notes[:500]}\n"
-                                    f"Available visual targets (set target_element_id only when explaining that item, else null): {avail_targets}\n"
+                                    f"Available visual targets (use `pointer_surface`='slide' with matching bbox target, 'board' for newly written note, or 'none'): {avail_targets}\n"
                                     f"{style_guidance(req)}"
                                 ),
                             ),
@@ -753,6 +820,9 @@ async def generate_lesson_plan(
                         NarrationSegment(
                             segment_id=f"{base_slide.slide_id}_seg{si}",
                             spoken_text=str(item.get("spoken_text", "")).strip(),
+                            board_note=str(item.get("board_note", "")).strip()[:160],
+                            board_action=(item.get("board_action") if item.get("board_action") in VALID_BOARD_ACTIONS else "write_note"),  # type: ignore[arg-type]
+                            pointer_surface=(item.get("pointer_surface") if item.get("pointer_surface") in VALID_POINTER_SURFACES else "board"),  # type: ignore[arg-type]
                             target_element_id=(str(item.get("target_element_id")).strip() if item.get("target_element_id") else None),
                             pose=(item.get("pose") if item.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
                         )
@@ -785,12 +855,16 @@ async def generate_lesson_plan(
             lesson_id=lesson_id,
             session_id=req.session_id,
             source_doc_id=doc.doc_id,
+            source_filename=doc.filename,
+            source_file_type=doc.file_type,
             doc_checksum=doc.checksum,
             workflow="pptx_teaching",
-            lesson_title=doc.title,
+            generation_mode="preserved_pptx",
+            lesson_title=(req.lecture_title or "").strip() or doc.title,
             audience_level=req.audience_level,
             teaching_style=req.teaching_style,
             theme=req.theme,
+            custom_instructions=(req.custom_instructions or "").strip(),
             preparation_strategy=req.preparation_strategy,
             model_profile=model_profile_used,
             learning_objectives=[f"Master concepts in {doc.title}"],
@@ -951,6 +1025,7 @@ async def generate_lesson_plan(
                 {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
                 for el in slide.visual_elements[:12]
             ]
+            prev_taught_summary = "; ".join(s.title for s in slides[-3:]) or lesson_title
             try:
                 raw_s = await _bounded_json_call(
                     adapter,
@@ -960,11 +1035,12 @@ async def generate_lesson_plan(
                             role="user",
                             content=(
                                 f"Lesson Title: {lesson_title}\n"
-                                f"Continuity: Previous='{prev_title}' -> Current Slide #{idx}='{spec['title']}' (Layout: {spec['layout']}) -> Next='{next_title}'\n"
+                                f"Continuity: Slide #{idx} ('{spec['title']}', Layout: {spec['layout']}) | Previously taught: {prev_taught_summary} | Next: '{next_title}'\n"
+                                f"NO greeting, NO welcome, NO re-introduction! Start by connecting naturally from the previous topic.\n"
                                 f"{style_guidance(req)}\n\n"
                                 f"Source Evidence:\n{src_context}\n\n"
-                                f"Available visual targets (set narration segment target_element_id only when referring to that visual, else null): {avail_targets}\n\n"
-                                "Produce concise, readable visible_bullets (3-5 short points, NOT paragraphs), any equations, optional diagram_nodes, practical_example, understanding_question, transition_text, and warm spoken narration_segments."
+                                f"Available visual targets (set `target_element_id` ONLY when explaining that element; use `pointer_surface`='board' for newly written note, 'slide' for source visual, or 'none'): {avail_targets}\n\n"
+                                "Produce concise, readable visible_bullets (3-5 short points), equations, optional diagram_nodes, practical_example, understanding_question, transition_text, and 3-5 warm professor-like `narration_segments`. Each segment MUST pair rich explanatory `spoken_text` (NOT reading bullets verbatim!) with a crisp `board_note` (≤14 words) written progressively on the green blackboard."
                             ),
                         ),
                     ],
@@ -995,6 +1071,9 @@ async def generate_lesson_plan(
                     NarrationSegment(
                         segment_id=f"{slide.slide_id}_seg{si}",
                         spoken_text=str(it.get("spoken_text", "")).strip(),
+                        board_note=str(it.get("board_note", "")).strip()[:160],
+                        board_action=(it.get("board_action") if it.get("board_action") in VALID_BOARD_ACTIONS else "write_note"),  # type: ignore[arg-type]
+                        pointer_surface=(it.get("pointer_surface") if it.get("pointer_surface") in VALID_POINTER_SURFACES else "board"),  # type: ignore[arg-type]
                         target_element_id=(str(it.get("target_element_id")).strip() if it.get("target_element_id") else None),
                         pose=(it.get("pose") if it.get("pose") in VALID_POSES else "explain"),  # type: ignore[arg-type]
                     )
@@ -1032,12 +1111,16 @@ async def generate_lesson_plan(
         lesson_id=lesson_id,
         session_id=req.session_id,
         source_doc_id=doc.doc_id,
+        source_filename=doc.filename,
+        source_file_type=doc.file_type,
         doc_checksum=doc.checksum,
         workflow="pdf_to_ppt",
-        lesson_title=lesson_title,
+        generation_mode=("ai_generated" if adapter is not None else "structured_fallback"),
+        lesson_title=(req.lecture_title or "").strip() or lesson_title,
         audience_level=req.audience_level,
         teaching_style=req.teaching_style,
         theme=req.theme,
+        custom_instructions=(req.custom_instructions or "").strip(),
         preparation_strategy=req.preparation_strategy,
         model_profile=model_profile_used,
         learning_objectives=objectives,

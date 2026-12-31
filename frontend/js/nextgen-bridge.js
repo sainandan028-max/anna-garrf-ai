@@ -690,11 +690,11 @@
     const lvl = levelSel ? levelSel.value.toUpperCase() : "UG";
     if (ext === "pptx") {
       if (typeof window.toast === "function") {
-        window.toast(`Original PowerPoint (${lastDoc.total_pages} slides) loaded. Click 🎓 AI Teaching (${lvl}) or Prepare Lecture to begin.`, 4500);
+        window.toast(`Original PowerPoint (${lastDoc.total_pages} slides) loaded. Click AI Teaching (${lvl}) or Prepare to begin.`, 4500);
       }
     } else if (ext === "pdf" || ext === "docx" || ext === "doc") {
       if (typeof window.toast === "function") {
-        window.toast(`Document (${lastDoc.total_pages} pages) loaded. Choose 📖 Read Document or 🎓 AI Teaching (${lvl}).`, 4500);
+        window.toast(`Document (${lastDoc.total_pages} pages) loaded. Choose Read or AI Teaching (${lvl}).`, 4500);
       }
     }
   }
@@ -797,6 +797,7 @@
 
     NG.prepCancelled = false;
     const cfg = hasConfiguredAI() ? buildProviderConfig() : null;
+    const customInstructions = (options.custom_instructions !== undefined ? options.custom_instructions : (g("ngCustomInstr")?.value || "")).trim();
     const payload = {
       session_id: SESSION_ID,
       doc_id: NG.activeDocId,
@@ -806,6 +807,7 @@
       duration_minutes: options.duration || 20,
       theme,
       preparation_strategy: strategy,
+      custom_instructions: customInstructions,
       config: cfg,
       allow_deterministic_fallback: true,
       bypass_cache: Boolean(options.force),

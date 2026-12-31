@@ -235,7 +235,23 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 
 /* PART 2 OF 10 */
 /* LIVE CLASSROOM STAGE */
-#ocMain{flex:1;min-height:0;display:grid;grid-template-columns:0.88fr 1.12fr;grid-template-rows:minmax(0,1fr)}#ocMain.no-src{grid-template-columns:1fr}#ocMain.no-src #ocPdfSide{display:none}
+#ocMain{flex:1;min-height:0;display:grid;grid-template-columns:0.94fr 1.06fr;grid-template-rows:minmax(0,1fr)}#ocMain.no-src{grid-template-columns:1fr}#ocMain.no-src #ocPdfSide{display:none}
+/* First-time user 3-card guided entry inside blackboard */
+.ng-welcome-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0 10px}
+.ng-welcome-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:11px 12px;border-radius:9px;border:1px solid rgba(232,211,165,.34);background:rgba(15,38,29,.62);color:#F1E9DB;text-align:left;cursor:pointer;font-family:Inter,system-ui,sans-serif;transition:border-color .16s ease,background .16s ease,transform .16s ease;white-space:normal}
+.ng-welcome-card:hover{border-color:#E8D3A5;background:rgba(196,164,107,.2);transform:translateY(-1px)}
+.ng-welcome-card b{font-size:13px;color:#fde68a;display:inline-flex;align-items:center;gap:6px}
+.ng-welcome-card span{font-size:11.5px;line-height:1.4;color:#e5dfd2;font-weight:400}
+/* Progressive Chalkboard Notes Stream */
+.ng-board-stream{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.ng-chalk-line{font-family:'Patrick Hand',Inter,sans-serif;font-size:19.5px;line-height:1.38;color:rgba(241,233,219,.72);padding:5px 10px 5px 12px;border-left:3px solid rgba(196,164,107,.25);border-radius:6px;transition:color .22s ease,background .22s ease,border-color .22s ease,opacity .22s ease;animation:ngChalkAppear .28s ease-out}
+.ng-chalk-line.active{color:#fef3c7;background:rgba(251,191,36,.15);border-left-color:#fbbf24}
+.ng-chalk-line.ng-chalk-heading{font-size:21px;font-weight:700;color:#fde68a;border-left-color:#E8D3A5}
+.ng-chalk-line.ng-chalk-equation_step{font-family:Inter,sans-serif;font-size:15.5px;background:rgba(20,19,16,.38);color:#F1E9DB}
+.ng-chalk-line.ng-chalk-example{border-left-color:#34d399;color:#d1fae5}
+@keyframes ngChalkAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+#ocBoardWrap.theme-light .ng-chalk-line{color:#3f3a31}
+#ocBoardWrap.theme-light .ng-chalk-line.active{color:#065f46;background:rgba(16,185,129,.14);border-left-color:#10b981}
 #ocPdfSide{order:1;border-left:0!important;border-right:2px solid var(--line)!important}
 #ocStage{order:2}
 #ocTop,#stTop{display:flex;flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:5px;padding:4px 10px;background:var(--hdr);border-bottom:1px solid var(--line);position:relative;z-index:30}
@@ -280,6 +296,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 #ocSlideTitle{color:#fde68a;font-family:'Patrick Hand',Inter,sans-serif;font-size:26px;font-weight:700;margin:0;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 #ocSlideMeta{color:#E8D3A5;font-size:12.5px;margin:0 0 10px;opacity:.9}
 #ocSlideBody{flex:1;min-width:0;font-size:17.5px;line-height:1.54}.slide-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.slide-grid.has-img{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.slide-grid.ng-visual-only{grid-template-columns:minmax(0,1fr)!important}
+.slide-grid.ng-visual-only>div:first-child{display:none!important}
 .slide-grid>*{min-width:0}
 #ocSlideBody ul{margin:0;padding-left:1.3em}#ocSlideBody li{margin-bottom:8px;padding:4px 8px;border-radius:6px;transition:background .25s,color .25s;overflow-wrap:break-word;word-break:break-word}
 #ocSlideBody li::marker{color:#34d399}
@@ -735,16 +753,26 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <div id="preStage">
    <div id="board">
      <div class="row" style="justify-content:flex-end;margin-bottom:4px"><button id="preCorrectionBtn" class="pri" style="min-height:24px;padding:2px 8px;font-size:11.5px"><svg class="ico"><use href="#i-edit"/></svg> Corrections</button></div>
-     <div id="bTitle">ANNA GARRF AI · CLASSROOM READY</div>
+     <div id="bTitle">ACHARYA · Start Here</div>
      <div id="bStep">
-      <div class="sbody" style="font-size:clamp(15px,1.25vw,17.5px)">
-       <div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div>
-       <div style="font-size:.86em;color:#f1e9db;line-height:1.58;margin-bottom:10px">
-        • Upload a <b>PDF</b> or <b>Word (.docx)</b> file for continuous reading, or generate structured slides &amp; narration.<br>
-        • Or upload a <b>PowerPoint (.pptx)</b> deck to preserve your original slides and teach slide-by-slide.<br>
-        • Configure <b>Anna GARRF AI</b> (local) or <b>Online API</b> via <b>Configure AI</b> or the <b>⋯</b> menu below.
+      <div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px">
+       <div style="color:#fde68a;font-size:15px;font-weight:700;margin-bottom:4px">Welcome to Anna GARRF AI Classroom</div>
+       <div style="font-size:12px;color:#e5dfd2;margin-bottom:8px">Choose how you would like to begin:</div>
+       <div class="ng-welcome-grid">
+        <button type="button" class="ng-welcome-card" onclick="$('file').click()">
+         <b><svg class="ico ico-gold"><use href="#i-book"/></svg> Read a Document</b>
+         <span>Open a PDF, Word, or notes image for continuous scrolling &amp; voice reading. <em>No AI needed.</em></span>
+        </button>
+        <button type="button" class="ng-welcome-card" onclick="if(window.AnnaNextGenBridge?.isAiReady?.()){$('presentationFiles').click()}else{$('ngEnableAiHint')?.click()}">
+         <b><svg class="ico ico-gold"><use href="#i-grad"/></svg> Prepare a Lecture</b>
+         <span>Configure AI, then teach your original PPTX or generate a structured lesson from PDF.</span>
+        </button>
+        <button type="button" class="ng-welcome-card" onclick="$('ngLibraryBtn')?.click()">
+         <b><svg class="ico ico-gold"><use href="#i-library"/></svg> My Lecture Library</b>
+         <span>Replay previously prepared lectures directly without regenerating.</span>
+        </button>
        </div>
-       <p style="font-size:.78em;color:#d6cbb8;margin:0">Prof. Anna will highlight concepts, guide the live pointer, and answer student questions once a document is loaded.</p>
+       <p style="font-size:11.5px;color:#d6cbb8;margin:4px 0 0">Tip: Drag &amp; drop a PDF or PowerPoint (.pptx) onto the left panel anytime. Left shows your presentation; right shows progressive chalkboard teaching.</p>
       </div>
      </div>
     </div>
@@ -833,6 +861,10 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
    <label style="cursor:pointer;color:#E8D3A5;font-weight:600"><input type="radio" name="enrichMode" value="rich" checked> Enriched Masterclass (Uploaded Material + Extra Background, Intuition &amp; Real-World Examples)</label>
    <label style="cursor:pointer;color:var(--ink-sec)"><input type="radio" name="enrichMode" value="strict"> Uploaded Material Focus</label>
   </div>
+ </div>
+ <div class="style-box">
+  <b style="color:var(--acc-hover);font-size:13.5px"><svg class="ico ico-gold"><use href="#i-edit"/></svg> Lecturer Custom Instructions (Optional)</b>
+  <textarea id="ngCustomInstr" rows="2" maxlength="2000" placeholder="e.g. Explain difficult words in simple English, give practical Indian engineering examples, derive equations step by step, avoid repeating slide text…" style="width:100%;margin-top:6px;resize:vertical;font-size:12px"></textarea>
  </div>
  <div class="row" style="margin-bottom:6px;font-size:12.5px">
   <label><input type="radio" name="planScope" value="all" checked> Teach across <b>ALL uploaded files</b></label>
@@ -2661,7 +2693,7 @@ async function startBasicPdfReading(){
     openTarget({title:S.doc.title||'Document Reading',page:S.page||1,steps:[{text:'Ready to read this document.',say:'Ready to read this document.'}]});
   }
 }
-function resetUI(){stopSpeech();ocExit();stClose();destroyContinuousPdfStack();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;S.detectedDocType=null;S.pdfDocTypeOverride=null;updateDocTypeBadge();$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ANNA GARRF AI · CLASSROOM READY';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-size:clamp(15px,1.25vw,17.5px)"><div style="color:#fde68a;font-size:1.05em;font-weight:700;margin-bottom:8px">No presentation or document loaded</div><div style="font-size:.86em;color:#f1e9db;line-height:1.58">Upload a <b>PDF</b>, <b>PowerPoint (.pptx)</b>, or <b>Word (.docx)</b> file above for continuous reading or intelligent classroom teaching.</div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true});if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();}
+function resetUI(){stopSpeech();ocExit();stClose();destroyContinuousPdfStack();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;S.detectedDocType=null;S.pdfDocTypeOverride=null;updateDocTypeBadge();$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ACHARYA · Start Here';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px"><div style="color:#fde68a;font-size:15px;font-weight:700;margin-bottom:4px">Welcome to Anna GARRF AI Classroom</div><div style="font-size:12px;color:#e5dfd2;margin-bottom:8px">Choose how you would like to begin:</div><div class="ng-welcome-grid"><button type="button" class="ng-welcome-card" onclick="$(\'file\').click()"><b>'+ic('book','ico-gold')+' Read a Document</b><span>Open a PDF, Word, or notes image for continuous scrolling &amp; voice reading. <em>No AI needed.</em></span></button><button type="button" class="ng-welcome-card" onclick="if(window.AnnaNextGenBridge?.isAiReady?.()){$(\'presentationFiles\').click()}else{$(\'ngEnableAiHint\')?.click()}"><b>'+ic('grad','ico-gold')+' Prepare a Lecture</b><span>Configure AI, then teach your original PPTX or generate a structured lesson from PDF.</span></button><button type="button" class="ng-welcome-card" onclick="$(\'ngLibraryBtn\')?.click()"><b>'+ic('library','ico-gold')+' My Lecture Library</b><span>Replay previously prepared lectures directly without regenerating.</span></button></div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true});if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();}
 
 // ============================================================
 // BEST ONLINE AI MODELS + NON-VERBATIM ENRICHMENT ENGINE
@@ -3879,6 +3911,7 @@ function openPreCorrection(){
 }
 
 function highlightActiveBullet(phraseIdx,totalPhrases){
+ if(window.AnnaTeachingController&&window.AnnaTeachingController.hasActiveLesson())return;
  const lis=[...document.querySelectorAll('#ocSlideBody li[data-b]')];
  lis.forEach(li=>li.classList.remove('active-pt'));
  const s=OC.slides[OC.idx];

@@ -36,6 +36,9 @@ class PreparedSegment(BaseModel):
     segment_index: int
     raw_text: str
     spoken_text: str
+    board_note: str = ""
+    board_action: Literal["heading", "write_note", "equation_step", "example", "diagram", "callout", "hold", "none"] = "write_note"
+    pointer_surface: Literal["board", "slide", "none"] = "board"
     estimated_duration_ms: int
     pause_ms: int = 250
     target_element_id: Optional[str] = None
@@ -336,6 +339,11 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
         )
         action_type = linked_action.action_type if linked_action else ("point" if pose == "point" else "speak")
         pause_ms = seg_obj.pause_ms if seg_obj else (linked_action.pause_ms if linked_action else 250)
+        b_note = (seg_obj.board_note if seg_obj and seg_obj.board_note else "") or ""
+        b_action = (seg_obj.board_action if seg_obj and seg_obj.board_action else "write_note")
+        p_surf = (seg_obj.pointer_surface if seg_obj and seg_obj.pointer_surface else ("board" if target_id else "none"))
+        if not target_id and bbox is None and not b_note:
+            p_surf = "none"
 
         prepared.append(
             PreparedSegment(
@@ -343,6 +351,9 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
                 segment_index=idx,
                 raw_text=raw_text,
                 spoken_text=spoken,
+                board_note=b_note,
+                board_action=b_action,
+                pointer_surface=p_surf,
                 estimated_duration_ms=dur_ms,
                 pause_ms=pause_ms,
                 target_element_id=target_id,

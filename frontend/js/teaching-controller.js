@@ -453,6 +453,14 @@
         window.OC.startTime = Date.now();
         window.OC.paused = !startTeaching;
         window.OC.targetMinutes = this.lesson.estimated_duration_minutes || 20;
+        // Default to showing the ACTUAL original presentation / source PDF on the LEFT surface
+        const hasSourceDoc = Boolean(window.S && (window.S.pdf || window.S.kind === "pptx" || window.S.kind === "docx" || Object.keys(window.S.imgPages || {}).length));
+        if (hasSourceDoc) {
+          window.OC.showSrc = true;
+          document.getElementById("ocMain")?.classList.remove("no-src");
+          const sb = document.getElementById("ocSourceBtn");
+          if (sb && window.ic) sb.innerHTML = window.ic("file") + " Hide Source";
+        }
         if (typeof window.startClassTimer === "function") window.startClassTimer();
         if (typeof window.ocSyncDocSel === "function") window.ocSyncDocSel();
       }
@@ -548,7 +556,8 @@
             `<div class="ng-img-frame ng-pptx-frame">` +
             `<img class="ng-board-img ng-pptx-slide-img" data-el-id="pptx-slide-stage" src="${escHtml(originalSlideUrl)}" alt="${escHtml(sl.title || `Slide ${this.slideIdx + 1}`)}">` +
             `</div>` +
-            `</div>`;
+            `</div>` +
+            `<div id="ngBoardStream" class="ng-board-stream" aria-live="polite"></div>`;
         } else {
           const bulletsHtml = (sl.visible_bullets || [])
             .map((b, i) => `<li data-b="${i}" data-el-id="${escHtml(`${sid}_b${i + 1}`)}">${escHtml(b)}</li>`)
@@ -593,7 +602,8 @@
           }
 
           bodyEl.innerHTML =
-            `<div class="slide-grid${visualsHtml ? " has-img" : ""}">` +
+            `<div id="ngBoardStream" class="ng-board-stream" aria-live="polite"></div>` +
+            `<div class="slide-grid${visualsHtml ? " has-img" : ""}" id="ngSlideStaticGrid">` +
             `<div><ul>${bulletsHtml}</ul></div>` +
             (visualsHtml ? `<div class="ng-visual-col">${visualsHtml}</div>` : "") +
             `</div>`;
@@ -808,10 +818,49 @@
       if (myToken !== this.playToken || this.state === "paused") return;
 
       const segments = this._getSegmentsForSlide(this.slideIdx);
+      const streamEl = document.getElementById("ngBoardStream");
+      const staticGrid = document.getElementById("ngSlideStaticGrid");
+      const hasProgressiveNotes = segments.some((sg) => (sg.board_note || "").trim().length > 0);
+      if (streamEl && hasProgressiveNotes) {
+        if (segmentIndex === 0) streamEl.innerHTML = "";
+        // Dim/hide static slide bullet duplicate while progressive chalkboard notes teach the concept
+        if (staticGrid) {
+          staticGrid.classList.add("ng-visual-only");
+        }
+        const enrichEl = document.getElementById("ocEnrichBox");
+        const tipEl = document.getElementById("ocTipBox");
+        if (enrichEl && segmentIndex === 0) enrichEl.style.display = "none";
+        if (tipEl && segmentIndex === 0) tipEl.style.display = "none";
+      }
+
       for (let i = this.segmentIdx; i < segments.length; i++) {
         if (myToken !== this.playToken || this.state === "paused") return;
         this.segmentIdx = i;
         const seg = segments[i];
+
+        // Progressive chalkboard note reveal synchronized with THIS segment's narration
+        if (streamEl && hasProgressiveNotes && (seg.board_note || "").trim()) {
+          streamEl.querySelectorAll(".ng-chalk-line.active").forEach((n) => n.classList.remove("active"));
+          let line = streamEl.querySelector(`.ng-chalk-line[data-seg-idx="${i}"]`);
+          if (!line) {
+            line = document.createElement("div");
+            const act = seg.board_action || "write_note";
+            line.className = `ng-chalk-line ng-chalk-${act} active`;
+            line.dataset.segIdx = String(i);
+            const tag =
+              act === "equation_step" ? "Equation: "
+              : act === "example" ? "Example: "
+              : act === "diagram" ? "Visual: "
+              : act === "heading" ? ""
+              : "";
+            line.textContent = tag + seg.board_note.trim();
+            streamEl.appendChild(line);
+            if (typeof window.renderMathIn === "function") window.renderMathIn(line);
+          } else {
+            line.classList.add("active");
+          }
+          line.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
 
         const nextSeg = segments[i + 1];
         if (nextSeg && document.getElementById("useNeuralLive")?.checked) {
@@ -837,6 +886,14 @@
       }
 
       if (myToken !== this.playToken) return;
+      // Reveal takeaway & practical example gently at end of slide explanation
+      const slNow = this.lesson.slides[this.slideIdx];
+      if (slNow?.practical_example && document.getElementById("ocEnrichBox")) {
+        document.getElementById("ocEnrichBox").style.display = "block";
+      }
+      if (slNow?.understanding_question && document.getElementById("ocTipBox")) {
+        document.getElementById("ocTipBox").style.display = "block";
+      }
       this.applyAvatarPose("appreciate", false, null);
       if (window.PointerEngine) window.PointerEngine.clearHighlight();
       this.segmentIdx = Math.max(0, segments.length - 1);

@@ -4,6 +4,7 @@
     constructor() {
       this.currentTargetId = null;
       this.currentBBox = null;
+      this.currentSurface = "none";
       this.activeElement = null;
       this._resizeObs = null;
       this.boundReposition = () => this.reposition();
@@ -71,16 +72,52 @@
     }
 
     clearHighlight() {
-      document.querySelectorAll(".ng-active-highlight, #ocSlideBody li.active-pt").forEach((el) => {
-        el.classList.remove("ng-active-highlight", "active-pt");
+      document.querySelectorAll(".ng-active-highlight, #ocSlideBody li.active-pt, .ng-chalk-line.active").forEach((el) => {
+        el.classList.remove("ng-active-highlight", "active-pt", "active");
       });
       this.activeElement = null;
       this.currentTargetId = null;
       this.currentBBox = null;
+      this.currentSurface = "none";
       const { dot, board } = this._els();
       if (dot) dot.style.display = "none";
       const box = board ? board.querySelector("#ngSlideRegionBox") : document.getElementById("ngSlideRegionBox");
       if (box) box.style.display = "none";
+      const leftBox = document.getElementById("ocLeftRegionBox");
+      if (leftBox) leftBox.style.display = "none";
+    }
+
+    _placeLeftSlideBox(bbox) {
+      const wrap = document.getElementById("ocCanvasWrap");
+      const cv = document.getElementById("ocCv");
+      if (!wrap || !cv || !bbox || typeof bbox.x0 !== "number" || typeof bbox.y0 !== "number") return false;
+      const cw = cv.clientWidth || parseFloat(cv.style.width) || 0;
+      const ch = cv.clientHeight || parseFloat(cv.style.height) || 0;
+      if (cw <= 0 || ch <= 0) return false;
+      wrap.style.position = "relative";
+      let box = document.getElementById("ocLeftRegionBox");
+      if (!box) {
+        box = document.createElement("div");
+        box.id = "ocLeftRegionBox";
+        box.style.cssText =
+          "display:none;position:absolute;pointer-events:none;z-index:7;border:2.5px solid #ef4444;border-radius:6px;background:rgba(239,68,68,0.12);box-shadow:0 0 12px rgba(239,68,68,0.45);transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease";
+        wrap.appendChild(box);
+      }
+      const x0 = Math.max(0, Math.min(0.95, bbox.x0));
+      const y0 = Math.max(0, Math.min(0.95, bbox.y0));
+      const x1 = Math.max(x0 + 0.04, Math.min(1.0, bbox.x1 ?? x0 + 0.35));
+      const y1 = Math.max(y0 + 0.04, Math.min(1.0, bbox.y1 ?? y0 + 0.18));
+      box.style.left = Math.round(x0 * cw) + "px";
+      box.style.top = Math.round(y0 * ch) + "px";
+      box.style.width = Math.max(18, Math.round((x1 - x0) * cw)) + "px";
+      box.style.height = Math.max(14, Math.round((y1 - y0) * ch)) + "px";
+      box.style.display = "block";
+      // Hide right-board dot so surfaces never show contradictory pointers
+      const { dot, board } = this._els();
+      if (dot) dot.style.display = "none";
+      const rBox = board ? board.querySelector("#ngSlideRegionBox") : null;
+      if (rBox) rBox.style.display = "none";
+      return true;
     }
 
     _placeRegionBox(left, top, width, height) {
@@ -263,14 +300,60 @@
         this.clearHighlight();
         return null;
       }
+      const surface = seg.pointer_surface || (seg.target_element_id ? "board" : "none");
       const nextTarget = seg.target_element_id || null;
       const nextBBox = seg.bbox || null;
+
+      // Explicit "none" surface or no reliable target -> hide both pointers cleanly
+      if (surface === "none") {
+        this.clearHighlight();
+        return null;
+      }
+
+      // Coordinated LEFT presentation surface highlight (when source viewer is open & bbox validated)
+      if (surface === "slide" && nextBBox && typeof nextBBox.x0 === "number") {
+        const mainEl = document.getElementById("ocMain");
+        if (mainEl && !mainEl.classList.contains("no-src")) {
+          document.querySelectorAll(".ng-active-highlight, #ocSlideBody li.active-pt").forEach((node) => {
+            node.classList.remove("ng-active-highlight", "active-pt");
+          });
+          if (this._placeLeftSlideBox(nextBBox)) {
+            this.currentSurface = "slide";
+            this.currentTargetId = nextTarget;
+            this.currentBBox = nextBBox;
+            this.activeElement = document.getElementById("ocCv");
+            return this.activeElement;
+          }
+        }
+      }
+
+      // Clear left-side highlight when pointing on the right progressive chalkboard
+      const leftBox = document.getElementById("ocLeftRegionBox");
+      if (leftBox) leftBox.style.display = "none";
+
+      // Prefer the active progressively-written chalkboard line when segment has a board_note
+      const segIdx = typeof seg.segment_index === "number" ? seg.segment_index : null;
+      const board = document.getElementById("ocBoard");
+      const chalkEl = segIdx !== null && board ? board.querySelector(`.ng-chalk-line[data-seg-idx="${segIdx}"]`) : null;
+      if (chalkEl && surface === "board") {
+        this.currentSurface = "board";
+        this.currentTargetId = nextTarget;
+        this.currentBBox = nextBBox;
+        this.activeElement = chalkEl;
+        chalkEl.classList.add("active");
+        const br = board.getBoundingClientRect();
+        const er = chalkEl.getBoundingClientRect();
+        this._placeDot(Math.max(14, er.left - br.left + board.scrollLeft - 10), er.top - br.top + board.scrollTop + Math.min(18, er.height * 0.5));
+        return chalkEl;
+      }
+
       if (!nextTarget && !nextBBox) {
         this.clearHighlight();
         return null;
       }
-      // Keep pointer completely stationary when continuing discussion of the same visual element
+
       if (
+        this.currentSurface === "board" &&
         nextTarget === this.currentTargetId &&
         JSON.stringify(nextBBox) === JSON.stringify(this.currentBBox) &&
         this.activeElement
@@ -278,6 +361,7 @@
         this.reposition();
         return this.activeElement;
       }
+      this.currentSurface = "board";
       this.currentTargetId = nextTarget;
       this.currentBBox = nextBBox;
 
@@ -289,6 +373,20 @@
     }
 
     reposition() {
+      if (this.currentSurface === "slide" && this.currentBBox) {
+        this._placeLeftSlideBox(this.currentBBox);
+        return;
+      }
+      if (this.currentSurface === "none") return;
+      if (this.activeElement && this.activeElement.classList?.contains("ng-chalk-line")) {
+        const { board } = this._els();
+        if (board && board.contains(this.activeElement)) {
+          const br = board.getBoundingClientRect();
+          const er = this.activeElement.getBoundingClientRect();
+          this._placeDot(Math.max(14, er.left - br.left + board.scrollLeft - 10), er.top - br.top + board.scrollTop + Math.min(18, er.height * 0.5));
+          return;
+        }
+      }
       if (this.currentTargetId) {
         const el = this.pointToElement(this.currentTargetId, this.currentBBox);
         if (el) return;
