@@ -17,6 +17,13 @@
     return m > 0 ? `~${m}m ${String(rem).padStart(2, "0")}s` : `~${rem}s`;
   }
 
+  function formatBytes(bytes) {
+    const b = Math.max(0, Number(bytes) || 0);
+    if (b < 1024) return `${b} B`;
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function formatDate(iso) {
     if (!iso) return "—";
     try {
@@ -298,15 +305,66 @@
     }
 
     async deleteLecture(lectureId, title) {
-      if (!window.confirm(`Delete saved lecture "${title}" from the Lecture Library? Your original uploaded document will remain intact.`)) {
+      const target = this.lecturesCache.find((x) => x.lecture_id === lectureId);
+      const sharedDocs = target?.source_checksum
+        ? this.lecturesCache.filter((x) => x.lecture_id !== lectureId && x.source_checksum === target.source_checksum)
+        : target?.source_filename
+        ? this.lecturesCache.filter((x) => x.lecture_id !== lectureId && x.source_filename === target.source_filename)
+        : [];
+      const sharedNote = sharedDocs.length
+        ? `\n\n${sharedDocs.length} other saved lecture(s) share the same source document and will NOT be affected.`
+        : "";
+      const ok = window.confirm(
+        `Delete saved lecture "${title}"?\n\n` +
+        `Will remove: prepared teaching explanations, board notes, pointer targets, checkpoint, and server copy.\n` +
+        `Will keep safe: your original PDF/PPTX file on your computer.` +
+        sharedNote
+      );
+      if (!ok) return;
+      const deletedLocal = window.StudioDB?.delLecture ? await window.StudioDB.delLecture(lectureId) : true;
+      let deletedServer = true;
+      try {
+        const res = await this._apiFetch(`/api/lectures/${encodeURIComponent(lectureId)}`, { method: "DELETE" });
+        if (!res.ok && res.status !== 404) deletedServer = false;
+      } catch {
+        deletedServer = true; // Offline local-only deletion still valid
+      }
+      if (!deletedLocal && !deletedServer) {
+        if (typeof window.toast === "function") window.toast("Could not delete lecture — please retry.", 5000);
         return;
       }
-      if (window.StudioDB?.delLecture) await window.StudioDB.delLecture(lectureId);
-      try {
-        await this._apiFetch(`/api/lectures/${encodeURIComponent(lectureId)}`, { method: "DELETE" });
-      } catch {}
+      // If deleted lecture is currently loaded in controller, detach it cleanly
+      const ctrl = window.AnnaTeachingController;
+      if (ctrl?.lesson?.lesson_id === lectureId) {
+        ctrl.cancelAllAudio();
+        ctrl.clearTempCaches?.();
+        ctrl.lesson = null;
+        ctrl.preparedSlides = [];
+      }
       await this.renderLibrary();
-      if (typeof window.toast === "function") window.toast("Lecture removed from library.");
+      if (typeof window.toast === "function") window.toast(`Deleted "${title}" and cleaned its saved records.`);
+    }
+
+    async clearDisposableCache() {
+      window.ngClearStudioTtsCache?.();
+      window.AnnaTeachingController?.clearTempCaches?.();
+      await this.updateStorageBar();
+      window.toast?.("Temporary audio & visual preview caches cleared. Saved lectures remain safe.");
+    }
+
+    async updateStorageBar() {
+      const el = document.getElementById("ngLibStorageSummary");
+      if (!el || !window.StudioDB?.getStorageSummary) return;
+      try {
+        const s = await window.StudioDB.getStorageSummary();
+        const quotaPart =
+          s.usageBytes != null && s.quotaBytes != null
+            ? ` · Browser estimate: ${formatBytes(s.usageBytes)} / ${formatBytes(s.quotaBytes)}`
+            : "";
+        el.textContent = `Saved lectures: ${s.lectureCount} (${formatBytes(s.lectureBytes)})${quotaPart}`;
+      } catch {
+        el.textContent = "Browser storage estimate unavailable.";
+      }
     }
 
     showDetails(rec) {
@@ -332,6 +390,7 @@
       if (!listEl) return;
 
       const all = await this.listAll();
+      await this.updateStorageBar();
       if (modeNote) {
         modeNote.textContent = `Storage: ${this.persistenceMode} · Prepared lectures replay directly without AI regeneration. API keys are never saved.`;
       }
@@ -380,6 +439,7 @@
                 <span>${ic("layers")} ${escHtml(r.slide_count)} slides</span>
                 <span>${ic("grad")} ${escHtml(String(r.audience_level || "ug").toUpperCase())}</span>
                 <span>${ic("clock")} ${escHtml(formatDuration(r.estimated_duration_seconds))}</span>
+                ${r.lesson_plan ? `<span>${escHtml(formatBytes(new Blob([JSON.stringify(r)]).size))}</span>` : ""}
                 <span>${escHtml(formatDate(r.last_opened_at || r.updated_at))}</span>
               </div>
               ${r.custom_instructions ? `<div class="note" style="color:#d6cfc0;font-style:italic">“${escHtml(r.custom_instructions.slice(0, 120))}${r.custom_instructions.length > 120 ? "…" : ""}”</div>` : ""}
@@ -434,6 +494,9 @@
       document.getElementById("ngLibSearch")?.addEventListener("input", () => this.renderLibrary());
       document.getElementById("ngLibImportBtn")?.addEventListener("click", () => {
         document.getElementById("restoreModuleFile")?.click();
+      });
+      document.getElementById("ngLibClearCacheBtn")?.addEventListener("click", () => {
+        this.clearDisposableCache();
       });
     }
   }

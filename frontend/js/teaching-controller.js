@@ -95,6 +95,7 @@
       this.prefetchCache = new Map();
       this._prefetchedVisualUrls = new Set();
       this._failedVisualUrls = new Set();
+      this._isLoadingLesson = false;
       this.interruptedAt = null;
       this.lastStopCheckpoint = null;
       window.addEventListener("resize", () => this.fitBoardContent());
@@ -216,16 +217,32 @@
       return Boolean(this.lesson && Array.isArray(this.lesson.slides) && this.lesson.slides.length > 0);
     }
 
-    async loadLesson(lesson, sessionId, options = {}) {
-      this.cancelAllAudio();
-      this.lesson = lesson;
-      this.sessionId = sessionId;
-      this.slideIdx = options.startSlideIdx ? Math.max(0, Math.min(lesson.slides.length - 1, options.startSlideIdx)) : 0;
-      this.segmentIdx = options.startSegmentIdx || 0;
-      this.interruptedAt = null;
-      this.lastStopCheckpoint = null;
+    clearTempCaches() {
+      for (const p of this.prefetchCache.values()) {
+        Promise.resolve(p).then((u) => {
+          if (typeof u === "string" && u.startsWith("blob:")) {
+            try { URL.revokeObjectURL(u); } catch {}
+          }
+        }).catch(() => {});
+      }
       this.prefetchCache.clear();
-      this._setState("preparing", "Preparing narration segments & validating visuals…");
+      this._prefetchedVisualUrls.clear();
+      this._failedVisualUrls.clear();
+    }
+
+    async loadLesson(lesson, sessionId, options = {}) {
+      if (this._isLoadingLesson) return;
+      this._isLoadingLesson = true;
+      try {
+        this.cancelAllAudio();
+        this.clearTempCaches();
+        this.lesson = lesson;
+        this.sessionId = sessionId;
+        this.slideIdx = options.startSlideIdx ? Math.max(0, Math.min(lesson.slides.length - 1, options.startSlideIdx)) : 0;
+        this.segmentIdx = options.startSegmentIdx || 0;
+        this.interruptedAt = null;
+        this.lastStopCheckpoint = null;
+        this._setState("preparing", "Preparing narration segments & validating visuals…");
 
       if (Array.isArray(options.preparedSlides) && options.preparedSlides.length) {
         this.preparedSlides = options.preparedSlides;
@@ -265,6 +282,9 @@
         window.LectureLibrary.saveFromLesson(lesson, this.preparedSlides).catch(() => {});
       }
       this._setState("ready");
+      } finally {
+        this._isLoadingLesson = false;
+      }
     }
 
     _syncSlideSelector() {

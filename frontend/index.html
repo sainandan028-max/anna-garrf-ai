@@ -933,6 +933,12 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
    <button type="button" id="ngLibRefreshBtn"><svg class="ico"><use href="#i-repeat"/></svg> Refresh</button>
    <button type="button" id="ngLibImportBtn"><svg class="ico"><use href="#i-upload"/></svg> Import</button>
   </div>
+  <div id="ngLibStorageBar" class="ng-step-box row" style="justify-content:space-between;gap:10px;align-items:center;font-size:12px">
+   <span id="ngLibStorageSummary" class="note">Measuring browser storage…</span>
+   <div class="row" style="gap:6px">
+    <button type="button" id="ngLibClearCacheBtn" title="Clears temporary audio/image preview caches only — never deletes saved lectures"><svg class="ico"><use href="#i-clear"/></svg> Clear Temp Cache</button>
+   </div>
+  </div>
   <div id="ngLibList" style="display:flex;flex-direction:column;gap:10px"></div>
  </div>
 </section>
@@ -1681,7 +1687,15 @@ function setStatus(m){if($('status'))$('status').textContent=m;if(window._ngLoca
  async save(e){try{const d=await this.open();if(d)d.transaction('lib','readwrite').objectStore('lib').put({id:e.id,name:e.name,size:e.size,kind:e.kind,title:e.title,page:e.page||1,html:e.html||'',pdfBytes:e.pdfBytes||null,sourceBytes:e.sourceBytes||null,imgDataUrls:e.imgDataUrls||null,pages:stripPages(e.pages),doc:stripDoc(e.doc),customDecks:e.customDecks||null,theme:e.theme||'chalk',ts:Date.now()})}catch(x){}},
  async del(id){try{const d=await this.open();if(d)d.transaction('lib','readwrite').objectStore('lib').delete(id)}catch(x){}},
  async savePage(id,page){try{const d=await this.open();if(!d)return;const tx=d.transaction('lib','readwrite'),st=tx.objectStore('lib'),q=st.get(id);q.onsuccess=()=>{if(q.result){q.result.page=page;st.put(q.result)}}}catch(x){}},
- async saveLecture(rec){try{const d=await this.open();if(!d||!rec||!rec.lecture_id)return false;return await new Promise(res=>{const tx=d.transaction('lectures','readwrite');tx.objectStore('lectures').put(rec);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(x){return false}},
+ async saveLecture(rec){try{const d=await this.open();if(!d||!rec||!rec.lecture_id)return false;return await new Promise(res=>{const tx=d.transaction('lectures','readwrite');tx.objectStore('lectures').put(rec);tx.oncomplete=()=>res(true);tx.onerror=()=>{const err=tx.error;if(err&&/quota/i.test(err.name||err.message||'')){toast('Browser storage full — export a backup or delete old lectures in Lecture Library.',7000)}res(false)}})}catch(x){if(x&&/quota/i.test(x.name||x.message||''))toast('Browser storage full — export a backup or delete old lectures.',7000);return false}},
+ async getStorageSummary(){
+  let est=null;
+  try{if(navigator.storage&&navigator.storage.estimate)est=await navigator.storage.estimate();}catch(e){}
+  const lectures=await this.loadLectures();
+  let lecBytes=0;
+  lectures.forEach(r=>{try{lecBytes+=new Blob([JSON.stringify(r)]).size;}catch(e){}});
+  return{lectureCount:lectures.length,lectureBytes:lecBytes,usageBytes:est?.usage??null,quotaBytes:est?.quota??null};
+ },
  async loadLectures(){try{const d=await this.open();if(!d)return[];return await new Promise(res=>{const q=d.transaction('lectures','readonly').objectStore('lectures').getAll();q.onsuccess=()=>res((q.result||[]).sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||''))));q.onerror=()=>res([])})}catch(x){return[]}},
  async loadLecture(id){try{const d=await this.open();if(!d)return null;return await new Promise(res=>{const q=d.transaction('lectures','readonly').objectStore('lectures').get(id);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)})}catch(x){return null}},
  async delLecture(id){try{const d=await this.open();if(!d)return false;return await new Promise(res=>{const tx=d.transaction('lectures','readwrite');tx.objectStore('lectures').delete(id);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false)})}catch(x){return false}},
@@ -2265,7 +2279,7 @@ function buildBlocks(items,W,H){
 
 async function analysePDF(fileNameFallback){
  const N=S.pdf.numPages;let sizes={};S.pages={};let chars=0;
- for(let n=1;n<=N;n++){setStatus('Reading p.'+n+'/'+N);const pg=await S.pdf.getPage(n),v=pg.getViewport({scale:1}),bl=buildBlocks((await pg.getTextContent()).items,v.width,v.height);bl.forEach(b=>{b.page=n;chars+=b.text.length;const k=Math.round(b.size);sizes[k]=(sizes[k]||0)+b.text.length});S.pages[n]={W:v.width,H:v.height,blocks:bl}}
+ for(let n=1;n<=N;n++){setStatus('Reading p.'+n+'/'+N);const pg=await S.pdf.getPage(n),v=pg.getViewport({scale:1}),bl=buildBlocks((await pg.getTextContent()).items,v.width,v.height);bl.forEach(b=>{b.page=n;chars+=b.text.length;const k=Math.round(b.size);sizes[k]=(sizes[k]||0)+b.text.length});S.pages[n]={W:v.width,H:v.height,blocks:bl};if(n%3===0)await new Promise(r=>setTimeout(r,0));}
  if(chars<80){for(let n=1;n<=Math.min(N,15);n++){const pg=await S.pdf.getPage(n),vp=pg.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:ctx,viewport:vp}).promise;const o=await ocrFromCanvas(c,n,vp.width/2,vp.height/2,2);if(o.blocks.length)S.pages[n]={W:o.W,H:o.H,blocks:o.blocks,ocr:true}}}
  sizes={};for(let n=1;n<=N;n++)(S.pages[n].blocks||[]).forEach(b=>{const k=Math.round(b.size);sizes[k]=(sizes[k]||0)+b.text.length});
  let body=10,mx=0;for(const k in sizes)if(sizes[k]>mx){mx=sizes[k];body=+k}
@@ -3432,6 +3446,10 @@ window.ngFetchStudioTtsUrl=async function(text,opts={}){
   if(to)clearTimeout(to);
  }
 };
+window.ngClearStudioTtsCache=function(){
+ for(const u of _studioTtsCache.values()){try{URL.revokeObjectURL(u)}catch(e){}}
+ _studioTtsCache.clear();
+};
 function updateVoiceHonestyUI(){
   const badge=$('voiceEngineBadge'),note=$('voiceHonestyNote');
   const useStudio=$('useStudioNeural')?.checked;
@@ -4221,6 +4239,7 @@ function startClassTimer(){
   };
   paint();
   OC.timerInt=setInterval(()=>{
+    if(!$('ocOverlay')?.classList.contains('on'))return;
     const now=Date.now();
     if(!OC.paused){OC.elapsedMs+=Math.min(1500,now-lastTick)}
     lastTick=now;

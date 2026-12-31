@@ -902,6 +902,17 @@
 
   let lastPrepOptions = {};
   async function generateLessonIfNeeded(options = {}) {
+    if (NG.isPreparing) {
+      throw new Error("Lecture preparation is already running — please wait or click Cancel first.");
+    }
+    NG.isPreparing = true;
+    try {
+      return await _generateLessonIfNeededInner(options);
+    } finally {
+      NG.isPreparing = false;
+    }
+  }
+  async function _generateLessonIfNeededInner(options = {}) {
     lastPrepOptions = { ...options };
     await ensureActiveDocOnCurrentTarget();
     if (!NG.activeDocId) {
