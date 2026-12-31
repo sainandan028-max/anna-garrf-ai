@@ -28,7 +28,13 @@
     localStatus: null,
     deploymentInfo: null,
     backendUrl: "",
-    localCompanionUrl: "http://127.0.0.1:8000",
+    localCompanionUrl: (() => {
+      try {
+        return localStorage.getItem("garrf_local_companion_url") || "http://127.0.0.1:8000";
+      } catch {
+        return "http://127.0.0.1:8000";
+      }
+    })(),
     hostedAppUrl: "https://garrf.in",
     backendStatus: window.location.protocol === "file:" ? "direct_file" : "checking",
     uploadedDocs: new Map(), // filename -> { doc_id, file_type, title }
@@ -435,9 +441,13 @@
     } catch (err) {
       NG.isTestingConnection = false;
       NG.connectionVerified = false;
-      NG.lastConnectionError = err.message;
-      out.textContent = "✖ Backend error: " + err.message;
-      out.style.color = "#ef4444";
+      const friendly =
+        NG.mode === "garrf_anna_ai" && NG.deploymentInfo?.cloud_hosted
+          ? `Local companion not running at ${NG.localCompanionUrl}. Download & run start_local_ai.bat (or run: python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000) in your project folder on this PC, then click Check. Or switch to Online API.`
+          : "Backend error: " + err.message;
+      NG.lastConnectionError = friendly;
+      out.textContent = "✖ " + friendly;
+      out.style.color = NG.mode === "garrf_anna_ai" ? "#f59e0b" : "#ef4444";
       updateBadges();
     }
   }
@@ -508,6 +518,66 @@
         });
       }
     });
+
+    const localUrlInput = g("ngLocalCompanionInput");
+    if (localUrlInput) {
+      localUrlInput.value = NG.localCompanionUrl;
+      localUrlInput.addEventListener("change", () => {
+        const cleaned = localUrlInput.value.trim().replace(/\/+$/, "") || "http://127.0.0.1:8000";
+        NG.localCompanionUrl = cleaned;
+        try {
+          localStorage.setItem("garrf_local_companion_url", cleaned);
+        } catch {}
+        refreshLocalStatus();
+      });
+    }
+    const reconnectBtn = g("ngLocalReconnectBtn");
+    if (reconnectBtn) {
+      reconnectBtn.addEventListener("click", () => {
+        if (localUrlInput) {
+          NG.localCompanionUrl = localUrlInput.value.trim().replace(/\/+$/, "") || "http://127.0.0.1:8000";
+          try {
+            localStorage.setItem("garrf_local_companion_url", NG.localCompanionUrl);
+          } catch {}
+        }
+        refreshLocalStatus();
+      });
+    }
+    const copyCmdBtn = g("ngCopyCompanionCmdBtn");
+    if (copyCmdBtn) {
+      copyCmdBtn.addEventListener("click", async () => {
+        const cmd = "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000";
+        try {
+          await navigator.clipboard.writeText(cmd);
+          window.toast?.("Copied command! Run it in your Anna-GARRF-AI project folder.");
+        } catch {
+          window.prompt("Copy and run this command in your Anna-GARRF-AI folder:", cmd);
+        }
+      });
+    }
+    const dlBatBtn = g("ngDownloadLauncherBtn");
+    if (dlBatBtn) {
+      dlBatBtn.addEventListener("click", () => {
+        const bat = [
+          "@echo off",
+          "title Anna GARRF AI - Local CPU/GPU Companion",
+          "echo Starting Local AI Companion on http://127.0.0.1:8000 ...",
+          "echo Keep this window open while using Anna GARRF AI (Local Engine) from Render.",
+          "python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+          "pause",
+        ].join("\r\n");
+        const blob = new Blob([bat], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "start_local_ai.bat";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        window.toast?.("Downloaded start_local_ai.bat — place in your project folder and double-click it.");
+      });
+    }
 
     const testBtn = g("ngTestBtn");
     if (testBtn) testBtn.addEventListener("click", testConnection);

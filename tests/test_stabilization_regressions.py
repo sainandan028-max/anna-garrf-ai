@@ -104,3 +104,17 @@ def test_no_hardcoded_shm_example_and_clean_pptx_export_cross_session():
         assert resp.headers["content-type"].startswith("application/vnd.openxmlformats-officedocument")
     finally:
         lesson_store.delete(plan.lesson_id)
+
+
+def test_private_network_preflight_allows_render_to_local_companion():
+    client = TestClient(app)
+    resp = client.options(
+        "/api/garrf-anna/status",
+        headers={
+            "Origin": "https://anna-garrf-ai-demo.onrender.com",
+            "Access-Control-Request-Method": "GET",
+            "Access-Control-Request-Private-Network": "true",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-private-network") == "true"

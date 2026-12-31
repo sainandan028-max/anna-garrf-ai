@@ -55,6 +55,7 @@ from .teaching.playback import (
     playback_store,
     prepare_lesson_narration,
     split_natural_sentences,
+    synthesize_studio_neural_mp3,
     verbalize_math_text,
 )
 
@@ -122,6 +123,15 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization", "X-Anna-Connector-Token"],
 )
+
+
+@app.middleware("http")
+async def private_network_preflight_middleware(request: Request, call_next):
+    # Ensure Chrome/Edge Private Network Access preflights from https://*.onrender.com -> http://127.0.0.1:8000 succeed
+    response = await call_next(request)
+    if request.headers.get("Access-Control-Request-Private-Network", "").lower() == "true":
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+    return response
 
 
 @app.exception_handler(ProviderError)
@@ -613,16 +623,36 @@ async def prepare_tts_text(req: TTSPrepareRequest) -> dict:
 
 @app.post("/api/tts")
 async def synthesize_server_tts(req: TTSPrepareRequest):
-    caps = get_server_tts_capabilities()
-    if not caps["server_neural_tts_available"]:
+    if importlib.util.find_spec("edge_tts") is None:
         raise HTTPException(
             status_code=501,
-            detail=(
-                "Server-side Python Kokoro package is not installed; "
-                "use /api/tts/prepare with browser Kokoro-82M WASM or Web Speech fallback."
-            ),
+            detail="Server-side edge-tts is not installed; falling back to browser voice.",
         )
-    raise HTTPException(status_code=501, detail="Server TTS synthesis handler not configured.")
+    if not (req.text or "").strip():
+        raise HTTPException(status_code=400, detail="Text is required for speech synthesis.")
+    try:
+        audio_bytes, voice_used, cache_hit = await synthesize_studio_neural_mp3(
+            text=req.text,
+            accent=req.accent,
+            gender=req.gender,
+            explicit_voice=req.voice,
+            speed=req.speed,
+        )
+        if not audio_bytes:
+            raise HTTPException(status_code=503, detail="No audio returned by neural voice service.")
+        return Response(
+            content=audio_bytes,
+            media_type="audio/mpeg",
+            headers={
+                "X-TTS-Voice": voice_used,
+                "X-TTS-Cache": "hit" if cache_hit else "miss",
+                "Cache-Control": "public, max-age=3600",
+            },
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"Studio neural voice unavailable ({exc}); use browser fallback.") from exc
 
 
 @app.post("/api/teaching/prepare-narration")

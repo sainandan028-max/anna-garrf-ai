@@ -148,4 +148,8 @@ def test_playback_api_prepare_interrupt_and_resume():
     assert rd["interrupted_segment_index"] is None
 
     srv_tts = client.post("/api/tts", json={"text": "Hello class"})
-    assert srv_tts.status_code == 501
+    assert srv_tts.status_code in (200, 501)
+    if srv_tts.status_code == 200:
+        assert srv_tts.headers["content-type"] == "audio/mpeg"
+        assert srv_tts.headers.get("x-tts-voice") == "en-IN-PrabhatNeural"
+        assert len(srv_tts.content) > 1000

@@ -78,6 +78,94 @@ class PlaybackCheckpoint(BaseModel):
 class TTSPrepareRequest(BaseModel):
     text: str
     speed: float = Field(default=1.0, ge=0.5, le=2.0)
+    voice: Optional[str] = None
+    accent: Literal["IN", "SG", "US", "GB"] = "IN"
+    gender: Literal["M", "F"] = "M"
+
+
+STUDIO_NEURAL_VOICES: dict[tuple[str, str], str] = {
+    ("IN", "M"): "en-IN-PrabhatNeural",
+    ("IN", "F"): "en-IN-NeerjaExpressiveNeural",
+    ("SG", "M"): "en-SG-WayneNeural",
+    ("SG", "F"): "en-SG-LunaNeural",
+    ("GB", "M"): "en-GB-RyanNeural",
+    ("GB", "F"): "en-GB-SoniaNeural",
+    ("US", "M"): "en-US-AndrewNeural",
+    ("US", "F"): "en-US-AriaNeural",
+}
+
+ALLOWED_STUDIO_VOICES: set[str] = set(STUDIO_NEURAL_VOICES.values()) | {"en-IN-NeerjaNeural"}
+
+
+class _BoundedAudioCache:
+    """Thread-safe LRU cache for synthesized studio neural MP3 clips."""
+
+    def __init__(self, max_entries: int = 120) -> None:
+        self._lock = Lock()
+        self._max = max_entries
+        self._items: OrderedDict[str, bytes] = OrderedDict()
+
+    def get(self, key: str) -> Optional[bytes]:
+        with self._lock:
+            hit = self._items.get(key)
+            if hit is not None:
+                self._items.move_to_end(key)
+            return hit
+
+    def put(self, key: str, data: bytes) -> None:
+        if not data:
+            return
+        with self._lock:
+            self._items[key] = data
+            self._items.move_to_end(key)
+            while len(self._items) > self._max:
+                self._items.popitem(last=False)
+
+
+_studio_audio_cache = _BoundedAudioCache()
+
+
+def resolve_studio_voice(accent: str = "IN", gender: str = "M", explicit_voice: Optional[str] = None) -> str:
+    if explicit_voice and explicit_voice in ALLOWED_STUDIO_VOICES:
+        return explicit_voice
+    return STUDIO_NEURAL_VOICES.get((accent.upper(), gender.upper()), "en-IN-PrabhatNeural")
+
+
+async def synthesize_studio_neural_mp3(
+    text: str,
+    accent: str = "IN",
+    gender: str = "M",
+    explicit_voice: Optional[str] = None,
+    speed: float = 1.0,
+    timeout_seconds: float = 12.0,
+) -> tuple[bytes, str, bool]:
+    """Synthesize natural Indian/international neural speech MP3 via edge-tts (cached)."""
+    import asyncio
+    import edge_tts
+
+    spoken = verbalize_math_text(text)[:2200].strip()
+    if not spoken:
+        return b"", resolve_studio_voice(accent, gender, explicit_voice), False
+    voice = resolve_studio_voice(accent, gender, explicit_voice)
+    pct = int(round((max(0.5, min(2.0, float(speed or 1.0))) - 1.0) * 100))
+    rate_str = f"{pct:+d}%"
+    ckey = hashlib.sha256(f"{voice}|{rate_str}|{spoken}".encode("utf-8")).hexdigest()[:28]
+    cached = _studio_audio_cache.get(ckey)
+    if cached:
+        return cached, voice, True
+
+    async def _run() -> bytes:
+        comm = edge_tts.Communicate(spoken, voice, rate=rate_str)
+        chunks: list[bytes] = []
+        async for msg in comm.stream():
+            if msg.get("type") == "audio" and msg.get("data"):
+                chunks.append(msg["data"])
+        return b"".join(chunks)
+
+    audio_bytes = await asyncio.wait_for(_run(), timeout=timeout_seconds)
+    if audio_bytes:
+        _studio_audio_cache.put(ckey, audio_bytes)
+    return audio_bytes, voice, False
 
 
 _GREEK_SPOKEN = {
@@ -386,15 +474,24 @@ def prepare_lesson_narration(
 
 def get_server_tts_capabilities() -> dict:
     """Report real server vs browser TTS capabilities honestly."""
+    edge_ok = importlib.util.find_spec("edge_tts") is not None
     kokoro_py = importlib.util.find_spec("kokoro_onnx") is not None or importlib.util.find_spec("kokoro") is not None
     return {
-        "server_neural_tts_available": kokoro_py,
-        "browser_engines": ["kokoro_82m_wasm", "web_speech_synthesis"],
-        "recommended_client_engine": "kokoro_82m_wasm",
+        "server_neural_tts_available": bool(edge_ok or kokoro_py),
+        "server_engine": "edge_tts_neural" if edge_ok else ("kokoro" if kokoro_py else "none"),
+        "default_voice": "en-IN-PrabhatNeural" if edge_ok else "",
+        "available_studio_voices": [
+            {"id": v, "accent": k[0], "gender": k[1]}
+            for k, v in STUDIO_NEURAL_VOICES.items()
+        ] if edge_ok else [],
+        "browser_engines": ["web_speech_synthesis", "kokoro_82m_wasm"],
+        "recommended_client_engine": "edge_tts_neural" if edge_ok else "web_speech_synthesis",
         "narration_cache_entries": narration_cache.size(),
         "audio_preparation_note": (
-            "Prepared narration segments include timing, verbalized math, pointer targets, and poses; "
-            "actual waveform audio is synthesized/prefetched in-browser (Kokoro WASM) or spoken live via Web Speech."
+            "Studio Neural Indian English (en-IN-PrabhatNeural / en-IN-NeerjaExpressiveNeural) is served via /api/tts "
+            "using edge-tts with LRU MP3 caching (internet required). Falls back automatically to local browser voice offline."
+            if edge_ok
+            else "Server neural TTS package not installed; using browser Web Speech synthesis fallback."
         ),
     }
 

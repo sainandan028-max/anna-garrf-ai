@@ -1134,8 +1134,11 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
   <span id="rateVal" style="min-width:36px;text-align:right;color:var(--acc-hover);font-weight:600;font-size:11.5px">1.0×</span>
  </div>
  <div class="voice-pop-row" style="justify-content:space-between">
-  <label style="min-width:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)" title="Browser Kokoro-82M WASM neural voice (~85MB cached once). Note: US/UK English only — no native Indian English voice yet."><input type="checkbox" id="useNeuralLive"> Neural Voice (Kokoro-82M)</label>
-  <span class="info-dot" tabindex="0" data-tip="<b>Neural Voice (Kokoro-82M)</b><br>Downloads &amp; caches browser WASM neural voice (~85 MB once). Provides natural US/UK voices only (no Indian English voice in Kokoro-82M). Falls back cleanly to your selected browser voice if unavailable.">i</span>
+  <label style="min-width:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink)" title="Recommended natural studio voice (en-IN-PrabhatNeural / en-IN-NeerjaExpressiveNeural, zero download, cached MP3 via backend). Falls back cleanly to offline browser voice."><input type="checkbox" id="useStudioNeural" checked> Studio Neural Voice (HD · Recommended)</label>
+  <span class="info-dot" tabindex="0" data-tip="<b>Studio Neural Voice (HD)</b><br>Uses natural neural voices matched to your Accent &amp; Voice Type:<br>• India: Prabhat (M) / Neerja Expressive (F)<br>• Singapore: Wayne (M) / Luna (F)<br>• UK: Ryan (M) / Sonia (F)<br>• US: Andrew (M) / Aria (F)<br>Zero download; requires internet. Automatically falls back to offline OS voice if unavailable.">i</span>
+ </div>
+ <div class="voice-pop-row" style="justify-content:space-between">
+  <label style="min-width:auto;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--mut);font-size:11px" title="Optional offline browser WASM voice (~85MB cached once). US/UK English only — no Indian English voice."><input type="checkbox" id="useNeuralLive"> Offline Kokoro-82M (US/UK only, ~85 MB)</label>
  </div>
  <div id="voiceHonestyNote" class="note" style="font-size:10.5px;line-height:1.35;color:var(--mut)"></div>
  <div id="voiceTestStatus" class="note" role="status" aria-live="polite" style="display:none;font-size:11px;line-height:1.35;padding:5px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--acc-hover)"></div>
@@ -1440,7 +1443,19 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
      </select>
     </label>
    </div>
-   <div id="ngLocalStatusBox" class="note" style="line-height:1.5;margin-bottom:6px">Checking local hardware and model profiles…</div>
+   <div id="ngLocalStatusBox" class="note" style="line-height:1.5;margin-bottom:8px">Checking local hardware and model profiles…</div>
+   <div style="background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;display:flex;flex-direction:column;gap:6px">
+    <div style="color:var(--acc-hover);font-weight:600">Local CPU/GPU Companion Connector (for Render-hosted site)</div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap">
+     <input id="ngLocalCompanionInput" type="url" value="http://127.0.0.1:8000" placeholder="http://127.0.0.1:8000" style="flex:1;min-width:0;padding:4px 8px;font-size:11.5px" aria-label="Local companion URL">
+     <button type="button" id="ngLocalReconnectBtn" style="flex:none"><svg class="ico"><use href="#i-repeat"/></svg> Check</button>
+    </div>
+    <div class="row" style="gap:6px;flex-wrap:wrap">
+     <button type="button" id="ngCopyCompanionCmdBtn"><svg class="ico"><use href="#i-copy"/></svg> Copy Start Command</button>
+     <button type="button" id="ngDownloadLauncherBtn"><svg class="ico"><use href="#i-download"/></svg> Download Windows Launcher (.bat)</button>
+     <span class="note" style="font-size:10.5px">Runs AI on <b>your PC CPU/GPU</b> while Render hosts the web app.</span>
+    </div>
+   </div>
    <details id="ngLocalTechDetails" style="font-size:11.5px;color:var(--ink-sec);border-top:1px solid var(--line);padding-top:6px">
     <summary style="cursor:pointer;color:var(--acc-hover);font-weight:600">Advanced Hardware, Model Compatibility &amp; Benchmark</summary>
     <div id="ngProfileTable" style="margin:6px 0;overflow:auto;max-height:165px"></div>
@@ -3368,14 +3383,67 @@ function resetTestVoiceBtn(){
   const b=$('bTest');
   if(b){b.classList.remove('warn');b.innerHTML=ic('volume')+' Test Voice';}
 }
+const STUDIO_VOICE_LABELS={
+ 'IN_M':'Prabhat Neural (en-IN)',
+ 'IN_F':'Neerja Expressive (en-IN)',
+ 'SG_M':'Wayne Neural (en-SG)',
+ 'SG_F':'Luna Neural (en-SG)',
+ 'GB_M':'Ryan Neural (en-GB)',
+ 'GB_F':'Sonia Neural (en-GB)',
+ 'US_M':'Andrew Neural (en-US)',
+ 'US_F':'Aria Neural (en-US)',
+};
+function studioVoiceLabel(){
+ const acc=$('accent')?.value||'IN',g=$('gender')?.value||'M';
+ return STUDIO_VOICE_LABELS[acc+'_'+g]||'Prabhat Neural (en-IN)';
+}
+const _studioTtsCache=new Map();
+window.ngFetchStudioTtsUrl=async function(text,opts={}){
+ const clean=String(text||'').trim();
+ if(!clean)return null;
+ const accent=(opts.accent||$('accent')?.value||'IN').toUpperCase();
+ const gender=(opts.gender||$('gender')?.value||'M').toUpperCase();
+ const key=accent+'|'+gender+'|'+clean.slice(0,500);
+ if(_studioTtsCache.has(key))return _studioTtsCache.get(key);
+ const ac=typeof AbortController==='function'?new AbortController():null;
+ const to=ac?setTimeout(()=>ac.abort(),opts.timeoutMs||10000):null;
+ try{
+  const fetcher=window.ngApiFetch||fetch;
+  const res=await fetcher('/api/tts',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({text:clean,accent,gender,speed:1.0}),
+   signal:ac?.signal,
+  });
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const blob=await res.blob();
+  if(!blob||blob.size<100)throw new Error('Empty audio');
+  const url=URL.createObjectURL(blob);
+  if(_studioTtsCache.size>80){
+   const oldKey=_studioTtsCache.keys().next().value;
+   try{URL.revokeObjectURL(_studioTtsCache.get(oldKey))}catch(e){}
+   _studioTtsCache.delete(oldKey);
+  }
+  _studioTtsCache.set(key,url);
+  return url;
+ }catch(e){
+  return null;
+ }finally{
+  if(to)clearTimeout(to);
+ }
+};
 function updateVoiceHonestyUI(){
   const badge=$('voiceEngineBadge'),note=$('voiceHonestyNote');
+  const useStudio=$('useStudioNeural')?.checked;
   const useNeural=$('useNeuralLive')?.checked;
   const sel=(typeof window.getSelectedVoiceObj==='function'?window.getSelectedVoiceObj():voices[+($('voice')?.value??-1)])||null;
   const acc=$('accent')?.value||'IN';
   if(badge){
     badge.classList.remove('offline','online','fallback');
-    if(useNeural){
+    if(useStudio){
+      badge.classList.add('offline');
+      badge.textContent='HD · '+studioVoiceLabel();
+    }else if(useNeural){
       badge.classList.add('online');
       badge.textContent='Kokoro-82M WASM (US/UK)';
     }else if(sel){
@@ -3392,10 +3460,13 @@ function updateVoiceHonestyUI(){
     }
   }
   if(note){
-    if(useNeural){
+    if(useStudio){
+      note.style.color='#86efac';
+      note.textContent='Default Studio Neural voice: '+studioVoiceLabel()+' (zero download, MP3 cached). Automatically falls back to local OS voice when offline.';
+    }else if(useNeural){
       note.style.color=acc==='IN'?'#f3d893':'var(--mut)';
       note.textContent=acc==='IN'
-        ?'Warning: Kokoro-82M (~85 MB download) has NO Indian English voice — it replaces Ravi/Heera with a US/UK voice. Uncheck for instant offline Indian English.'
+        ?'Warning: Kokoro-82M (~85 MB download) has NO Indian English voice — it replaces Ravi/Heera with a US/UK voice. Use Studio Neural HD instead.'
         :'Kokoro-82M generates neural audio locally via WebAssembly after first download (~85 MB cached).';
     }else if(sel){
       note.style.color='var(--mut)';
@@ -3459,15 +3530,25 @@ if($('rate')){
 ['speedQuickSel','ocSpeedQuickSel'].forEach(id=>{
  $(id)?.addEventListener('change',e=>applySpeechRate(e.target.value,true));
 });
+if($('useStudioNeural')){
+ $('useStudioNeural').onchange=()=>{
+  stopSpeech();
+  if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
+  if($('useStudioNeural').checked&&$('useNeuralLive'))$('useNeuralLive').checked=false;
+  updateVoiceHonestyUI();
+  setVoiceTestStatus($('useStudioNeural').checked?'Studio Neural HD active: '+studioVoiceLabel():'Switched to browser/local voice.','info');
+ };
+}
 if($('useNeuralLive')){
  const neuralSupported=typeof AudioContext!=='undefined'&&typeof WebAssembly!=='undefined';
  if(!neuralSupported){$('useNeuralLive').disabled=true;$('useNeuralLive').parentElement.title='Neural Kokoro voice requires WebAssembly + Web Audio support in browser'}
  $('useNeuralLive').onchange=()=>{
   stopSpeech();
   resetTestVoiceBtn();
+  if($('useNeuralLive').checked&&$('useStudioNeural'))$('useStudioNeural').checked=false;
   if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
   updateVoiceHonestyUI();
-  setVoiceTestStatus($('useNeuralLive').checked?'Neural engine selected (loads ~85 MB on first use; uncheck for instant offline voice).':'Standard browser voice active (instant, offline-ready).','info');
+  setVoiceTestStatus($('useNeuralLive').checked?'Offline Kokoro selected (~85 MB on first use; US/UK only).':'Standard browser voice active (instant, offline-ready).','info');
  };
 }
 const spoken=t=>cleanText(t,true).replace(/\.{2,}|…/g,'').replace(/\$\$?([^$]+)\$\$?/g,'$1').replace(/[α-ωΑ-Ω]/g,c=>' '+(GRN[c]||'')+' ').replace(/\b([A-Z][a-z]+)\s+et al\.?/g,'$1 and colleagues').replace(/\be\.g\.,?/gi,'for example,').replace(/\bi\.e\.,?/gi,'that is,').replace(/\bFigs?\.\s*/g,'Figure ').replace(/\bEqs?\.\s*/g,'Equation ').replace(/\bvs\.?/gi,'versus').replace(/\bcf\.\s*/g,'compare ').replace(/\betc\./g,'etcetera').replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ').replace(/×/g,' times ').replace(/≈/g,' approximately ').replace(/%/g,' percent').replace(/→/g,' leads to ').replace(/\s*[–—]\s*/g,', ').replace(/\s+/g,' ').trim();
@@ -3500,6 +3581,26 @@ async function speakPhrases(text,onDone,onPhrase,trackCfg){
  const clean=spoken(text);if(!clean){setTimeout(()=>onDone&&onDone(),1500);return}
  stopSpeech();const tok=++speakTok;
  const setTalk=on=>{const st=$('ocTeacherStage');if(st&&(st.classList.contains('walk-in')||st.classList.contains('offscreen')))return;setTeacherState(on?'talking':'idle')};
+
+ if($('useStudioNeural')?.checked){
+  setVoiceTestStatus('Synthesizing '+studioVoiceLabel()+'…','info');
+  if(onPhrase)onPhrase(clean,0);
+  const sUrl=await window.ngFetchStudioTtsUrl(clean,{timeoutMs:10000});
+  if(tok!==speakTok)return;
+  if(sUrl){
+   liveAudio=new Audio(sUrl);
+   liveAudio.playbackRate=+$('rate').value||1.0;
+   $('ocProf').classList.add('talking');
+   setTalk(true);
+   setVoiceTestStatus('Speaking · '+studioVoiceLabel(),'ok');
+   if(trackCfg){wordTimer=setInterval(()=>{if(liveAudio&&liveAudio.duration)trackWordsInContainer(trackCfg.sel,trackCfg.inClass,Math.floor((liveAudio.currentTime/liveAudio.duration)*document.querySelectorAll(trackCfg.sel+' .w').length))},140)}
+   liveAudio.onended=()=>{clearInterval(wordTimer);$('ocProf').classList.remove('talking');setTalk(false);if(tok===speakTok){setVoiceTestStatus('Finished · '+studioVoiceLabel(),'ok');resetTestVoiceBtn();onDone&&onDone()}};
+   liveAudio.onerror=()=>{clearInterval(wordTimer);$('ocProf').classList.remove('talking');setTalk(false);if(tok===speakTok){setVoiceTestStatus('Audio playback failed — using browser voice.','err');resetTestVoiceBtn();onDone&&onDone()}};
+   try{await liveAudio.play();return}catch(pe){setVoiceTestStatus('Browser blocked autoplay — click again or using OS voice.','err');}
+  }else{
+   setVoiceTestStatus('Studio Neural unavailable (offline/slow) — falling back to OS voice.','info');
+  }
+ }
 
  if($('useNeuralLive').checked){
   try{
@@ -3608,7 +3709,7 @@ $('bTest').onclick=()=>{
   primeSpeech();
   setTeacherPose('open');
   const selObj=(typeof window.getSelectedVoiceObj==='function'?window.getSelectedVoiceObj():null);
-  const label=$('useNeuralLive')?.checked?'Kokoro-82M Neural Voice':(selObj?selObj.name.replace(/^Microsoft |^Google /,''):'Browser default voice');
+  const label=$('useStudioNeural')?.checked?studioVoiceLabel():($('useNeuralLive')?.checked?'Kokoro-82M Neural Voice':(selObj?selObj.name.replace(/^Microsoft |^Google /,''):'Browser default voice'));
   speakPhrases('Hello, I am Professor Garrf Anna. Welcome to our AI enriched Green Board classroom.',()=>{
     resetTestVoiceBtn();
     setVoiceTestStatus('Finished testing '+label+'.','ok');

@@ -727,7 +727,40 @@
         return;
       }
       const rate = Number(document.getElementById("rate")?.value || 1.0);
-      const useNeural = document.getElementById("useNeuralLive")?.checked;
+      const useStudio = Boolean(document.getElementById("useStudioNeural")?.checked);
+      const useNeural = Boolean(document.getElementById("useNeuralLive")?.checked);
+
+      // 1) Recommended Default: Studio Neural Voice (en-IN-PrabhatNeural / en-IN-NeerjaExpressiveNeural via /api/tts)
+      if (useStudio && typeof window.ngFetchStudioTtsUrl === "function") {
+        const sUrl = await window.ngFetchStudioTtsUrl(spokenText, { timeoutMs: 10000 });
+        if (myToken !== this.playToken) return;
+        if (sUrl) {
+          await new Promise((resolve) => {
+            const audio = new Audio(sUrl);
+            this.activeAudio = audio;
+            audio.playbackRate = rate;
+            const safety = setTimeout(() => {
+              if (this.activeAudio === audio) this.activeAudio = null;
+              resolve();
+            }, Math.max(4000, Math.min(35000, Math.round((estMs / Math.max(0.5, rate)) + 4500))));
+            audio.onended = () => {
+              clearTimeout(safety);
+              if (this.activeAudio === audio) this.activeAudio = null;
+              resolve();
+            };
+            audio.onerror = () => {
+              clearTimeout(safety);
+              if (this.activeAudio === audio) this.activeAudio = null;
+              resolve();
+            };
+            audio.play().catch(() => {
+              clearTimeout(safety);
+              resolve();
+            });
+          });
+          return;
+        }
+      }
 
       if (useNeural && typeof window.getKokoro === "function") {
         const blobUrl = await this._prefetchKokoro(spokenText);
@@ -900,10 +933,15 @@
         }
 
         const nextSeg = segments[i + 1];
-        if (nextSeg && document.getElementById("useNeuralLive")?.checked) {
+        if (nextSeg && document.getElementById("useStudioNeural")?.checked && typeof window.ngFetchStudioTtsUrl === "function") {
+          window.ngFetchStudioTtsUrl(nextSeg.spoken_text, { timeoutMs: 10000 });
+        } else if (nextSeg && document.getElementById("useNeuralLive")?.checked) {
           this._prefetchKokoro(nextSeg.spoken_text);
         }
-        if (i === 0 && this.slideIdx + 1 < this.lesson.slides.length && document.getElementById("useNeuralLive")?.checked) {
+        if (i === 0 && this.slideIdx + 1 < this.lesson.slides.length && document.getElementById("useStudioNeural")?.checked && typeof window.ngFetchStudioTtsUrl === "function") {
+          const nextSlideSegs = this._getSegmentsForSlide(this.slideIdx + 1);
+          if (nextSlideSegs[0]) window.ngFetchStudioTtsUrl(nextSlideSegs[0].spoken_text, { timeoutMs: 10000 });
+        } else if (i === 0 && this.slideIdx + 1 < this.lesson.slides.length && document.getElementById("useNeuralLive")?.checked) {
           const nextSlideSegs = this._getSegmentsForSlide(this.slideIdx + 1);
           if (nextSlideSegs[0]) this._prefetchKokoro(nextSlideSegs[0].spoken_text);
         }

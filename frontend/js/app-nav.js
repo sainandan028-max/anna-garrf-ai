@@ -545,9 +545,10 @@
         return;
       }
       const r = e.currentTarget.getBoundingClientRect();
-      pop.style.top = `${Math.min(window.innerHeight - 360, r.bottom + 8)}px`;
-      pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 330, r.left))}px`;
       pop.classList.add("on");
+      const popH = Math.min(440, pop.offsetHeight || 400);
+      pop.style.top = `${Math.max(12, Math.min(window.innerHeight - popH - 12, r.top - popH - 8 > 12 ? r.top - popH - 8 : r.bottom + 8))}px`;
+      pop.style.left = `${Math.max(12, Math.min(window.innerWidth - 340, r.left))}px`;
     });
 
     g("teachPrepareBtn")?.addEventListener("click", async () => {
