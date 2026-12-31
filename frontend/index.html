@@ -1138,6 +1138,7 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
   <span class="info-dot" tabindex="0" data-tip="<b>Neural Voice (Kokoro-82M)</b><br>Downloads &amp; caches browser WASM neural voice (~85 MB once). Provides natural US/UK voices only (no Indian English voice in Kokoro-82M). Falls back cleanly to your selected browser voice if unavailable.">i</span>
  </div>
  <div id="voiceHonestyNote" class="note" style="font-size:10.5px;line-height:1.35;color:var(--mut)"></div>
+ <div id="voiceTestStatus" class="note" role="status" aria-live="polite" style="display:none;font-size:11px;line-height:1.35;padding:5px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);color:var(--acc-hover)"></div>
  <div class="hdr-sep"></div>
  <div class="voice-pop-row" style="justify-content:space-between;gap:6px">
   <button id="cfgBtn" type="button" style="flex:1" title="Configure AI Engine (Anna GARRF AI local or Online API) &amp; Presenter Avatar"><svg class="ico"><use href="#i-settings"/></svg> AI &amp; Avatar Setup</button>
@@ -3352,10 +3353,25 @@ function saveVoicePrefs(){
     }));
   }catch(e){}
 }
+function setVoiceTestStatus(msg,kind='info'){
+  if($('vstat')&&msg)$('vstat').textContent=msg;
+  const el=$('voiceTestStatus');
+  if(!el)return;
+  if(!msg){el.style.display='none';el.textContent='';return;}
+  el.style.display='block';
+  el.textContent=msg;
+  el.style.color=kind==='err'?'#fca5a5':kind==='ok'?'#86efac':'var(--acc-hover)';
+  el.style.borderColor=kind==='err'?'#991b1b':kind==='ok'?'#2e8b57':'var(--line)';
+}
+function resetTestVoiceBtn(){
+  window._ngTestingVoice=false;
+  const b=$('bTest');
+  if(b){b.classList.remove('warn');b.innerHTML=ic('volume')+' Test Voice';}
+}
 function updateVoiceHonestyUI(){
   const badge=$('voiceEngineBadge'),note=$('voiceHonestyNote');
   const useNeural=$('useNeuralLive')?.checked;
-  const sel=voices[+($('voice')?.value??-1)]||null;
+  const sel=(typeof window.getSelectedVoiceObj==='function'?window.getSelectedVoiceObj():voices[+($('voice')?.value??-1)])||null;
   const acc=$('accent')?.value||'IN';
   if(badge){
     badge.classList.remove('offline','online','fallback');
@@ -3377,13 +3393,16 @@ function updateVoiceHonestyUI(){
   }
   if(note){
     if(useNeural){
+      note.style.color=acc==='IN'?'#f3d893':'var(--mut)';
       note.textContent=acc==='IN'
-        ?'Note: Kokoro-82M has no native Indian English voice yet — it will use a US/UK neural voice (~85MB download once).'
-        :'Kokoro-82M generates neural audio locally via WebAssembly after first download (~85MB cached).';
+        ?'Warning: Kokoro-82M (~85 MB download) has NO Indian English voice — it replaces Ravi/Heera with a US/UK voice. Uncheck for instant offline Indian English.'
+        :'Kokoro-82M generates neural audio locally via WebAssembly after first download (~85 MB cached).';
     }else if(sel){
+      note.style.color='var(--mut)';
       const isMatchLang=acc==='IN'?/en[-_]in/i.test(sel.lang):sel.lang.toLowerCase().startsWith((LANGS[acc]?.[0]||'en').toLowerCase());
       note.textContent=(sel.localService?'Runs offline using OS voice: ':'Streams via browser cloud voice (requires internet): ')+sel.name.replace(/^Microsoft |^Google /,'')+(isMatchLang?'':' · Fallback accent (no native '+acc+' voice detected).');
     }else{
+      note.style.color='var(--mut)';
       note.textContent='No matching speech synthesis voice exposed by this browser. Using default system fallback.';
     }
   }
@@ -3445,13 +3464,10 @@ if($('useNeuralLive')){
  if(!neuralSupported){$('useNeuralLive').disabled=true;$('useNeuralLive').parentElement.title='Neural Kokoro voice requires WebAssembly + Web Audio support in browser'}
  $('useNeuralLive').onchange=()=>{
   stopSpeech();
+  resetTestVoiceBtn();
   if(window.AnnaTeachingController)window.AnnaTeachingController.cancelAllAudio();
   updateVoiceHonestyUI();
-  if($('useNeuralLive').checked&&typeof window.getKokoro!=='function'){
-   $('vstat').textContent='Neural engine will load browser WASM when available (else standard browser voice)';
-  }else if($('vstat')){
-   $('vstat').textContent=$('useNeuralLive').checked?'Kokoro-82M Neural Voice active (US/UK English)':'Standard browser voice active';
-  }
+  setVoiceTestStatus($('useNeuralLive').checked?'Neural engine selected (loads ~85 MB on first use; uncheck for instant offline voice).':'Standard browser voice active (instant, offline-ready).','info');
  };
 }
 const spoken=t=>cleanText(t,true).replace(/\.{2,}|…/g,'').replace(/\$\$?([^$]+)\$\$?/g,'$1').replace(/[α-ωΑ-Ω]/g,c=>' '+(GRN[c]||'')+' ').replace(/\b([A-Z][a-z]+)\s+et al\.?/g,'$1 and colleagues').replace(/\be\.g\.,?/gi,'for example,').replace(/\bi\.e\.,?/gi,'that is,').replace(/\bFigs?\.\s*/g,'Figure ').replace(/\bEqs?\.\s*/g,'Equation ').replace(/\bvs\.?/gi,'versus').replace(/\bcf\.\s*/g,'compare ').replace(/\betc\./g,'etcetera').replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ').replace(/×/g,' times ').replace(/≈/g,' approximately ').replace(/%/g,' percent').replace(/→/g,' leads to ').replace(/\s*[–—]\s*/g,', ').replace(/\s+/g,' ').trim();
@@ -3466,6 +3482,7 @@ function stopSpeech(){
   if(st&&!st.classList.contains('walk-in')&&!st.classList.contains('offscreen'))setTeacherState('idle');
   document.querySelectorAll('.w.on').forEach(el=>el.classList.remove('on'));
   document.querySelectorAll('#ocSlideBody li.active-pt').forEach(el=>el.classList.remove('active-pt'));
+  resetTestVoiceBtn();
   if(_ngCompactUserOverride===null&&typeof setNgCompactHeader==='function'&&!$('ocOverlay')?.classList.contains('on'))setNgCompactHeader(false);
 }
 
@@ -3484,12 +3501,32 @@ async function speakPhrases(text,onDone,onPhrase,trackCfg){
  stopSpeech();const tok=++speakTok;
  const setTalk=on=>{const st=$('ocTeacherStage');if(st&&(st.classList.contains('walk-in')||st.classList.contains('offscreen')))return;setTeacherState(on?'talking':'idle')};
 
- if($('useNeuralLive').checked){try{$('vstat').textContent='Loading Neural Voice…';if(onPhrase)onPhrase(clean,0);const tts=await getKokoro(m=>{$('vstat').textContent=m});if(tok!==speakTok)return;const v=$('gender').value==='M'?($('accent').value==='GB'?'bm_george':'am_michael'):($('accent').value==='GB'?'bf_emma':'af_heart'),au=await tts.generate(clean,{voice:v});if(tok!==speakTok)return;const url=URL.createObjectURL(au.toBlob());liveAudio=new Audio(url);liveAudio.playbackRate=+$('rate').value;$('ocProf').classList.add('talking');setTalk(true);$('vstat').textContent='Neural Voice Speaking…';
- if(trackCfg){wordTimer=setInterval(()=>{if(liveAudio&&liveAudio.duration)trackWordsInContainer(trackCfg.sel,trackCfg.inClass,Math.floor((liveAudio.currentTime/liveAudio.duration)*document.querySelectorAll(trackCfg.sel+' .w').length))},140)}
- liveAudio.onended=()=>{clearInterval(wordTimer);URL.revokeObjectURL(url);$('ocProf').classList.remove('talking');setTalk(false);if(tok===speakTok){$('vstat').textContent='Finished';onDone&&onDone()}};liveAudio.play();return}catch(e){toast('Neural Voice fallback: '+e.message)}}
+ if($('useNeuralLive').checked){
+  try{
+   setVoiceTestStatus('Loading Neural Voice (Kokoro-82M ~85 MB first time, max 12s)…','info');
+   if(onPhrase)onPhrase(clean,0);
+   const tts=await getKokoro(m=>{setVoiceTestStatus(m,'info')},12000);
+   if(tok!==speakTok)return;
+   setVoiceTestStatus('Synthesizing neural sample…','info');
+   const v=$('gender').value==='M'?($('accent').value==='GB'?'bm_george':'am_michael'):($('accent').value==='GB'?'bf_emma':'af_heart');
+   const genPromise=tts.generate(clean,{voice:v});
+   const au=await Promise.race([genPromise,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Neural synthesis timed out')),15000))]);
+   if(tok!==speakTok)return;
+   const url=URL.createObjectURL(au.toBlob());liveAudio=new Audio(url);liveAudio.playbackRate=+$('rate').value;$('ocProf').classList.add('talking');setTalk(true);setVoiceTestStatus('Neural Voice speaking…','ok');
+   if(trackCfg){wordTimer=setInterval(()=>{if(liveAudio&&liveAudio.duration)trackWordsInContainer(trackCfg.sel,trackCfg.inClass,Math.floor((liveAudio.currentTime/liveAudio.duration)*document.querySelectorAll(trackCfg.sel+' .w').length))},140)}
+   liveAudio.onended=()=>{clearInterval(wordTimer);URL.revokeObjectURL(url);$('ocProf').classList.remove('talking');setTalk(false);if(tok===speakTok){setVoiceTestStatus('Finished speaking.','ok');resetTestVoiceBtn();onDone&&onDone()}};
+   liveAudio.onerror=()=>{clearInterval(wordTimer);URL.revokeObjectURL(url);$('ocProf').classList.remove('talking');setTalk(false);if(tok===speakTok){setVoiceTestStatus('Audio playback error — using browser voice.','err');resetTestVoiceBtn();onDone&&onDone()}};
+   await liveAudio.play();
+   return;
+  }catch(e){
+   if(tok!==speakTok)return;
+   setVoiceTestStatus('Neural voice unavailable/slow ('+(e.message||'timeout')+') — falling back to browser voice.','err');
+   toast('Neural Voice fallback: '+e.message);
+  }
+ }
 
- if(!('speechSynthesis' in window)){setTimeout(()=>onDone&&onDone(),2200);return}
- const parts=splitSentences(clean,true),sel=voices[+$('voice').value],g=$('gender').value,{matched}=pickVoices(),basePitch=matched?1:(g==='M'?0.92:1.04),rate=+$('rate').value;
+ if(!('speechSynthesis' in window)){setVoiceTestStatus('Speech synthesis not supported in this browser.','err');resetTestVoiceBtn();setTimeout(()=>onDone&&onDone(),2200);return}
+ const parts=splitSentences(clean,true),sel=(typeof window.getSelectedVoiceObj==='function'?window.getSelectedVoiceObj():voices[+$('voice').value])||null,g=$('gender').value,{matched}=pickVoices(),basePitch=matched?1:(g==='M'?0.92:1.04),rate=+$('rate').value;
  let i=0,useV=sel,retried=false;keepAlive=setInterval(()=>{if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()}},11000);
  const wordCount=t=>(String(t||'').match(/\S+/g)||[]).length;
  const totalWords=Math.max(1,parts.reduce((a,p)=>a+wordCount(p),0));
@@ -3560,7 +3597,27 @@ function renderStep(){
   },null,{sel:'#bStep li.active-step',inClass:false});
  }
 }
-$('bTest').onclick=()=>{ngArmSpeech();primeSpeech();setTeacherPose('open');speakPhrases('Hello, I am Professor Garrf Anna. Welcome to our AI enriched Green Board classroom.')};
+$('bTest').onclick=()=>{
+  if(window._ngTestingVoice){
+    stopSpeech();
+    setVoiceTestStatus('Voice test stopped.','info');
+    return;
+  }
+  stopSpeech();
+  ngArmSpeech();
+  primeSpeech();
+  setTeacherPose('open');
+  const selObj=(typeof window.getSelectedVoiceObj==='function'?window.getSelectedVoiceObj():null);
+  const label=$('useNeuralLive')?.checked?'Kokoro-82M Neural Voice':(selObj?selObj.name.replace(/^Microsoft |^Google /,''):'Browser default voice');
+  speakPhrases('Hello, I am Professor Garrf Anna. Welcome to our AI enriched Green Board classroom.',()=>{
+    resetTestVoiceBtn();
+    setVoiceTestStatus('Finished testing '+label+'.','ok');
+  });
+  window._ngTestingVoice=true;
+  const b=$('bTest');
+  if(b){b.classList.add('warn');b.innerHTML=ic('stop')+' Stop Test';}
+  setVoiceTestStatus('Testing '+label+'…','info');
+};
 $('bPrev').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx>0){S.lesson.idx--;renderStep()}};
 $('bNext').onclick=async()=>{
  if(!S.doc)return toast('Upload a PDF, Word, or PPTX document first.');
@@ -4475,8 +4532,30 @@ $('stSnipBtn').onclick=()=>enterSnipMode((url,pg)=>{ST.slides[ST.idx].customImg=
 $('stClearImg').onclick=()=>{ST.slides[ST.idx].customImg='';ST.slides[ST.idx]._cachedImg='';ST.slides[ST.idx].cropRect=null;stSaveDeck();stLoadFields()};
 $('stPlayClass').onclick=()=>{stClose();pendingClassMode=ST.mode;startTimedClass(45,false)};
 
-let kokoroTTS=null;
-async function getKokoro(cb){if(kokoroTTS)return kokoroTTS;if(cb)cb('Loading Kokoro-82M Neural Voice (~85MB cached once)…');const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');kokoroTTS=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});return kokoroTTS}
+let kokoroTTS=null,kokoroLoadPromise=null;
+async function getKokoro(cb,timeoutMs=15000){
+ if(kokoroTTS)return kokoroTTS;
+ if(kokoroLoadPromise){
+  if(cb)cb('Still loading Kokoro-82M Neural Voice…');
+  return Promise.race([kokoroLoadPromise,new Promise((_,rej)=>setTimeout(()=>rej(new Error('Model load timed out')),timeoutMs))]);
+ }
+ if(cb)cb('Loading Kokoro-82M Neural Voice (~85 MB cached once)…');
+ kokoroLoadPromise=(async()=>{
+  try{
+   const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+   const inst=await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});
+   kokoroTTS=inst;
+   return inst;
+  }catch(err){
+   kokoroLoadPromise=null;
+   throw err;
+  }
+ })();
+ return Promise.race([
+  kokoroLoadPromise,
+  new Promise((_,rej)=>setTimeout(()=>rej(new Error('Model load timed out after '+Math.round(timeoutMs/1000)+'s')),timeoutMs))
+ ]);
+}
 function wrapLines(ctx,text,maxW){const words=String(text||'').split(/\s+/),lines=[];let cur='';words.forEach(w=>{const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
 
 function drawSlideFrame(ctx,W,H,s,idx,tot,theme,imgEl,capText){
