@@ -11,6 +11,10 @@
     lastPrepMeta: "",
     lastPrepError: false,
     prepVisible: false,
+    uploadPhase: "idle", // idle | reading_local | uploading_backend | ready | error
+    uploadFilename: "",
+    uploadMsg: "",
+    uploadError: "",
   };
 
   const g = (id) => document.getElementById(id);
@@ -251,7 +255,45 @@
       s1Btn.classList.toggle("pri", !ai.ready);
     }
 
-    // Step 2: Uploaded / Selected Document list
+    // Step 2: Uploaded / Selected Document list + live upload status bar
+    const upBar = g("teachUploadBar");
+    const upText = g("teachUploadText");
+    const upFill = g("teachUploadFill");
+    const upRetry = g("teachUploadRetryBtn");
+    if (upBar) {
+      const showUp = STATE.uploadPhase !== "idle";
+      upBar.style.display = showUp ? "flex" : "none";
+      upBar.className = `ws-upload-bar ${STATE.uploadPhase}`;
+      if (upText) {
+        upText.textContent =
+          STATE.uploadPhase === "error"
+            ? (STATE.uploadError || "Upload failed. Please retry.")
+            : (STATE.uploadMsg || (STATE.uploadFilename ? `Processing ${STATE.uploadFilename}…` : "Processing file…"));
+      }
+      if (upFill) {
+        const busy = STATE.uploadPhase === "reading_local" || STATE.uploadPhase === "uploading_backend";
+        upFill.parentElement.style.display = busy ? "block" : "none";
+        upFill.classList.toggle("indeterminate", busy);
+      }
+      if (upRetry) {
+        upRetry.style.display = STATE.uploadPhase === "error" && Boolean(ns.lastAttemptedFilename) ? "inline-flex" : "none";
+      }
+    }
+
+    const rUpBar = g("readerUploadBar");
+    const rUpText = g("readerUploadText");
+    if (rUpBar) {
+      const showR = STATE.uploadPhase === "reading_local" || STATE.uploadPhase === "uploading_backend" || STATE.uploadPhase === "error";
+      rUpBar.style.display = showR ? "flex" : "none";
+      rUpBar.className = `ws-upload-bar compact ${STATE.uploadPhase}`;
+      if (rUpText) {
+        rUpText.textContent =
+          STATE.uploadPhase === "error"
+            ? (STATE.uploadError || "Upload failed.")
+            : (STATE.uploadMsg || "Loading document…");
+      }
+    }
+
     const docSel = g("teachDocSelect");
     const lib = Array.isArray(window.LIB) ? window.LIB : [];
     if (docSel) {
@@ -268,7 +310,21 @@
 
     const docBanner = g("teachDocBanner");
     if (docBanner) {
-      if (!hasDoc) {
+      if (STATE.uploadPhase === "reading_local" || STATE.uploadPhase === "uploading_backend") {
+        docBanner.innerHTML =
+          `<div class="row" style="gap:8px;align-items:center">` +
+          `<span class="ws-spin" aria-hidden="true"></span>` +
+          `<b style="color:var(--acc-hover)">${escHtml(STATE.uploadFilename || "Document")}</b>` +
+          `<span class="ng-art-pill draft">${STATE.uploadPhase === "reading_local" ? "Reading…" : "Uploading…"}</span>` +
+          `</div>` +
+          `<div class="note" style="margin-top:4px">${escHtml(STATE.uploadMsg || "Processing document — please wait…")}</div>`;
+      } else if (STATE.uploadPhase === "error" && !hasDoc) {
+        docBanner.innerHTML =
+          `<div class="row" style="gap:8px;align-items:center">` +
+          `<b style="color:#fca5a5">Upload Error${STATE.uploadFilename ? ": " + escHtml(STATE.uploadFilename) : ""}</b>` +
+          `</div>` +
+          `<div class="note" style="color:#fca5a5;margin-top:4px">${escHtml(STATE.uploadError || "Could not upload document.")}</div>`;
+      } else if (!hasDoc) {
         docBanner.innerHTML = `<span class="note">Upload a PDF, PowerPoint (.pptx), or Word (.docx) file to prepare a lecture.</span>`;
       } else {
         const activeName = ns.activeFilename || (lib[window.LIBACT]?.name) || "Document";
@@ -287,13 +343,22 @@
           workflowNote = "Extracts structure and builds a clean teaching presentation.";
         }
         const badgeCls = kind === "pptx" ? "orig" : isPresPdf ? "draft" : "gen";
+        const serverReady = Boolean(ns.activeDocId) && !ns.uploading;
+        const statusPill = serverReady
+          ? `<span class="ng-art-pill gen">Uploaded &amp; Ready</span>`
+          : ns.uploading
+          ? `<span class="ng-art-pill draft">Uploading to Server…</span>`
+          : STATE.uploadPhase === "error"
+          ? `<span class="ng-art-pill" style="border-color:#991b1b;color:#fca5a5">Server Upload Failed</span>`
+          : `<span class="ng-art-pill draft">Loaded Locally</span>`;
         docBanner.innerHTML =
           `<div class="row" style="gap:8px;align-items:center;margin-bottom:4px">` +
           `<b style="color:var(--ink)">${escHtml(activeName)}</b>` +
           `<span class="ng-art-pill ${badgeCls}">${escHtml(typeLabel)}</span>` +
+          statusPill +
           `</div>` +
           `<div class="note">${escHtml(workflowNote)}</div>` +
-          (ns.uploading ? `<div class="note" style="color:var(--acc-hover);margin-top:4px">Indexing document on server…</div>` : "");
+          (ns.lastUploadError ? `<div class="note" style="color:#fca5a5;margin-top:4px">${escHtml(ns.lastUploadError)}</div>` : "");
       }
     }
 
@@ -324,6 +389,32 @@
     if (startBtn) startBtn.disabled = !hasLesson;
     if (expBtn) expBtn.disabled = !hasLesson;
     if (studioBtn) studioBtn.disabled = !hasLesson;
+
+    const hintEl = g("teachNextStepHint");
+    if (hintEl) {
+      if (hasLesson) {
+        hintEl.textContent = "Lecture ready! Click Start Teaching to enter the live classroom.";
+        hintEl.style.color = "#86efac";
+      } else if (STATE.uploadPhase === "reading_local" || STATE.uploadPhase === "uploading_backend" || ns.uploading) {
+        hintEl.textContent = "Uploading & indexing your file — please wait…";
+        hintEl.style.color = "var(--acc-hover)";
+      } else if (STATE.uploadPhase === "error") {
+        hintEl.textContent = "Upload issue in Step 2 — click Retry Upload or choose another file.";
+        hintEl.style.color = "#fca5a5";
+      } else if (!hasDoc) {
+        hintEl.textContent = "Next step: Upload a PDF, PPTX, or DOCX in Step 2.";
+        hintEl.style.color = "var(--ink-sec)";
+      } else if (!ai.ready) {
+        hintEl.textContent = "File uploaded! Next step: Click Configure AI in Step 1 (and Test Connection) to unlock Prepare Lecture.";
+        hintEl.style.color = "#E8D3A5";
+      } else if (!ns.activeDocId) {
+        hintEl.textContent = "Syncing document to backend…";
+        hintEl.style.color = "var(--acc-hover)";
+      } else {
+        hintEl.textContent = "Ready! Click Prepare Lecture to build your teaching plan.";
+        hintEl.style.color = "#86efac";
+      }
+    }
 
     const readyCard = g("teachReadyBox");
     if (readyCard) {
@@ -364,6 +455,25 @@
         }
         if (pm) pm.textContent = STATE.lastPrepMeta || "";
         if (pr) pr.style.display = STATE.lastPrepError ? "" : "none";
+      }
+    }
+  }
+
+  function setUploadState(opts = {}) {
+    if (opts.phase) STATE.uploadPhase = opts.phase;
+    if (typeof opts.filename === "string") STATE.uploadFilename = opts.filename;
+    if (typeof opts.msg === "string") STATE.uploadMsg = opts.msg;
+    if (typeof opts.error === "string") STATE.uploadError = opts.error;
+    syncTeaching();
+    if (opts.advance && STATE.view === "teaching") {
+      const ai = getAiSummary();
+      const targetEl = !ai.ready ? g("teachAiCard") : g("teachPrefsCard");
+      if (targetEl && typeof targetEl.scrollIntoView === "function") {
+        setTimeout(() => {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          targetEl.classList.add("ws-pulse");
+          setTimeout(() => targetEl.classList.remove("ws-pulse"), 1400);
+        }, 120);
       }
     }
   }
@@ -480,6 +590,9 @@
 
     g("teachCancelBtn")?.addEventListener("click", () => g("ngCancelPrepBtn")?.click());
     g("teachRetryBtn")?.addEventListener("click", () => g("teachPrepareBtn")?.click());
+    g("teachUploadRetryBtn")?.addEventListener("click", () => {
+      window.AnnaNextGenBridge?.retryLastUpload?.();
+    });
     g("teachExportPptxBtn")?.addEventListener("click", () => {
       window.AnnaNextGenBridge?.downloadEditablePptx?.(g("teachThemeSel")?.value);
     });
@@ -530,6 +643,7 @@
     getView: () => STATE.view,
     isReaderAssistOpen: () => STATE.assistOpen,
     toggleReaderAssist,
+    setUploadState,
     updatePrepProgress,
     sync: () => {
       syncAllHeaders();

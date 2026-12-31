@@ -519,6 +519,13 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
 .ws-prog-bar>div{height:100%;background:var(--acc);transition:width .25s ease}
 .ws-prog-bar>div.indeterminate{animation:wsIndet 1.2s ease-in-out infinite;width:42%}
 @keyframes wsIndet{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+.ws-upload-bar{display:none;flex-direction:column;gap:7px;padding:10px 12px;border-radius:9px;border:1px solid var(--line-strong);background:var(--bg);font-size:12.5px;color:var(--ink)}
+.ws-upload-bar.compact{flex-direction:row;align-items:center;padding:5px 10px;border-radius:0;border-left:0;border-right:0;border-top:0;font-size:11.5px;flex:none}
+.ws-upload-bar.ready{border-color:#2e8b57;background:rgba(30,77,59,.24);color:#b7f0d4}
+.ws-upload-bar.error{border-color:#991b1b;background:rgba(153,27,27,.18);color:#fca5a5}
+.ws-spin{width:13px;height:13px;border-radius:999px;border:2px solid rgba(196,164,107,.3);border-top-color:var(--acc-hover);display:inline-block;flex:none;animation:wsSpin .8s linear infinite}
+@keyframes wsSpin{to{transform:rotate(360deg)}}
+.ws-pulse{box-shadow:0 0 0 2px var(--acc),0 0 22px rgba(196,164,107,.35);transition:box-shadow .3s ease}
 @media(max-width:900px){
   .home-grid{grid-template-columns:1fr;max-width:480px}
   .home-card{min-height:auto}
@@ -810,7 +817,7 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
   </div>
 
   <!-- Stage 1: AI Readiness -->
-  <div class="ws-step-card">
+  <div id="teachAiCard" class="ws-step-card">
    <div class="ws-step-title"><span class="ws-step-num">1</span> AI Execution Mode &amp; Readiness</div>
    <div class="row" style="justify-content:space-between;gap:12px">
     <div id="teachAiStatusBox" class="row" style="gap:8px;font-size:13px;color:var(--ink)"><span class="ws-ai-dot idle"></span><span>Checking AI readiness…</span></div>
@@ -828,6 +835,13 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
      <select id="teachDocSelect" style="min-width:210px;max-width:320px"><option value="">No material uploaded yet</option></select>
     </div>
     <span class="note">Or drag &amp; drop a PDF / PPTX / DOCX here</span>
+   </div>
+   <div id="teachUploadBar" class="ws-upload-bar" role="status" aria-live="polite" style="display:none">
+    <div class="row" style="justify-content:space-between;gap:8px;width:100%">
+     <span id="teachUploadText" style="font-weight:600">Uploading…</span>
+     <button id="teachUploadRetryBtn" type="button" class="warn" style="display:none"><svg class="ico"><use href="#i-repeat"/></svg> Retry Upload</button>
+    </div>
+    <div class="ws-prog-bar"><div id="teachUploadFill" class="indeterminate"></div></div>
    </div>
    <div id="teachDocBanner" class="ng-step-box"><span class="note">Upload a PDF, PowerPoint (.pptx), or Word (.docx) file to prepare a lecture.</span></div>
   </div>
@@ -875,10 +889,10 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
     </div>
    </div>
    <div id="teachReadyBox" style="display:none;padding:10px 12px;background:rgba(30,77,59,.28);border:1px solid #2e8b57;border-radius:8px"></div>
-   <div class="row" style="gap:10px;flex-wrap:wrap">
+   <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
     <button id="teachPrepareBtn" type="button" disabled><svg class="ico"><use href="#i-flask"/></svg> Prepare Lecture</button>
     <button id="teachStartBtn" type="button" class="pri" disabled><svg class="ico"><use href="#i-play"/></svg> Start Teaching</button>
-    <span class="sp"></span>
+    <span id="teachNextStepHint" class="note" style="flex:1 1 200px"></span>
     <button id="teachExportPptxBtn" type="button" disabled><svg class="ico"><use href="#i-chart"/></svg> Export .pptx</button>
     <button id="teachStudioBtn" type="button" disabled><svg class="ico"><use href="#i-film"/></svg> Slide Studio</button>
    </div>
@@ -1035,6 +1049,10 @@ body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px so
    <button id="readerAssistBtn" type="button" aria-pressed="false" title="Show or hide optional side-by-side Reading Board &amp; Ask AI panel" style="min-height:25px;padding:2px 7px;font-size:11px"><svg class="ico"><use href="#i-layers"/></svg> Assist</button>
   </div>
   <div id="secStrip"><div id="nav"><span class="note">Sections, Figures &amp; Tables appear here after upload.</span></div></div>
+  <div id="readerUploadBar" class="ws-upload-bar compact" role="status" aria-live="polite" style="display:none">
+   <span class="ws-spin" aria-hidden="true"></span>
+   <span id="readerUploadText">Loading document…</span>
+  </div>
   <div id="scroll">
    <div id="empty"><div style="margin-bottom:10px;color:var(--acc-hover)"><svg class="ico ico-xl"><use href="#i-file"/></svg></div><p style="font-weight:600;color:var(--ink);margin:0 0 6px">No document selected</p><p style="margin:0;font-size:12.5px">Upload or <b>drag &amp; drop</b> a PDF, PowerPoint (.pptx), Word (.docx), or notes image here.<br>Use <b>Read</b> for offline browser reading, or <b>Prepare / AI Teaching</b> for intelligent lessons.</p></div>
    <div id="pdfPagesWrap"></div>
@@ -1639,7 +1657,7 @@ document.addEventListener('click',e=>{
 const STOP=new Set('the a an of and or to in on for with by is are was were be this that these those it its as at from which we our their can has have had not but also into than then such using used use'.split(' '));
 const KNOWN=/^(?:[IVX]+\.?\s+|\d+(?:\.\d+)*\.?\s+)?(abstract|keywords?|introduction|literature review|background|methodology|methods?|experimental|results?(?: and discussion)?|discussion|conclusions?|future work|acknowledg(?:e)?ments?|references|bibliography|chapter\s*\d+|summary|notes?)\b/i;
 let tT;function toast(m,ms){const t=$('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||3500)}
-function setStatus(m){if($('status'))$('status').textContent=m}
+function setStatus(m){if($('status'))$('status').textContent=m;if(window._ngLocalUploadActive&&window.AppNav?.setUploadState){window.AppNav.setUploadState({phase:'reading_local',msg:String(m||'')});}}
 
  const StudioDB={
  db:null,
@@ -4596,7 +4614,10 @@ async function handleIncomingFiles(files,source){
  const syncedDocs=[];
  for(const f of docs){
   try{
-   setStatus((/\.pptx$/i.test(f.name)?'Reading presentation ':'Loading ')+f.name+'…');
+   window._ngLocalUploadActive=true;
+   const verb=/\.pptx$/i.test(f.name)?'Reading presentation ':'Loading ';
+   setStatus(verb+f.name+'…');
+   window.AppNav?.setUploadState?.({phase:'reading_local',filename:f.name,msg:verb+f.name+'…',error:''});
    if(/\.pptx$/i.test(f.name)){
     await loadPptxFile(f);finalizeUI(S.doc.title);await showPage(1);
     libRegister({name:f.name,size:f.size,sourceBytes:await f.arrayBuffer()});
@@ -4614,10 +4635,19 @@ async function handleIncomingFiles(files,source){
    }else{
     toast('Unsupported file type: '+f.name,5000);
    }
-  }catch(err){toast('Could not read '+f.name+': '+err.message,7000)}
+  }catch(err){
+   window._ngLocalUploadActive=false;
+   window.AppNav?.setUploadState?.({phase:'error',filename:f.name,msg:'',error:'Could not read '+f.name+': '+err.message});
+   toast('Could not read '+f.name+': '+err.message,7000);
+  }
  }
+ window._ngLocalUploadActive=false;
  if(syncedDocs.length&&typeof window.ngHandleUploadedBatch==='function'){
   window.ngHandleUploadedBatch(syncedDocs,{source:source||'upload'});
+ }else if(syncedDocs.length){
+  window.AppNav?.setUploadState?.({phase:'ready',filename:syncedDocs[syncedDocs.length-1].name,msg:'Loaded locally.',error:'',advance:true});
+ }else{
+  window.AppNav?.sync?.();
  }
 }
 $('presentationFiles').onchange=e=>{const files=[...e.target.files];e.target.value='';handleIncomingFiles(files,'slides')};

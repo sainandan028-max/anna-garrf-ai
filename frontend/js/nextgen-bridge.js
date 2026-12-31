@@ -39,6 +39,8 @@
     activeDocId: null,
     activeLesson: null,
     uploadSeq: 0,
+    lastAttemptedFilename: "",
+    lastUploadError: "",
     selectedTheme: "garrf_institutional",
   };
 
@@ -592,13 +594,14 @@
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!["pdf", "pptx", "docx", "txt"].includes(ext)) return null;
     NG.uploadedFiles.set(file.name, file);
+    NG.lastAttemptedFilename = file.name;
+    NG.lastUploadError = "";
     NG.uploadSeq = (NG.uploadSeq || 0) + 1;
     const myUploadSeq = NG.uploadSeq;
     NG.uploading = true;
     NG.activeFilename = null;
     NG.activeDocId = null;
     NG.activeLesson = null;
-    NG.visualAssetCache.clear();
     if (window.AnnaTeachingController) {
       window.AnnaTeachingController.cancelAllAudio();
       window.AnnaTeachingController.lesson = null;
@@ -607,26 +610,53 @@
     }
     syncWorkflowAvailability();
 
+    const t0 = Date.now();
     const badge = g("ngRagStatus");
-    if (badge) {
-      badge.textContent = `Processing ${file.name}…`;
-      badge.style.color = "#E8D3A5";
-    }
+    const showProgress = (msg) => {
+      if (badge) {
+        badge.textContent = msg;
+        badge.style.color = "#E8D3A5";
+      }
+      window.AppNav?.setUploadState?.({
+        phase: "uploading_backend",
+        filename: file.name,
+        msg,
+        error: "",
+      });
+    };
+    showProgress(`Uploading ${file.name} to AI backend…`);
+    const tickTimer = setInterval(() => {
+      if (myUploadSeq !== NG.uploadSeq) {
+        clearInterval(tickTimer);
+        return;
+      }
+      const sec = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      const wake = sec >= 6 ? " (server may be waking up — please wait…)" : "";
+      showProgress(`Uploading & indexing ${file.name}… ${sec}s${wake}`);
+    }, 1000);
+
     const fd = new FormData();
     fd.append("file", file);
     fd.append("session_id", SESSION_ID);
+    const ac = typeof AbortController === "function" ? new AbortController() : null;
+    const to = ac ? setTimeout(() => ac.abort(), 65000) : null;
     try {
-      const res = await apiFetch("/api/documents/upload", { method: "POST", body: fd });
+      const res = await apiFetch("/api/documents/upload", { method: "POST", body: fd, signal: ac?.signal });
+      clearInterval(tickTimer);
+      if (to) clearTimeout(to);
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
+        const msg =
+          res.status >= 500
+            ? `AI backend unavailable (HTTP ${res.status}). Reader works offline — retry upload for AI Teaching.`
+            : `Upload error (${res.status}): ${err.detail || file.name}`;
+        if (myUploadSeq === NG.uploadSeq) {
+          NG.lastUploadError = msg;
+          window.AppNav?.setUploadState?.({ phase: "error", filename: file.name, msg: "", error: msg });
+        }
         if (badge) {
-          if (res.status >= 500) {
-            badge.textContent = `AI backend unavailable (HTTP ${res.status}) — 📖 Read PDF works offline`;
-            badge.style.color = "#f59e0b";
-          } else {
-            badge.textContent = `Upload error: ${err.detail || file.name}`;
-            badge.style.color = "#ef4444";
-          }
+          badge.textContent = msg;
+          badge.style.color = res.status >= 500 ? "#f59e0b" : "#ef4444";
         }
         return null;
       }
@@ -647,6 +677,7 @@
         NG.activeFilename = file.name;
         NG.activeDocId = data.document.doc_id;
         NG.activeLesson = null;
+        NG.lastUploadError = "";
         if (window.AnnaTeachingController) {
           window.AnnaTeachingController.setWorkflowState("document_loaded");
         }
@@ -665,25 +696,46 @@
             window.showPage(window.S.page || 1);
           }
         }
+        const okMsg = `Uploaded & indexed: ${data.document.filename} (${data.document.total_pages} ${ext === "pptx" ? "slides" : "pages"}, ${data.chunk_count} chunks)`;
         if (badge) {
           badge.textContent = `${data.document.filename} (${data.document.total_pages} ${ext === "pptx" ? "slides" : "pages"}, ${data.chunk_count} chunks)`;
           badge.style.color = "#10b981";
         }
+        window.AppNav?.setUploadState?.({
+          phase: "ready",
+          filename: data.document.filename,
+          msg: okMsg,
+          error: "",
+          advance: true,
+        });
         window.AppNav?.sync?.();
         return data.document;
       }
     } catch (err) {
+      clearInterval(tickTimer);
+      if (to) clearTimeout(to);
+      const isTimeout = err && (err.name === "AbortError" || /abort/i.test(String(err.message || "")));
+      const msg =
+        NG.backendStatus === "direct_file"
+          ? "Direct file mode: Basic PDF Reader works offline. Open the server URL for AI Teaching."
+          : isTimeout
+          ? `Upload timed out after 65s while indexing ${file.name}. Click Retry Upload.`
+          : `Could not reach backend (${err.message || "network error"}). Click Retry Upload or use Document Reader offline.`;
+      if (myUploadSeq === NG.uploadSeq) {
+        NG.lastUploadError = msg;
+        window.AppNav?.setUploadState?.({ phase: "error", filename: file.name, msg: "", error: msg });
+      }
       if (badge) {
-        badge.textContent =
-          NG.backendStatus === "direct_file"
-            ? "Browser PDF Reader Ready (AI backend requires hosted/local server)"
-            : `AI backend unavailable — Basic PDF Reader (📖 Read PDF) still works offline`;
+        badge.textContent = msg;
         badge.style.color = "#f59e0b";
       }
     } finally {
+      clearInterval(tickTimer);
+      if (to) clearTimeout(to);
       if (myUploadSeq === NG.uploadSeq) {
         NG.uploading = false;
         syncWorkflowAvailability();
+        window.AppNav?.sync?.();
       }
     }
     return null;
@@ -1518,6 +1570,11 @@
     generateLessonIfNeeded,
     startIntelligentTeaching,
     downloadEditablePptx,
+    retryLastUpload: async () => {
+      const f = NG.lastAttemptedFilename ? NG.uploadedFiles.get(NG.lastAttemptedFilename) : null;
+      if (f) return syncFileToBackend(f);
+      return null;
+    },
   };
 
   window.addEventListener("DOMContentLoaded", async () => {
