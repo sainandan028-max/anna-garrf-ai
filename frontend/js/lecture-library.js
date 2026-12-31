@@ -65,7 +65,7 @@
         source_doc_id: lesson.source_doc_id || "",
         source_filename: lesson.source_filename || (libMatch && libMatch.name) || "",
         source_file_type: lesson.source_file_type || (lesson.workflow === "pptx_teaching" ? "pptx" : "pdf"),
-        source_checksum: lesson.source_checksum || "",
+        source_checksum: lesson.doc_checksum || lesson.source_checksum || "",
         lib_doc_id: (libMatch && libMatch.id) || (existing && existing.lib_doc_id) || "",
         workflow: lesson.workflow || "pdf_to_ppt",
         generation_mode: lesson.generation_mode || "structured_fallback",
@@ -344,7 +344,18 @@
       );
 
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="ng-step-box" style="text-align:center;color:#9c9689;padding:24px">No saved lectures yet. Upload a PDF or PPTX and click <b>AI Teaching</b> to prepare and save your first reusable lecture.</div>`;
+        listEl.innerHTML =
+          `<div class="ws-empty-state">` +
+          `<svg class="ico ico-xl ico-gold" aria-hidden="true"><use href="#i-library"/></svg>` +
+          `<b>No saved lectures yet</b>` +
+          `<p>Prepared lectures appear here after saving so you can resume and replay them directly without regenerating.</p>` +
+          `<button type="button" class="pri" id="libEmptyPrepBtn"><svg class="ico"><use href="#i-grad"/></svg> Prepare Your First Lecture</button>` +
+          `</div>`;
+        listEl.querySelector("#libEmptyPrepBtn")?.addEventListener("click", () => {
+          const dlg = document.getElementById("ngLibraryDlg");
+          if (dlg && dlg.open) dlg.close();
+          window.AppNav?.go?.("teaching");
+        });
         return;
       }
 
@@ -403,6 +414,10 @@
     }
 
     openModal() {
+      if (window.AppNav && typeof window.AppNav.go === "function") {
+        window.AppNav.go("library");
+        return;
+      }
       const dlg = document.getElementById("ngLibraryDlg");
       if (!dlg) return;
       this.renderLibrary();

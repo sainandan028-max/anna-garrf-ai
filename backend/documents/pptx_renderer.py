@@ -567,13 +567,24 @@ def render_pptx_slides(raw_bytes: bytes) -> tuple[dict[int, bytes], dict[int, li
                                     f_pt = 28 if is_title else (18 if p_idx == 0 else 16)
                                 px_font_sz = int(round(f_pt * (target_w / 720.0) * 1.15))
                                 font = _load_font(px_font_sz, bold=is_bold)
+                                # Sample rendered canvas behind transparent textbox so white text on dark header bar is never darkened
+                                if fill_rgb is None and canvas is not None:
+                                    try:
+                                        smp_x = max(0, min(canvas.width - 1, (px0 + px1) // 2))
+                                        smp_y = max(0, min(canvas.height - 1, (py0 + py1) // 2))
+                                        sampled = canvas.getpixel((smp_x, smp_y))[:3]
+                                        local_bg = sampled
+                                        default_fg = (248, 250, 252) if _luminance(local_bg) < 125 else (23, 32, 51)
+                                    except Exception:
+                                        pass
                                 fg = p_col or default_fg
                                 # Guard unreadable same-on-same text
                                 if abs(_luminance(fg) - _luminance(local_bg)) < 45:
                                     fg = default_fg
 
                                 level = int(getattr(para, "level", 0) or 0)
-                                prefix = "• " if (not is_title and (level > 0 or len(sh.text_frame.paragraphs) > 1)) else ""
+                                has_lead_bullet = p_txt.startswith(("•", "◦", "▪", "-", "–", "*", "✓", "→"))
+                                prefix = "• " if (not is_title and not has_lead_bullet and (level > 0 or len(sh.text_frame.paragraphs) > 1)) else ""
                                 indent = level * 18
                                 wrapped = _wrap_text(draw, prefix + p_txt, font, max(24, pw_px - 14 - indent))
                                 line_h = max(14, int(px_font_sz * 1.28))

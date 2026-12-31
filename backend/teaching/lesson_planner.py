@@ -332,7 +332,9 @@ def _segments_to_actions(
         raw_surf = seg.pointer_surface if seg.pointer_surface in VALID_POINTER_SURFACES else "none"
         if target is None and bbox is None and b_action in ("none", "hold"):
             p_surface = "none"
-        elif raw_surf == "slide" and (bbox is not None or slide.preserved_original):
+        elif bbox is not None and (raw_surf == "slide" or (slide.preserved_original and target in valid_ids and valid_ids[target].kind in ("image", "chart", "table", "diagram", "equation"))):
+            p_surface = "slide"
+        elif raw_surf == "slide" and slide.preserved_original and target is not None:
             p_surface = "slide"
         elif target is not None or b_note:
             p_surface = "board" if raw_surf != "none" else "none"
@@ -488,15 +490,7 @@ def _deterministic_slide_from_page(
     if not diag_nodes and layout in ("process_flowchart", "architecture_diagram", "timeline"):
         diag_nodes = [b[:38] for b in bullets[:4]]
 
-    example = (
-        notes
-        if notes
-        else (
-            f"Think about how {title} applies when engineers inspect real physical structures or signals."
-            if not preserved_original
-            else ""
-        )
-    )
+    example = notes if notes else ""
     chart: Optional[ChartSpec] = None
     for p in pages:
         if getattr(p, "charts", None):
@@ -548,8 +542,12 @@ def _deterministic_slide_from_page(
         raw_segs.append(
             NarrationSegment(
                 segment_id=f"{sid}_seg_img",
-                spoken_text=f"Examine {first_img.caption or first_img.title} on the board carefully, paying attention to every component and label.",
+                spoken_text=f"Examine {first_img.caption or first_img.title} carefully, paying attention to every component and label.",
+                board_note=_make_concise_board_note(first_img.caption or first_img.title, 12),
+                board_action="diagram",
+                pointer_surface=("slide" if first_img.bbox is not None else "board"),
                 target_element_id=first_img.element_id,
+                bbox=first_img.bbox,
                 pose="point",
             )
         )
@@ -558,6 +556,9 @@ def _deterministic_slide_from_page(
             NarrationSegment(
                 segment_id=f"{sid}_seq_eq",
                 spoken_text=f"Look at the mathematical relation {equations[0]}, which links the governing quantities cleanly.",
+                board_note=equations[0][:90],
+                board_action="equation_step",
+                pointer_surface="board",
                 target_element_id=f"{sid}_eq1",
                 pose="point",
             )
@@ -567,6 +568,9 @@ def _deterministic_slide_from_page(
             NarrationSegment(
                 segment_id=f"{sid}_seq_notes",
                 spoken_text=f"As highlighted in the speaker notes: {notes}",
+                board_note=_make_concise_board_note(notes, 14),
+                board_action="write_note",
+                pointer_surface="board",
                 target_element_id=f"{sid}_ex1" if example else f"{sid}_heading",
                 pose="emphasize",
             )
@@ -600,6 +604,22 @@ def _deterministic_slide_from_page(
                 )
                 targets.append(PointerTarget(target_element_id=rid, label=rlabel[:60], bbox=rbbox))
                 existing_ids.add(rid)
+            # Attach real bbox-anchored left-slide visual pointer segments for tables/charts on preserved PPTX
+            for reg_el in [e for e in elements if e.bbox is not None and e.kind in ("chart", "table")]:
+                if any(s.target_element_id == reg_el.element_id for s in raw_segs):
+                    continue
+                raw_segs.append(
+                    NarrationSegment(
+                        segment_id=f"{sid}_seg_{reg_el.kind}_{len(raw_segs)+1}",
+                        spoken_text=f"Look at the {reg_el.kind} on the presentation slide ({reg_el.title or reg_el.kind}) to see how the data supports this point.",
+                        board_note=_make_concise_board_note(reg_el.title or f"Key {reg_el.kind}", 12),
+                        board_action="diagram",
+                        pointer_surface="slide",
+                        target_element_id=reg_el.element_id,
+                        bbox=reg_el.bbox,
+                        pose="point",
+                    )
+                )
 
     transition = (
         f"Next, let us build on {title} as we move to the following topic."
@@ -792,7 +812,7 @@ async def generate_lesson_plan(
             if adapter and idx <= ai_limit:
                 try:
                     avail_targets = [
-                        {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
+                        {"id": el.element_id, "kind": el.kind, "has_bbox": el.bbox is not None, "label": (el.title or el.caption or el.content)[:70]}
                         for el in base_slide.visual_elements[:12]
                     ]
                     prev_taught = "; ".join(s.title for s in slides[-3:]) or "None (opening slide)"
@@ -1022,7 +1042,7 @@ async def generate_lesson_plan(
         if adapter and idx <= ai_slide_limit:
             src_context = "\n\n".join(f"[Page {p.number} — {p.title}]\n{p.text[:ctx_limit]}" for p in src_pages)
             avail_targets = [
-                {"id": el.element_id, "kind": el.kind, "label": (el.title or el.caption or el.content)[:70]}
+                {"id": el.element_id, "kind": el.kind, "has_bbox": el.bbox is not None, "label": (el.title or el.caption or el.content)[:70]}
                 for el in slide.visual_elements[:12]
             ]
             prev_taught_summary = "; ".join(s.title for s in slides[-3:]) or lesson_title

@@ -59,11 +59,14 @@ def _add_bullets_box(slide, left, top, width, height, bullets: list[str], theme:
     tf = tb.text_frame
     tf.word_wrap = True
     for idx, b in enumerate(bullets):
+        clean_b = str(b or "").lstrip("•–—-* \t").strip()
+        if not clean_b:
+            continue
         p = tf.paragraphs[0] if idx == 0 else tf.add_paragraph()
         p.space_after = Pt(10)
         p.line_spacing = 1.2
         run = p.add_run()
-        run.text = f"•  {b}"
+        run.text = f"•  {clean_b}"
         run.font.name = theme.body_font
         run.font.size = Pt(font_size)
         run.font.color.rgb = theme.body_fg
@@ -245,7 +248,7 @@ def _render_two_column_layout(slide, sl: TeachingSlide, theme: SlideThemeSpec) -
     _add_bullets_box(slide, Inches(0.9), Inches(2.18), Inches(6.7), Inches(4.4), sl.visible_bullets, theme, font_size=16)
 
     _add_card(slide, Inches(8.1), Inches(1.45), Inches(4.55), Inches(5.35), theme.eq_bg, theme.accent2)
-    _add_textbox(slide, Inches(8.35), Inches(1.65), Inches(4.05), Inches(0.4), "Practical Application & Check", theme.title_font, 16, theme.accent2, bold=True)
+    _add_textbox(slide, Inches(8.35), Inches(1.65), Inches(4.05), Inches(0.4), "Application & Check", theme.title_font, 16, theme.accent2, bold=True)
     right_pts: list[str] = []
     if sl.practical_example:
         right_pts.append(f"Example: {sl.practical_example}")

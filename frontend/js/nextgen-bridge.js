@@ -38,6 +38,7 @@
     activeFilename: null,
     activeDocId: null,
     activeLesson: null,
+    uploadSeq: 0,
     selectedTheme: "garrf_institutional",
   };
 
@@ -235,6 +236,9 @@
       }
     }
     syncWorkflowAvailability();
+    if (window.AppNav && typeof window.AppNav.sync === "function") {
+      window.AppNav.sync();
+    }
   }
 
   function escTxt(s) {
@@ -588,6 +592,8 @@
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!["pdf", "pptx", "docx", "txt"].includes(ext)) return null;
     NG.uploadedFiles.set(file.name, file);
+    NG.uploadSeq = (NG.uploadSeq || 0) + 1;
+    const myUploadSeq = NG.uploadSeq;
     NG.uploading = true;
     NG.activeFilename = null;
     NG.activeDocId = null;
@@ -634,6 +640,10 @@
           file_type: data.document.file_type,
           title: data.document.title,
         });
+        // Guard against slower earlier uploads overwriting a newer selected document
+        if (myUploadSeq !== NG.uploadSeq) {
+          return data.document;
+        }
         NG.activeFilename = file.name;
         NG.activeDocId = data.document.doc_id;
         NG.activeLesson = null;
@@ -659,6 +669,7 @@
           badge.textContent = `${data.document.filename} (${data.document.total_pages} ${ext === "pptx" ? "slides" : "pages"}, ${data.chunk_count} chunks)`;
           badge.style.color = "#10b981";
         }
+        window.AppNav?.sync?.();
         return data.document;
       }
     } catch (err) {
@@ -670,8 +681,10 @@
         badge.style.color = "#f59e0b";
       }
     } finally {
-      NG.uploading = false;
-      syncWorkflowAvailability();
+      if (myUploadSeq === NG.uploadSeq) {
+        NG.uploading = false;
+        syncWorkflowAvailability();
+      }
     }
     return null;
   }
@@ -760,6 +773,9 @@
     }
     if (meta) meta.textContent = metaText;
     if (retryBtn) retryBtn.style.display = isError ? "" : "none";
+    if (window.AppNav && typeof window.AppNav.updatePrepProgress === "function") {
+      window.AppNav.updatePrepProgress(visible, stageText, pct, metaText, isError);
+    }
   }
 
   let lastPrepOptions = {};
@@ -928,12 +944,13 @@
 
   async function downloadEditablePptx(themeOverride) {
     try {
-      if (!NG.activeDocId) {
-        if (typeof window.toast === "function") window.toast("Please upload a PDF/DOCX/PPTX document first.");
+      const activeSaved = NG.activeLesson || window.AnnaTeachingController?.lesson || null;
+      if (!NG.activeDocId && !activeSaved) {
+        if (typeof window.toast === "function") window.toast("Please upload a PDF/DOCX/PPTX document or open a saved lecture first.");
         return;
       }
       const theme = themeOverride || g("ngPptxThemeSel")?.value || NG.selectedTheme || "garrf_institutional";
-      const lesson = await generateLessonIfNeeded({ theme });
+      const lesson = NG.activeDocId ? await generateLessonIfNeeded({ theme }) : activeSaved;
       const res = await apiFetch("/api/export/pptx", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

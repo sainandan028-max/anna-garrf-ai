@@ -219,6 +219,47 @@ def _render_pdf_region_crops(
     return assets
 
 
+def _is_meaningful_table(norm_rows: list[list[str]]) -> bool:
+    """Reject empty border grids, single-column boxes, and bordered prose/code frames."""
+    if len(norm_rows) < 2:
+        return False
+    max_cols = max((len(r) for r in norm_rows), default=0)
+    if max_cols < 2:
+        return False
+    active_cols = sum(
+        1 for ci in range(max_cols)
+        if any(ci < len(r) and bool((r[ci] or "").strip()) for r in norm_rows)
+    )
+    if active_cols < 2:
+        return False
+    rows_with_two_plus = sum(
+        1 for r in norm_rows if sum(1 for c in r if (c or "").strip()) >= 2
+    )
+    if rows_with_two_plus < 2:
+        return False
+    total_cells = sum(max(1, len(r)) for r in norm_rows)
+    filled_cells = sum(1 for r in norm_rows for c in r if (c or "").strip())
+    if filled_cells / max(1, total_cells) < 0.35:
+        return False
+    # Reject single huge prose/code cells masquerading as a 2-column table
+    avg_len = sum(len((c or "").strip()) for r in norm_rows for c in r if (c or "").strip()) / max(1, filled_cells)
+    if max_cols == 2 and len(norm_rows) == 2 and avg_len > 90:
+        return False
+    return True
+
+
+def _pick_pdf_title(headings: list[str], lines: list[str], page_idx: int) -> str:
+    """Pick a meaningful page title, skipping bare page numbers and punctuation."""
+    for h in headings:
+        if re.search(r"[A-Za-z]{2,}", h):
+            return h[:90]
+    for ln in lines:
+        s = re.sub(r"\s+", " ", ln).strip(" •–—-:\t")
+        if len(s) >= 4 and re.search(r"[A-Za-z]{2,}", s) and not re.match(r"^(?:page|slide)\s*\d+$", s, re.I):
+            return s[:90]
+    return f"Page {page_idx}"
+
+
 def _extract_pdf(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[DocumentIR, dict[str, tuple[bytes, str]]]:
     import pdfplumber
 
@@ -238,14 +279,14 @@ def _extract_pdf(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Document
                 tables: list[DocumentTable] = []
                 try:
                     raw_tables = page.extract_tables() or []
-                    for t_idx, tbl in enumerate(raw_tables, 1):
+                    for tbl in raw_tables:
                         norm_rows = [
                             [(cell or "").strip() for cell in row]
                             for row in tbl
                             if row and any((c or "").strip() for c in row)
                         ]
-                        if norm_rows:
-                            tables.append(DocumentTable(table_index=t_idx, page_or_slide=idx, rows=norm_rows))
+                        if _is_meaningful_table(norm_rows):
+                            tables.append(DocumentTable(table_index=len(tables) + 1, page_or_slide=idx, rows=norm_rows))
                 except Exception:
                     warnings.append(f"Table extraction failed on page {idx}.")
 
@@ -381,7 +422,7 @@ def _extract_pdf(raw_bytes: bytes, filename: str, doc_id: str) -> tuple[Document
                 if needs_ocr:
                     warnings.append(f"Page {idx} appears scanned/image-only (OCR needed for full text).")
 
-                title = headings[0] if headings else (lines[0][:80] if lines else f"Page {idx}")
+                title = _pick_pdf_title(headings, lines, idx)
                 pages.append(
                     DocumentPageOrSlide(
                         number=idx,

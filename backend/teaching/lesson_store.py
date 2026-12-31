@@ -73,10 +73,15 @@ class LessonStore:
             raise ValueError("Invalid lesson identifier.")
         return self._persist_dir / f"{safe}.json"
 
+    def _sig_path(self) -> Path:
+        return self._persist_dir / "_signatures.json"
+
     def _load_persisted(self) -> None:
         if not self._can_persist() or not self._persist_dir.exists():
             return
         for fp in self._persist_dir.glob("*.json"):
+            if fp.name.startswith("_"):
+                continue
             try:
                 raw = json.loads(fp.read_text(encoding="utf-8"))
                 lesson = LessonPlan.model_validate(raw)
@@ -84,6 +89,30 @@ class LessonStore:
                 self._by_id[lesson.lesson_id] = lesson
             except Exception:
                 continue
+        sig_fp = self._sig_path()
+        if sig_fp.exists():
+            try:
+                raw_sigs = json.loads(sig_fp.read_text(encoding="utf-8"))
+                if isinstance(raw_sigs, dict):
+                    for sid, mapping in raw_sigs.items():
+                        if isinstance(mapping, dict):
+                            valid = {k: v for k, v in mapping.items() if v in self._by_id}
+                            if valid:
+                                self._signature_index[str(sid)] = valid
+            except Exception:
+                pass
+
+    def _write_signatures(self) -> None:
+        if not self._can_persist():
+            return
+        try:
+            self._persist_dir.mkdir(parents=True, exist_ok=True)
+            self._sig_path().write_text(
+                json.dumps(self._signature_index, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+        except Exception:
+            pass
 
     def _write_disk(self, lesson: LessonPlan) -> None:
         if not self._can_persist():
@@ -117,6 +146,7 @@ class LessonStore:
             self._by_id[lesson.lesson_id] = lesson
             if signature:
                 self._signature_index.setdefault(lesson.session_id, {})[signature] = lesson.lesson_id
+                self._write_signatures()
             self._write_disk(lesson)
 
     def get(self, session_id: str, lesson_id: str) -> LessonPlan | None:
@@ -165,6 +195,17 @@ class LessonStore:
                 bucket = self._lessons.get(lesson.session_id)
                 if bucket:
                     bucket.pop(safe, None)
+            sig_changed = False
+            for sid in list(self._signature_index.keys()):
+                smap = self._signature_index[sid]
+                stale = [k for k, v in smap.items() if v == safe]
+                for k in stale:
+                    del smap[k]
+                    sig_changed = True
+                if not smap:
+                    del self._signature_index[sid]
+            if sig_changed:
+                self._write_signatures()
             if self._can_persist():
                 try:
                     fp = self._path_for(safe)

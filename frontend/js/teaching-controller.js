@@ -94,6 +94,7 @@
       this.speechKeepAlive = null;
       this.prefetchCache = new Map();
       this._prefetchedVisualUrls = new Set();
+      this._failedVisualUrls = new Set();
       this.interruptedAt = null;
       this.lastStopCheckpoint = null;
       window.addEventListener("resize", () => this.fitBoardContent());
@@ -300,14 +301,17 @@
         const full = typeof window.AnnaNextGenBridge?.apiUrl === "function" && !/^https?:|^data:/.test(sl.slide_render_url)
           ? window.AnnaNextGenBridge.apiUrl(sl.slide_render_url)
           : sl.slide_render_url;
-        if (!this._prefetchedVisualUrls.has(full)) {
+        if (!this._prefetchedVisualUrls.has(full) && !this._failedVisualUrls.has(full)) {
           await new Promise((res) => {
             const im = new Image();
             im.onload = () => {
               this._prefetchedVisualUrls.add(full);
               res(true);
             };
-            im.onerror = () => res(false);
+            im.onerror = () => {
+              this._failedVisualUrls.add(full);
+              res(false);
+            };
             im.src = full;
             setTimeout(() => res(false), 1800);
           });
@@ -548,9 +552,10 @@
         ? (sl.slide_render_url && !/^https?:|^data:/.test(sl.slide_render_url) ? apiUrlFn(sl.slide_render_url) : (sl.slide_render_url || clientPptxImg))
         : "";
 
+      const leftShown = !document.getElementById("ocMain")?.classList.contains("no-src");
       const bodyEl = document.getElementById("ocSlideBody");
       if (bodyEl) {
-        if (originalSlideUrl && this.lesson.workflow === "pptx_teaching") {
+        if (originalSlideUrl && this.lesson.workflow === "pptx_teaching" && !leftShown) {
           bodyEl.innerHTML =
             `<div class="ng-pptx-stage" data-el-id="pptx-slide-stage">` +
             `<div class="ng-img-frame ng-pptx-frame">` +
@@ -558,6 +563,18 @@
             `</div>` +
             `</div>` +
             `<div id="ngBoardStream" class="ng-board-stream" aria-live="polite"></div>`;
+        } else if (this.lesson.workflow === "pptx_teaching" && leftShown) {
+          // Left shows the ACTUAL original PPTX slide; Right green blackboard is dedicated to progressive teaching notes & conceptual cards
+          const keyBullets = (sl.visible_bullets || [])
+            .slice(0, 4)
+            .map((b, i) => `<li data-b="${i}" data-el-id="${escHtml(`${sid}_b${i + 1}`)}">${escHtml(b)}</li>`)
+            .join("");
+          bodyEl.innerHTML =
+            `<div id="ngBoardStream" class="ng-board-stream" aria-live="polite"></div>` +
+            `<div class="slide-grid" id="ngSlideStaticGrid"><div><ul>${keyBullets}</ul></div></div>`;
+          if (typeof window.renderMathIn === "function") {
+            window.renderMathIn(bodyEl);
+          }
         } else {
           const bulletsHtml = (sl.visible_bullets || [])
             .map((b, i) => `<li data-b="${i}" data-el-id="${escHtml(`${sid}_b${i + 1}`)}">${escHtml(b)}</li>`)
@@ -574,12 +591,13 @@
                 .join("");
               visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-table"/></svg> ${escHtml(ve.title || "Table")}</div><table class="ng-table">${rowsHtml}</table></div>`;
             } else if (ve.kind === "image") {
-              const imgSrc = resolvedImages.get(id) || ve.data_url || ve.asset_url || "";
+              const rawSrc = resolvedImages.get(id) || ve.data_url || ve.asset_url || "";
+              const imgSrc = rawSrc && !this._failedVisualUrls.has(rawSrc) ? rawSrc : "";
               const cap = ve.caption || ve.title || `Source Visual (p./Slide ${ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1})`;
               if (imgSrc) {
                 visualsHtml += `<div class="ng-visual-card ng-img-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-image"/></svg> ${escHtml(cap)}</div><div class="ng-img-frame"><img class="ng-board-img" src="${escHtml(imgSrc)}" data-el-id="${escHtml(id)}" alt="${escHtml(cap)}"></div></div>`;
               } else {
-                visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-image"/></svg> ${escHtml(cap)}</div><div style="font-size:12.5px;color:#cbd5e1">Visual region referenced from source p./Slide ${escHtml(ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1)} (use Show Source for full context).</div></div>`;
+                visualsHtml += `<div class="ng-visual-card" data-el-id="${escHtml(id)}"><div class="ng-visual-title"><svg class="ico ico-gold"><use href="#i-image"/></svg> ${escHtml(cap)}</div><div style="font-size:12.5px;color:#cbd5e1">Visual asset not cached after restart (p./Slide ${escHtml(ve.page_or_slide || (sl.source_refs && sl.source_refs[0]) || 1)}). Re-attach source file to display image; lecture notes still replay normally.</div></div>`;
               }
             }
           });
@@ -623,9 +641,10 @@
                   const done = () => res();
                   im.addEventListener("load", done, { once: true });
                   im.addEventListener("error", () => {
+                    if (im.src) this._failedVisualUrls.add(im.src);
                     const card = im.closest(".ng-img-frame");
                     if (card) {
-                      card.innerHTML = '<div style="padding:10px;color:#475569;font-size:12px">Image failed to load — open Show Source to view page.</div>';
+                      card.innerHTML = '<div style="padding:10px;color:#cbd5e1;font-size:12px">Source image unavailable after restart — re-attach file or use Show Source.</div>';
                     }
                     res();
                   }, { once: true });
@@ -822,7 +841,7 @@
       const staticGrid = document.getElementById("ngSlideStaticGrid");
       const hasProgressiveNotes = segments.some((sg) => (sg.board_note || "").trim().length > 0);
       if (streamEl && hasProgressiveNotes) {
-        if (segmentIndex === 0) streamEl.innerHTML = "";
+        streamEl.innerHTML = "";
         // Dim/hide static slide bullet duplicate while progressive chalkboard notes teach the concept
         if (staticGrid) {
           staticGrid.classList.add("ng-visual-only");
@@ -831,6 +850,24 @@
         const tipEl = document.getElementById("ocTipBox");
         if (enrichEl && segmentIndex === 0) enrichEl.style.display = "none";
         if (tipEl && segmentIndex === 0) tipEl.style.display = "none";
+        // When resuming mid-slide (Pause/Stop/Q&A), keep previously written board notes visible
+        for (let prev = 0; prev < this.segmentIdx; prev++) {
+          const pSeg = segments[prev];
+          if (!pSeg || !(pSeg.board_note || "").trim()) continue;
+          const pLine = document.createElement("div");
+          const pAct = pSeg.board_action || "write_note";
+          pLine.className = `ng-chalk-line ng-chalk-${pAct}`;
+          pLine.dataset.segIdx = String(prev);
+          const pTag =
+            pAct === "equation_step" ? "Equation: "
+            : pAct === "example" ? "Example: "
+            : pAct === "diagram" ? "Visual: "
+            : pAct === "heading" ? ""
+            : "";
+          pLine.textContent = pTag + pSeg.board_note.trim();
+          streamEl.appendChild(pLine);
+          if (typeof window.renderMathIn === "function") window.renderMathIn(pLine);
+        }
       }
 
       for (let i = this.segmentIdx; i < segments.length; i++) {

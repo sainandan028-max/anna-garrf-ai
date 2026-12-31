@@ -500,7 +500,7 @@ async def import_lecture(lesson: LessonPlan) -> dict:
 
 @app.put("/api/lessons/{session_id}/{lesson_id}/slides/{slide_id}", response_model=TeachingSlide)
 async def update_slide_content(session_id: str, lesson_id: str, slide_id: str, updated: TeachingSlide) -> TeachingSlide:
-    lesson = lesson_store.get(session_id, lesson_id)
+    lesson = lesson_store.get(session_id, lesson_id) or lesson_store.get_by_id(lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     for i, sl in enumerate(lesson.slides):
@@ -513,7 +513,7 @@ async def update_slide_content(session_id: str, lesson_id: str, slide_id: str, u
 
 @app.post("/api/lessons/regenerate-slide", response_model=TeachingSlide)
 async def regenerate_slide(req: RegenerateSlideRequest) -> TeachingSlide:
-    lesson = lesson_store.get(req.session_id, req.lesson_id)
+    lesson = lesson_store.get(req.session_id, req.lesson_id) or lesson_store.get_by_id(req.lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     doc = document_store.get_document(req.session_id, lesson.source_doc_id)
@@ -527,7 +527,7 @@ async def regenerate_slide(req: RegenerateSlideRequest) -> TeachingSlide:
 
 @app.post("/api/lessons/explain-slide", response_model=ExplainSlideVariantResponse)
 async def explain_slide(req: ExplainSlideVariantRequest) -> ExplainSlideVariantResponse:
-    lesson = lesson_store.get(req.session_id, req.lesson_id)
+    lesson = lesson_store.get(req.session_id, req.lesson_id) or lesson_store.get_by_id(req.lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     doc = document_store.get_document(req.session_id, lesson.source_doc_id)
@@ -554,7 +554,7 @@ async def list_presentation_themes() -> dict:
 
 @app.post("/api/lessons/{session_id}/{lesson_id}/validate-layout", response_model=LayoutValidationReport)
 async def validate_lesson_layout(session_id: str, lesson_id: str) -> LayoutValidationReport:
-    lesson = lesson_store.get(session_id, lesson_id)
+    lesson = lesson_store.get(session_id, lesson_id) or lesson_store.get_by_id(lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     return validate_deck_layout(lesson)
@@ -562,7 +562,7 @@ async def validate_lesson_layout(session_id: str, lesson_id: str) -> LayoutValid
 
 @app.post("/api/export/pptx")
 async def export_pptx(req: ExportPptxRequest):
-    lesson = lesson_store.get(req.session_id, req.lesson_id)
+    lesson = lesson_store.get(req.session_id, req.lesson_id) or lesson_store.get_by_id(req.lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found.")
     logo = KALAM_LOGO if KALAM_LOGO.exists() else None

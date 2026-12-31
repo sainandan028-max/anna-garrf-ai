@@ -91,9 +91,13 @@
       const wrap = document.getElementById("ocCanvasWrap");
       const cv = document.getElementById("ocCv");
       if (!wrap || !cv || !bbox || typeof bbox.x0 !== "number" || typeof bbox.y0 !== "number") return false;
-      const cw = cv.clientWidth || parseFloat(cv.style.width) || 0;
-      const ch = cv.clientHeight || parseFloat(cv.style.height) || 0;
+      const wr = wrap.getBoundingClientRect();
+      const cr = cv.getBoundingClientRect();
+      const cw = cr.width || cv.clientWidth || parseFloat(cv.style.width) || 0;
+      const ch = cr.height || cv.clientHeight || parseFloat(cv.style.height) || 0;
       if (cw <= 0 || ch <= 0) return false;
+      const offX = cr.left - wr.left;
+      const offY = cr.top - wr.top;
       wrap.style.position = "relative";
       let box = document.getElementById("ocLeftRegionBox");
       if (!box) {
@@ -107,8 +111,8 @@
       const y0 = Math.max(0, Math.min(0.95, bbox.y0));
       const x1 = Math.max(x0 + 0.04, Math.min(1.0, bbox.x1 ?? x0 + 0.35));
       const y1 = Math.max(y0 + 0.04, Math.min(1.0, bbox.y1 ?? y0 + 0.18));
-      box.style.left = Math.round(x0 * cw) + "px";
-      box.style.top = Math.round(y0 * ch) + "px";
+      box.style.left = Math.round(offX + x0 * cw) + "px";
+      box.style.top = Math.round(offY + y0 * ch) + "px";
       box.style.width = Math.max(18, Math.round((x1 - x0) * cw)) + "px";
       box.style.height = Math.max(14, Math.round((y1 - y0) * ch)) + "px";
       box.style.display = "block";
@@ -188,8 +192,10 @@
         this.clearHighlight();
         return null;
       }
-      // If a preserved PPTX slide image is on stage and bbox exists, target exact normalized slide region
-      const pptxImg = board.querySelector("img.ng-pptx-slide-img");
+      // Only target the right-board PPTX preview if the left source viewer is hidden
+      const mainEl = document.getElementById("ocMain");
+      const leftHidden = !mainEl || mainEl.classList.contains("no-src");
+      const pptxImg = leftHidden ? board.querySelector("img.ng-pptx-slide-img") : null;
       if (pptxImg && bbox && typeof bbox.x0 === "number" && typeof bbox.y0 === "number") {
         this.currentTargetId = elementId || "pptx-region";
         this.currentBBox = bbox;

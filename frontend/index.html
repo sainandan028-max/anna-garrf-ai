@@ -431,6 +431,99 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 .ng-lib-card:hover{border-color:#c4a46b}
 .ng-lib-meta{font-size:11.5px;color:#a99d88;display:flex;flex-wrap:wrap;gap:8px}
 .ng-step-box{background:#181613;border:1px solid #353028;border-radius:8px;padding:10px}
+
+/* === Dedicated Application Views & Workspace Separation === */
+.app-view{display:none;flex:1;min-height:0;flex-direction:column;background:radial-gradient(circle at 50% 0%,#1f1c16 0%,var(--bg) 56%);overflow-y:auto}
+body[data-app-view="home"] #appHomeView{display:flex}
+body[data-app-view="teaching"] #appTeachingView{display:flex}
+body[data-app-view="library"] #appLibraryView{display:flex}
+body[data-app-view="home"] > header,
+body[data-app-view="home"] > #hdrSubBar,
+body[data-app-view="home"] > #libBar,
+body[data-app-view="home"] > #ngPrepBar,
+body[data-app-view="home"] > main,
+body[data-app-view="teaching"] > header,
+body[data-app-view="teaching"] > #hdrSubBar,
+body[data-app-view="teaching"] > #libBar,
+body[data-app-view="teaching"] > #ngPrepBar,
+body[data-app-view="teaching"] > main,
+body[data-app-view="library"] > header,
+body[data-app-view="library"] > #hdrSubBar,
+body[data-app-view="library"] > #libBar,
+body[data-app-view="library"] > #ngPrepBar,
+body[data-app-view="library"] > main{display:none!important}
+
+/* Reader workspace: hide unrelated AI teaching controls, give PDF full width by default */
+body[data-app-view="reader"] .only-teaching,
+body[data-app-view="reader"] #ngAiTeachGroup,
+body[data-app-view="reader"] #ngEnableAiHint{display:none!important}
+body[data-app-view="reader"][data-reader-assist="closed"] > main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+body[data-app-view="reader"][data-reader-assist="closed"] #splitResizer,
+body[data-app-view="reader"][data-reader-assist="closed"] #preStage,
+body[data-app-view="reader"][data-reader-assist="closed"] #sum,
+body[data-app-view="reader"][data-reader-assist="closed"] #right > .sec{display:none!important}
+body[data-app-view="reader"][data-reader-assist="closed"] #right{border-top:0;background:transparent;overflow:visible}
+body[data-app-view="reader"][data-reader-assist="closed"] #ctl{border-top:1px solid var(--line);padding:5px 12px;min-height:40px}
+
+/* Shared minimal workspace headers */
+.ws-hdr{display:flex;align-items:center;gap:12px;padding:10px 20px;background:var(--hdr);border-bottom:1px solid var(--line);flex:none;flex-wrap:nowrap}
+.ws-hdr .logo{height:38px}
+.ws-hdr .logo img{height:38px}
+.ws-hdr-actions{display:flex;align-items:center;gap:8px;flex:none}
+.ws-ai-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line-strong);background:var(--elev);color:var(--ink-sec);white-space:nowrap}
+.ws-ai-pill.ready{border-color:#2e8b57;background:rgba(46,139,87,.16);color:#a7f3d0}
+.ws-ai-pill.warn{border-color:#8c6e3b;background:rgba(196,164,107,.14);color:#E8D3A5}
+.ws-ai-pill.err{border-color:#991b1b;background:rgba(153,27,27,.22);color:#fca5a5}
+.ws-ai-dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:none;background:#8c8270}
+.ws-ai-dot.ready{background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.55)}
+.ws-ai-dot.warn{background:#E8D3A5}
+.ws-ai-dot.err{background:#ef4444}
+
+/* Dedicated Home Page */
+.home-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:34px 24px 44px;max-width:1040px;width:100%;margin:0 auto;gap:26px}
+.home-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.home-emblem{width:64px;height:64px;filter:drop-shadow(0 6px 20px rgba(196,164,107,.22))}
+.home-kicker{font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--acc);font-weight:700;margin:2px 0 0}
+.home-title{margin:0;font-size:clamp(26px,3.2vw,36px);font-weight:700;color:var(--ink);letter-spacing:-.015em}
+.home-sub{margin:0;font-size:14.5px;color:var(--ink-sec);max-width:560px}
+.home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:12px;padding:24px 22px;background:linear-gradient(180deg,#201d18 0%,#181612 100%);border:1px solid var(--line-strong);border-radius:14px;cursor:pointer;white-space:normal;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease,background .16s ease;min-height:212px}
+.home-card:hover{transform:translateY(-3px);border-color:var(--acc);background:linear-gradient(180deg,#26221c 0%,#1c1914 100%);box-shadow:0 16px 36px rgba(0,0,0,.46)}
+.home-card-ico{width:46px;height:46px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(196,164,107,.13);border:1px solid rgba(196,164,107,.35);color:var(--acc-hover)}
+.home-card-ico .ico{width:22px;height:22px}
+.home-card h2{margin:0;font-size:18px;font-weight:700;color:var(--ink)}
+.home-card p{margin:0;font-size:13.2px;line-height:1.5;color:var(--ink-sec);font-weight:400;flex:1}
+.home-card-foot{display:flex;align-items:center;justify-content:space-between;width:100%;padding-top:10px;border-top:1px solid var(--line);font-size:12px;gap:8px}
+.home-card-note{color:var(--mut);font-weight:600}
+.home-card-note.ok{color:#86efac}
+.home-card-cta{color:var(--acc-hover);font-weight:700;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
+
+/* Dedicated AI Teaching Preparation & Lecture Library Workspaces */
+.ws-container{max-width:960px;width:100%;margin:0 auto;padding:24px 22px 40px;display:flex;flex-direction:column;gap:16px}
+.ws-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.ws-page-head h1{margin:0;font-size:22px;color:var(--ink);font-weight:700}
+.ws-page-head p{margin:3px 0 0;font-size:13px;color:var(--ink-sec)}
+.ws-step-card{background:var(--panel);border:1px solid var(--line-strong);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.ws-step-card.ws-step-dim{opacity:.65}
+.ws-step-title{display:flex;align-items:center;gap:9px;font-size:14.5px;font-weight:700;color:var(--acc-hover)}
+.ws-step-num{width:24px;height:24px;border-radius:999px;background:var(--acc-subtle);border:1px solid var(--acc);color:var(--acc-hover);font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ws-dropzone{border:1.5px dashed var(--line-strong);border-radius:10px;padding:14px 16px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;transition:border-color .15s,background .15s}
+.ws-dropzone.drag-over{border-color:var(--acc);background:rgba(196,164,107,.08)}
+.ws-prefs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
+.ws-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-sec)}
+.ws-field select,.ws-field textarea{width:100%;font-size:12.5px}
+.ws-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:48px 24px;border:1px dashed var(--line-strong);border-radius:12px;background:var(--panel);color:var(--ink-sec)}
+.ws-empty-state b{font-size:16px;color:var(--ink)}
+.ws-empty-state p{margin:0;max-width:440px;font-size:13px}
+.ws-prog-bar{height:7px;background:var(--elev);border-radius:999px;overflow:hidden;width:100%}
+.ws-prog-bar>div{height:100%;background:var(--acc);transition:width .25s ease}
+.ws-prog-bar>div.indeterminate{animation:wsIndet 1.2s ease-in-out infinite;width:42%}
+@keyframes wsIndet{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media(max-width:900px){
+  .home-grid{grid-template-columns:1fr;max-width:480px}
+  .home-card{min-height:auto}
+  .ws-hdr{padding:8px 12px;flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -502,6 +595,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
  <symbol id="i-sigma" viewBox="0 0 24 24"><path d="M18 5H6l6 7-6 7h12"/></symbol>
  <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="15" width="6" height="5" rx="1"/><path d="M9 6.5h4a2 2 0 0 1 2 2v9"/></symbol>
  <symbol id="i-caret" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></symbol>
+ <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
 </svg>
 
 <div id="acharyaIntro" role="region" aria-label="Welcome to ACHARYA">
@@ -628,7 +723,208 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 })();
 </script>
 
+<!-- Dedicated Application Home Page (Shown immediately after ACHARYA intro + password gate) -->
+<section id="appHomeView" class="app-view" aria-label="ACHARYA Home">
+ <div class="ws-hdr">
+  <div class="logo"><img src="/assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src=(document.getElementById('pwLogoImg')?.src||'https://garrf.in/images/logo.jpeg')"></div>
+  <div class="hdr-txt">
+   <div class="hdr-org">Gopalkrishna Advanced Rural Research Foundation, India <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/></svg> / Singapore <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.2" fill="#fff"/><circle cx="8.3" cy="5" r="3" fill="#EF3340"/><g fill="#fff"><circle cx="11" cy="3" r=".7"/><circle cx="13.2" cy="4.8" r=".7"/><circle cx="12.4" cy="7.2" r=".7"/><circle cx="9.6" cy="7.2" r=".7"/></g></svg></div>
+   <div class="hdr-course">Anna GARRF AI · ACHARYA</div>
+   <div class="hdr-sub">(Dr. APJ Abdul Kalam Research Zero Funding Initiative) · <a href="https://garrf.in" target="_blank" rel="noopener">garrf.in</a></div>
+  </div>
+  <div class="sp"></div>
+  <div class="ws-hdr-actions">
+   <span id="homeAiStatus" class="ws-ai-pill idle">AI Not Configured</span>
+   <button id="homeConfigureAiBtn" type="button" class="pri" title="Configure Anna GARRF AI (local) or Online API"><svg class="ico"><use href="#i-settings"/></svg> Configure AI</button>
+   <button type="button" class="icon-only" onclick="lockApp()" title="Lock session" aria-label="Lock screen"><svg class="ico"><use href="#i-lock"/></svg></button>
+  </div>
+ </div>
+ <div class="home-stage">
+  <div class="home-brand">
+   <svg class="home-emblem" viewBox="0 0 112 112" fill="none" aria-hidden="true">
+    <circle cx="56" cy="56" r="49" stroke="#C4A46B" stroke-opacity="0.28" stroke-width="1"/>
+    <line x1="56" y1="53" x2="56" y2="91" stroke="#C4A46B" stroke-width="2" stroke-linecap="round"/>
+    <path d="M56 59 C45 54, 30 53, 18 57 L18 85 C30 81, 45 82, 56 89" stroke="#E8D3A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 59 C67 54, 82 53, 94 57 L94 85 C82 81, 67 82, 56 89" stroke="#E8D3A5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M56 15 C61.5 23.5, 66 30, 64 38 C62.5 43.2, 59.2 46.2, 56 46.5 C52.8 46.2, 49.5 43.2, 48 38 C46 30, 50.5 23.5, 56 15 Z" fill="rgba(196,164,107,0.22)" stroke="#E8D3A5" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M56 26 C58.4 30.2, 59.6 33.8, 58.6 37.5 C58 39.8, 57 41, 56 41.2 C55 41, 54 39.8, 53.4 37.5 C52.4 33.8, 53.6 30.2, 56 26 Z" fill="#F1E9DB" fill-opacity="0.88"/>
+   </svg>
+   <div class="home-kicker">ACHARYA · The Intelligence of Teaching</div>
+   <h1 class="home-title">Welcome to Anna GARRF AI</h1>
+   <p class="home-sub">Select a workspace to begin reading documents, preparing professor-led lectures, or replaying saved lessons.</p>
+  </div>
+  <div class="home-grid">
+   <button id="homeCardReader" type="button" class="home-card">
+    <span class="home-card-ico"><svg class="ico"><use href="#i-book"/></svg></span>
+    <h2>Document Reader</h2>
+    <p>Open a PDF or supported document and read it continuously with bookmarks, OCR, snipping, and voice assistance.</p>
+    <div class="home-card-foot">
+     <span class="home-card-note ok">No AI required</span>
+     <span class="home-card-cta">Open Reader <svg class="ico"><use href="#i-next"/></svg></span>
+    </div>
+   </button>
+   <button id="homeCardTeaching" type="button" class="home-card">
+    <span class="home-card-ico"><svg class="ico"><use href="#i-grad"/></svg></span>
+    <h2>AI Teaching</h2>
+    <p>Transform uploaded PDFs or original PowerPoint presentations into interactive professor-led blackboard lectures.</p>
+    <div class="home-card-foot">
+     <span id="homeTeachStatus" class="home-card-note">Requires AI setup</span>
+     <span class="home-card-cta">Prepare Lecture <svg class="ico"><use href="#i-next"/></svg></span>
+    </div>
+   </button>
+   <button id="homeCardLibrary" type="button" class="home-card">
+    <span class="home-card-ico"><svg class="ico"><use href="#i-library"/></svg></span>
+    <h2>Lecture Library</h2>
+    <p>Browse, resume, rename, export, and replay your previously prepared lectures without regenerating.</p>
+    <div class="home-card-foot">
+     <span id="homeLibCount" class="home-card-note">Browse saved lectures</span>
+     <span class="home-card-cta">Open Library <svg class="ico"><use href="#i-next"/></svg></span>
+    </div>
+   </button>
+  </div>
+ </div>
+</section>
+
+<!-- Dedicated AI Teaching Preparation Workspace -->
+<section id="appTeachingView" class="app-view" aria-label="AI Teaching Workspace">
+ <div class="ws-hdr">
+  <button id="teachHomeBtn" type="button" title="Return to Home"><svg class="ico"><use href="#i-home"/></svg> Home</button>
+  <div class="logo"><img src="/assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src=(document.getElementById('pwLogoImg')?.src||'https://garrf.in/images/logo.jpeg')"></div>
+  <div class="hdr-txt">
+   <div class="hdr-course">AI Teaching Studio</div>
+   <div class="hdr-sub">Anna GARRF AI · Prepare &amp; launch professor-led lectures</div>
+  </div>
+  <div class="sp"></div>
+  <div class="ws-hdr-actions">
+   <span id="teachAiPill" class="ws-ai-pill idle">AI Not Configured</span>
+   <button id="teachOpenLibBtn" type="button"><svg class="ico"><use href="#i-library"/></svg> Library</button>
+   <button type="button" class="icon-only" onclick="lockApp()" title="Lock session" aria-label="Lock screen"><svg class="ico"><use href="#i-lock"/></svg></button>
+  </div>
+ </div>
+ <div class="ws-container">
+  <div class="ws-page-head">
+   <div>
+    <h1>Prepare an Intelligent Lecture</h1>
+    <p>Configure AI, attach your PDF or original PowerPoint, review preferences, and launch the live blackboard classroom.</p>
+   </div>
+  </div>
+
+  <!-- Stage 1: AI Readiness -->
+  <div class="ws-step-card">
+   <div class="ws-step-title"><span class="ws-step-num">1</span> AI Execution Mode &amp; Readiness</div>
+   <div class="row" style="justify-content:space-between;gap:12px">
+    <div id="teachAiStatusBox" class="row" style="gap:8px;font-size:13px;color:var(--ink)"><span class="ws-ai-dot idle"></span><span>Checking AI readiness…</span></div>
+    <button id="teachCfgAiBtn" type="button" class="pri"><svg class="ico"><use href="#i-settings"/></svg> Configure AI</button>
+   </div>
+  </div>
+
+  <!-- Stage 2: Learning Material -->
+  <div class="ws-step-card">
+   <div class="ws-step-title"><span class="ws-step-num">2</span> Upload or Select Learning Material</div>
+   <div id="teachDropZone" class="ws-dropzone">
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+     <button id="teachUploadPdfBtn" type="button" class="pri"><svg class="ico"><use href="#i-upload"/></svg> Upload PDF / Word</button>
+     <button id="teachUploadPptxBtn" type="button"><svg class="ico"><use href="#i-presentation"/></svg> Upload Original PPTX</button>
+     <select id="teachDocSelect" style="min-width:210px;max-width:320px"><option value="">No material uploaded yet</option></select>
+    </div>
+    <span class="note">Or drag &amp; drop a PDF / PPTX / DOCX here</span>
+   </div>
+   <div id="teachDocBanner" class="ng-step-box"><span class="note">Upload a PDF, PowerPoint (.pptx), or Word (.docx) file to prepare a lecture.</span></div>
+  </div>
+
+  <!-- Stage 3: Teaching Preferences -->
+  <div id="teachPrefsCard" class="ws-step-card ws-step-dim">
+   <div class="ws-step-title"><span class="ws-step-num">3</span> Teaching Preferences &amp; Instructions</div>
+   <div class="ws-prefs-grid">
+    <label class="ws-field">Academic Level
+     <select id="teachLevelSel"><option value="ug" selected>Undergraduate (UG)</option><option value="pg">Postgraduate / Research (PG)</option></select>
+    </label>
+    <label class="ws-field">Teaching Approach
+     <select id="teachStyleSel"><option value="indian" selected>Indian Classroom (Warm)</option><option value="international">International Academic</option></select>
+    </label>
+    <label class="ws-field">Explanation Depth
+     <select id="teachDepthSel"><option value="standard" selected>Standard Balanced</option><option value="concise">Concise Overview</option><option value="detailed">Deep Technical</option></select>
+    </label>
+    <label class="ws-field">Preparation Strategy
+     <select id="teachStrategySel"><option value="fully_prepared" selected>Fully Prepared</option><option value="balanced">Balanced</option><option value="quick_start">Quick Start</option></select>
+    </label>
+    <label class="ws-field">Slide Theme (for PDF-to-PPT)
+     <select id="teachThemeSel"><option value="garrf_institutional" selected>GARRF Institutional</option><option value="modern_academic">Modern Academic</option><option value="engineering_technical">Engineering Technical</option><option value="dark_classroom">Dark Classroom</option><option value="minimal_professional">Minimal Professional</option></select>
+    </label>
+   </div>
+   <label class="ws-field">Optional Lecturer Instructions
+    <textarea id="teachCustomInstr" rows="2" maxlength="2000" placeholder="e.g. Simplify difficult terms, derive equations step by step, connect examples to Indian engineering applications…"></textarea>
+   </label>
+   <div class="row" style="justify-content:flex-start">
+    <button id="teachVoiceBtn" type="button"><svg class="ico"><use href="#i-volume"/></svg> Voice Preferences</button>
+   </div>
+  </div>
+
+  <!-- Stage 4: Prepare & Start Teaching -->
+  <div class="ws-step-card">
+   <div class="ws-step-title"><span class="ws-step-num">4</span> Prepare &amp; Launch Classroom</div>
+   <div id="teachPrepWrap" style="display:none;flex-direction:column;gap:8px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px">
+    <div class="row" style="justify-content:space-between;gap:8px">
+     <span id="teachPrepStage" style="color:var(--acc-hover);font-weight:600;font-size:12.5px">Preparing lecture…</span>
+     <span id="teachPrepMeta" class="note"></span>
+    </div>
+    <div class="ws-prog-bar"><div id="teachPrepFill"></div></div>
+    <div class="row" style="justify-content:flex-end;gap:8px">
+     <button id="teachRetryBtn" type="button" class="pri" style="display:none"><svg class="ico"><use href="#i-repeat"/></svg> Retry</button>
+     <button id="teachCancelBtn" type="button" class="warn"><svg class="ico"><use href="#i-stop"/></svg> Cancel</button>
+    </div>
+   </div>
+   <div id="teachReadyBox" style="display:none;padding:10px 12px;background:rgba(30,77,59,.28);border:1px solid #2e8b57;border-radius:8px"></div>
+   <div class="row" style="gap:10px;flex-wrap:wrap">
+    <button id="teachPrepareBtn" type="button" disabled><svg class="ico"><use href="#i-flask"/></svg> Prepare Lecture</button>
+    <button id="teachStartBtn" type="button" class="pri" disabled><svg class="ico"><use href="#i-play"/></svg> Start Teaching</button>
+    <span class="sp"></span>
+    <button id="teachExportPptxBtn" type="button" disabled><svg class="ico"><use href="#i-chart"/></svg> Export .pptx</button>
+    <button id="teachStudioBtn" type="button" disabled><svg class="ico"><use href="#i-film"/></svg> Slide Studio</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- Dedicated Persistent Lecture Library Workspace -->
+<section id="appLibraryView" class="app-view" aria-label="Lecture Library Workspace">
+ <div class="ws-hdr">
+  <button id="libHomeBtn" type="button" title="Return to Home"><svg class="ico"><use href="#i-home"/></svg> Home</button>
+  <div class="logo"><img src="/assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src=(document.getElementById('pwLogoImg')?.src||'https://garrf.in/images/logo.jpeg')"></div>
+  <div class="hdr-txt">
+   <div class="hdr-course">Lecture Library</div>
+   <div class="hdr-sub">Anna GARRF AI · Saved reusable lectures &amp; course backups</div>
+  </div>
+  <div class="sp"></div>
+  <div class="ws-hdr-actions">
+   <span id="libAiPill" class="ws-ai-pill idle">AI Not Configured</span>
+   <button id="libPrepareNewBtn" type="button" class="pri"><svg class="ico"><use href="#i-grad"/></svg> Prepare Lecture</button>
+   <button id="libConfigureAiBtn" type="button"><svg class="ico"><use href="#i-settings"/></svg> Configure AI</button>
+   <button type="button" class="icon-only" onclick="lockApp()" title="Lock session" aria-label="Lock screen"><svg class="ico"><use href="#i-lock"/></svg></button>
+  </div>
+ </div>
+ <div class="ws-container">
+  <div class="ws-page-head">
+   <div>
+    <h1>My Saved Lectures</h1>
+    <p id="ngLibPersistenceNote">Loading saved lecture storage status…</p>
+   </div>
+   <div class="row" style="gap:6px">
+    <button id="libSaveModuleBtn" type="button" title="Export a portable .garrfmodule backup archive (API keys excluded)"><svg class="ico"><use href="#i-save"/></svg> Save Module</button>
+    <button id="libRestoreModuleBtn" type="button" title="Restore a .garrfmodule backup archive"><svg class="ico"><use href="#i-archive"/></svg> Restore Module</button>
+   </div>
+  </div>
+  <div class="row" style="gap:8px">
+   <input id="ngLibSearch" type="text" placeholder="Search saved lectures by title or filename…" style="flex:1;min-width:200px">
+   <button type="button" id="ngLibRefreshBtn"><svg class="ico"><use href="#i-repeat"/></svg> Refresh</button>
+   <button type="button" id="ngLibImportBtn"><svg class="ico"><use href="#i-upload"/></svg> Import</button>
+  </div>
+  <div id="ngLibList" style="display:flex;flex-direction:column;gap:10px"></div>
+ </div>
+</section>
+
 <header>
+ <button id="hdrHomeBtn" type="button" title="Return to ACHARYA Home" style="flex:none"><svg class="ico"><use href="#i-home"/></svg> Home</button>
  <div class="logo"><img src="/assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src=(document.getElementById('pwLogoImg')?.src||'https://garrf.in/images/logo.jpeg')"></div>
  <div class="hdr-txt">
   <div class="hdr-org">Gopalkrishna Advanced Rural Research Foundation, India <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/></svg> / Singapore <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.2" fill="#fff"/><circle cx="8.3" cy="5" r="3" fill="#EF3340"/><g fill="#fff"><circle cx="11" cy="3" r=".7"/><circle cx="13.2" cy="4.8" r=".7"/><circle cx="12.4" cy="7.2" r=".7"/><circle cx="9.6" cy="7.2" r=".7"/></g></svg></div>
@@ -655,9 +951,9 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <input id="teacherFilesInput" type="file" multiple accept="image/*" hidden>
   <input id="restoreModuleFile" type="file" accept=".garrfmodule,.zip,application/zip" hidden>
 
-  <button id="ngLibraryBtn" type="button" title="Open saved reusable Lecture Library (replays without AI regeneration)"><svg class="ico"><use href="#i-library"/></svg> Library</button>
-  <button id="ngReadPdfBtn" disabled title="Document Reader Workflow: read uploaded PDF, Word, or notes in browser with voice &amp; reading pointer (no AI key required)"><svg class="ico"><use href="#i-book"/></svg> Read</button><span class="info-dot" tabindex="0" data-tip="<b>Document Reader (No AI Required)</b><br>Reads your uploaded PDF, Word, or notes aloud using browser voice with a reading pointer and page highlights.">i</span>
-  <button id="ngEnableAiHint" type="button" class="warn" title="Configure &amp; verify Online API or Anna GARRF AI to unlock AI Lesson Generation, Live Class &amp; .pptx Export"><svg class="ico"><use href="#i-lock"/></svg> Enable AI Teaching</button>
+  <button id="ngLibraryBtn" class="only-teaching" type="button" title="Open saved reusable Lecture Library (replays without AI regeneration)"><svg class="ico"><use href="#i-library"/></svg> Library</button>
+  <button id="ngReadPdfBtn" disabled title="Document Reader Workflow: read uploaded PDF, Word, or notes in browser with voice &amp; reading pointer (no AI key required)"><svg class="ico"><use href="#i-book"/></svg> Read</button><span class="info-dot only-teaching" tabindex="0" data-tip="<b>Document Reader (No AI Required)</b><br>Reads your uploaded PDF, Word, or notes aloud using browser voice with a reading pointer and page highlights.">i</span>
+  <button id="ngEnableAiHint" class="only-teaching warn" type="button" title="Configure &amp; verify Online API or Anna GARRF AI to unlock AI Lesson Generation, Live Class &amp; .pptx Export"><svg class="ico"><use href="#i-lock"/></svg> Enable AI Teaching</button>
 
   <span id="ngAiTeachGroup" style="display:none;align-items:center;gap:5px;flex-wrap:nowrap">
    <select id="ngLevelSelect" disabled title="Teaching depth level for AI Teaching (UG = Undergraduate intuition, PG = Postgraduate rigor)" style="min-height:27px;padding:3px 7px;font-size:12px">
@@ -676,7 +972,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
    </div>
   </span>
 
-  <div class="hdr-menu-wrap">
+  <div class="hdr-menu-wrap only-teaching">
    <button type="button" class="hdr-menu-btn" data-menu="menuPresentation" title="Editable PowerPoint export, Slide Studio editor, and Video/HTML export"><svg class="ico"><use href="#i-presentation"/></svg> Slides <svg class="ico" style="width:12px;height:12px"><use href="#i-caret"/></svg></button>
    <div id="menuPresentation" class="hdr-dropdown">
     <button id="ngExportPptxBtn" type="button" disabled title="Generate and download editable PowerPoint (.pptx)"><svg class="ico"><use href="#i-chart"/></svg> Download .pptx</button>
@@ -735,6 +1031,8 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
    <button id="zOut" class="icon-only" title="Zoom out" aria-label="Zoom out"><svg class="ico"><use href="#i-minus"/></svg></button><span id="zVal" style="font-size:11px;min-width:30px;text-align:center">100%</span><button id="zIn" class="icon-only" title="Zoom in" aria-label="Zoom in"><svg class="ico"><use href="#i-plus"/></svg></button>
    <button id="bookmarkPageBtn" class="icon-only" title="Save this page as a course bookmark" aria-label="Bookmark page"><svg class="ico"><use href="#i-bookmark"/></svg></button><select id="bookmarkSelect" title="Open a saved bookmark" style="max-width:96px;padding:2px 4px;min-height:25px;font-size:11px"><option value="">Marks</option></select>
    <button id="btnSnipPage" class="warn" style="display:none;min-height:25px;padding:2px 6px;font-size:11px" title="Drag a box on the document to crop a figure, table, or equation into Slide Studio"><svg class="ico"><use href="#i-scissors"/></svg> Snip</button><button id="btnEnhance" style="display:none;min-height:25px;padding:2px 6px;font-size:11px" title="Enhance contrast on handwritten notes photos"><svg class="ico"><use href="#i-wand"/></svg> Ink</button>
+   <span class="sp"></span>
+   <button id="readerAssistBtn" type="button" aria-pressed="false" title="Show or hide optional side-by-side Reading Board &amp; Ask AI panel" style="min-height:25px;padding:2px 7px;font-size:11px"><svg class="ico"><use href="#i-layers"/></svg> Assist</button>
   </div>
   <div id="secStrip"><div id="nav"><span class="note">Sections, Figures &amp; Tables appear here after upload.</span></div></div>
   <div id="scroll">
@@ -753,26 +1051,11 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
   <div id="preStage">
    <div id="board">
      <div class="row" style="justify-content:flex-end;margin-bottom:4px"><button id="preCorrectionBtn" class="pri" style="min-height:24px;padding:2px 8px;font-size:11.5px"><svg class="ico"><use href="#i-edit"/></svg> Corrections</button></div>
-     <div id="bTitle">ACHARYA · Start Here</div>
+     <div id="bTitle">Reading Assistant</div>
      <div id="bStep">
-      <div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px">
-       <div style="color:#fde68a;font-size:15px;font-weight:700;margin-bottom:4px">Welcome to Anna GARRF AI Classroom</div>
-       <div style="font-size:12px;color:#e5dfd2;margin-bottom:8px">Choose how you would like to begin:</div>
-       <div class="ng-welcome-grid">
-        <button type="button" class="ng-welcome-card" onclick="$('file').click()">
-         <b><svg class="ico ico-gold"><use href="#i-book"/></svg> Read a Document</b>
-         <span>Open a PDF, Word, or notes image for continuous scrolling &amp; voice reading. <em>No AI needed.</em></span>
-        </button>
-        <button type="button" class="ng-welcome-card" onclick="if(window.AnnaNextGenBridge?.isAiReady?.()){$('presentationFiles').click()}else{$('ngEnableAiHint')?.click()}">
-         <b><svg class="ico ico-gold"><use href="#i-grad"/></svg> Prepare a Lecture</b>
-         <span>Configure AI, then teach your original PPTX or generate a structured lesson from PDF.</span>
-        </button>
-        <button type="button" class="ng-welcome-card" onclick="$('ngLibraryBtn')?.click()">
-         <b><svg class="ico ico-gold"><use href="#i-library"/></svg> My Lecture Library</b>
-         <span>Replay previously prepared lectures directly without regenerating.</span>
-        </button>
-       </div>
-       <p style="font-size:11.5px;color:#d6cbb8;margin:4px 0 0">Tip: Drag &amp; drop a PDF or PowerPoint (.pptx) onto the left panel anytime. Left shows your presentation; right shows progressive chalkboard teaching.</p>
+      <div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px;color:#e5dfd2">
+       <p style="margin:0 0 8px">Upload or open a document on the left to view step-by-step reading notes, summaries, and extracted highlights here.</p>
+       <p style="margin:0;font-size:12px;color:#d6cbb8">Use <b>Home</b> to switch to AI Teaching or your Lecture Library anytime.</p>
       </div>
      </div>
     </div>
@@ -878,6 +1161,7 @@ dialog{background:var(--surface-dialog);color:var(--ink);border:1px solid var(--
 <!-- PART 4 OF 10 -->
 <div id="ocOverlay" class="ov"><div class="ov-box">
  <div id="ocTop">
+  <button id="ocHomeBtn" type="button" title="Pause lecture and return to ACHARYA Home" style="flex:none"><svg class="ico"><use href="#i-home"/></svg> Home</button>
   <div id="ocProf" style="display:flex;align-items:center;gap:5px;flex:none"><svg width="20" height="20" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16" fill="#201E1A" stroke="#C4A46B" stroke-width="2"/><circle cx="18" cy="13" r="5" fill="#E8D3A5"/><path d="M9 28c2-6 16-6 18 0" stroke="#C4A46B" stroke-width="2" fill="none" stroke-linecap="round"/></svg><b id="ocFacultyName" style="color:var(--acc-hover);font-size:12px">Prof. Anna</b></div>
   <div style="flex:1 1 120px;min-width:100px;display:flex;align-items:baseline;gap:6px;overflow:hidden"><h2 id="ocPaperTitle" style="margin:0;font-size:13px;color:var(--acc-hover);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Classroom</h2><small id="ocPaperMeta" style="color:var(--mut);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small></div>
   <div class="row" style="gap:4px">
@@ -2693,7 +2977,7 @@ async function startBasicPdfReading(){
     openTarget({title:S.doc.title||'Document Reading',page:S.page||1,steps:[{text:'Ready to read this document.',say:'Ready to read this document.'}]});
   }
 }
-function resetUI(){stopSpeech();ocExit();stClose();destroyContinuousPdfStack();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;S.detectedDocType=null;S.pdfDocTypeOverride=null;updateDocTypeBadge();$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='ACHARYA · Start Here';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px"><div style="color:#fde68a;font-size:15px;font-weight:700;margin-bottom:4px">Welcome to Anna GARRF AI Classroom</div><div style="font-size:12px;color:#e5dfd2;margin-bottom:8px">Choose how you would like to begin:</div><div class="ng-welcome-grid"><button type="button" class="ng-welcome-card" onclick="$(\'file\').click()"><b>'+ic('book','ico-gold')+' Read a Document</b><span>Open a PDF, Word, or notes image for continuous scrolling &amp; voice reading. <em>No AI needed.</em></span></button><button type="button" class="ng-welcome-card" onclick="if(window.AnnaNextGenBridge?.isAiReady?.()){$(\'presentationFiles\').click()}else{$(\'ngEnableAiHint\')?.click()}"><b>'+ic('grad','ico-gold')+' Prepare a Lecture</b><span>Configure AI, then teach your original PPTX or generate a structured lesson from PDF.</span></button><button type="button" class="ng-welcome-card" onclick="$(\'ngLibraryBtn\')?.click()"><b>'+ic('library','ico-gold')+' My Lecture Library</b><span>Replay previously prepared lectures directly without regenerating.</span></button></div></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true});if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();}
+function resetUI(){stopSpeech();ocExit();stClose();destroyContinuousPdfStack();if(window.AnnaTeachingController){window.AnnaTeachingController.cancelAllAudio();window.AnnaTeachingController.lesson=null;window.AnnaTeachingController.setWorkflowState('idle')}S.pdf=null;S.doc=null;S.lesson=null;S.pptxSlideRenders={};S.pptxPages=0;S.detectedDocType=null;S.pdfDocTypeOverride=null;updateDocTypeBadge();$('wrap').style.display='none';if($('docView')){$('docView').style.display='none';$('docView').innerHTML=''}if($('nav'))$('nav').innerHTML='<span class="note">Sections, Figures &amp; Tables appear here after upload.</span>';$('empty').style.display='block';$('title').value='';$('hdrCourse').textContent='Evidence-Audited Intelligent Classroom Studio';setStatus('No document');if($('ngRagStatus'))$('ngRagStatus').textContent='';if($('bTitle'))$('bTitle').textContent='Reading Assistant';if($('bStep'))$('bStep').innerHTML='<div class="sbody" style="font-family:Inter,system-ui,sans-serif;font-size:13px;color:#e5dfd2"><p style="margin:0 0 8px">Upload or open a document on the left to view step-by-step reading notes, summaries, and extracted highlights here.</p><p style="margin:0;font-size:12px;color:#d6cbb8">Use <b>Home</b> to switch to AI Teaching or your Lecture Library anytime.</p></div>';if($('q'))$('q').placeholder='Upload a document first to ask grounded questions…';['btnUG','btnPG','btnStudio','btnExport','btnFigs','btnTabs','ngReadPdfBtn','ngPrepareBtn','ngLevelSelect','ngStartTeachingBtn','ngExportPptxBtn','ngExportPptxDlgBtn','qGo','bMic'].forEach(id=>{if($(id))$(id).disabled=true});if(typeof window.ngSyncWorkflowAvailability==='function')window.ngSyncWorkflowAvailability();}
 
 // ============================================================
 // BEST ONLINE AI MODELS + NON-VERBATIM ENRICHMENT ENGINE
@@ -4098,7 +4382,7 @@ if($('ngPreVideoFsBtn'))$('ngPreVideoFsBtn').onclick=async()=>{
   ocEnterVideoMode();startClassTimer();triggerTeacherEntrance();await ocRenderSlide();ocSpeak();
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){const ov=$('ocOverlay');if(ov.classList.contains('video-mode')){ov.classList.remove('video-mode','hud-visible');if($('ocVideoFsBtn'))$('ocVideoFsBtn').innerHTML=ic('tv')+' Video';}if(ov.classList.contains('max')){ov.classList.remove('max');$('ocMaxBtn').innerHTML=ic('max');setTimeout(()=>{if(OC.showSrc)ocRenderPage(OC.page)},120)}}});
-$('ocSourceBtn').onclick=()=>{OC.showSrc=!OC.showSrc;$('ocMain').classList.toggle('no-src',!OC.showSrc);$('ocSourceBtn').innerHTML=ic('file')+' '+(OC.showSrc?'Hide Source':'Source');if(OC.showSrc)setTimeout(()=>ocRenderPage(OC.page),60)};
+$('ocSourceBtn').onclick=()=>{OC.showSrc=!OC.showSrc;$('ocMain').classList.toggle('no-src',!OC.showSrc);$('ocSourceBtn').innerHTML=ic('file')+' '+(OC.showSrc?'Hide Source':'Source');if(OC.showSrc)setTimeout(()=>ocRenderPage(OC.page),60);const ctrl=window.AnnaTeachingController;if(ctrl&&ctrl.hasActiveLesson()&&ctrl.lesson?.workflow==='pptx_teaching'){ctrl.renderCurrentSlide();}else{setTimeout(()=>window.PointerEngine?.reposition?.(),90);}};
 $('ocToolsBtn').onclick=e=>{e.stopPropagation();$('ocToolsDrop').classList.toggle('on')};
 document.addEventListener('click',e=>{if(!e.target.closest('.oc-tools-wrap'))$('ocToolsDrop').classList.remove('on')});
 $('ocReEnrichBtn').onclick=async()=>{
@@ -4692,26 +4976,10 @@ document.getElementById('restoreModuleFile')?.addEventListener('change',e=>{
 })();
 
 </script>
-<dialog id="ngLibraryDlg" style="max-width:780px;width:96vw;max-height:92vh;overflow:auto">
- <div style="padding:14px">
-  <div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap;gap:10px;margin-bottom:8px">
-   <div style="flex:1;min-width:0">
-    <h3 style="margin:0;color:#E8D3A5"><svg class="ico ico-gold"><use href="#i-library"/></svg> Persistent Lecture Library</h3>
-    <div id="ngLibPersistenceNote" class="note" style="margin-top:2px"></div>
-   </div>
-   <button type="button" onclick="$('ngLibraryDlg').close()" style="flex:none" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
-  </div>
-  <div class="row" style="margin-bottom:10px;gap:8px">
-   <input id="ngLibSearch" type="text" placeholder="Search saved lectures by title or filename…" style="flex:1">
-   <button type="button" id="ngLibRefreshBtn"><svg class="ico"><use href="#i-repeat"/></svg> Refresh</button>
-   <button type="button" id="ngLibImportBtn"><svg class="ico"><use href="#i-archive"/></svg> Import Module</button>
-  </div>
-  <div id="ngLibList" style="display:flex;flex-direction:column;gap:8px;max-height:56vh;overflow:auto"></div>
- </div>
-</dialog>
 <script src="js/pointer-engine.js"></script>
 <script src="js/teaching-controller.js"></script>
 <script src="js/lecture-library.js"></script>
 <script src="js/nextgen-bridge.js"></script>
+<script src="js/app-nav.js"></script>
 </body>
 </html>
