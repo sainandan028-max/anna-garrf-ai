@@ -1,7 +1,9 @@
 """Milestone 5: Academic speech verbalizer, narration segmenter, and playback state store."""
 from __future__ import annotations
 
+from collections import OrderedDict
 from enum import Enum
+import hashlib
 import importlib.util
 import re
 from threading import Lock
@@ -37,10 +39,6 @@ class PreparedSegment(BaseModel):
     estimated_duration_ms: int
     pause_ms: int = 250
     target_element_id: Optional[str] = None
-    target_kind: Optional[str] = None
-    surface: Literal["board", "slide", "none"] = "board"
-    blackboard_note: str = ""
-    board_reveal: str = "note"
     bbox: Optional[BoundingBox] = None
     action_type: Literal["speak", "point", "highlight", "pose", "reveal", "pause", "question", "transition"] = "speak"
     pose: AvatarPose = "explain"
@@ -52,7 +50,6 @@ class PreparedSlideNarration(BaseModel):
     slide_number: int
     title: str
     spoken_full_text: str
-    estimated_total_ms: int = 0
     segments: list[PreparedSegment] = Field(default_factory=list)
 
 
@@ -236,9 +233,49 @@ def _pose_to_gesture(pose: AvatarPose) -> str:
     return "teach"
 
 
+def _narration_cache_key(slide: TeachingSlide, speed: float) -> str:
+    raw = f"{slide.slide_id}|{round(speed, 2)}|{slide.teacher_narration}|{slide.speaker_notes}|{len(slide.narration_segments)}"
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
+
+
+class _BoundedNarrationCache:
+    """Thread-safe LRU cache avoiding redundant math-verbalization and segmentation work."""
+
+    def __init__(self, max_entries: int = 256) -> None:
+        self._lock = Lock()
+        self._max = max_entries
+        self._items: OrderedDict[str, PreparedSlideNarration] = OrderedDict()
+
+    def get(self, key: str) -> Optional[PreparedSlideNarration]:
+        with self._lock:
+            item = self._items.get(key)
+            if item is None:
+                return None
+            self._items.move_to_end(key)
+            return item.model_copy(deep=True)
+
+    def put(self, key: str, value: PreparedSlideNarration) -> None:
+        with self._lock:
+            self._items[key] = value.model_copy(deep=True)
+            self._items.move_to_end(key)
+            while len(self._items) > self._max:
+                self._items.popitem(last=False)
+
+    def size(self) -> int:
+        with self._lock:
+            return len(self._items)
+
+
+narration_cache = _BoundedNarrationCache()
+
+
 def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> PreparedSlideNarration:
-    """Build synchronized spoken segments with pointer targets and Prof. Anna poses."""
+    """Build synchronized spoken segments with pointer targets and Prof. Anna poses (cached)."""
     speed = max(0.5, min(2.0, float(speed or 1.0)))
+    ckey = _narration_cache_key(slide, speed)
+    cached = narration_cache.get(ckey)
+    if cached is not None:
+        return cached
     raw_full = (slide.teacher_narration or slide.speaker_notes or "").strip()
     if not raw_full:
         bits = [slide.title]
@@ -277,20 +314,16 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
         dur_ms = int(max(1400, (word_count / 2.45) * 1000 / speed))
 
         linked_action = slide.teaching_actions[idx] if idx < len(slide.teaching_actions) else None
-        raw_surface = (seg_obj.surface if seg_obj and seg_obj.surface else "board")
-        raw_tkind = (seg_obj.target_kind if seg_obj else None)
-        if raw_tkind == "none" or raw_surface == "none":
-            target_id = None
-            raw_surface = "none"
+        if seg_obj is not None:
+            target_id = seg_obj.target_element_id
+        elif linked_action is not None:
+            target_id = linked_action.target_element_id
         else:
-            target_id = (
-                (seg_obj.target_element_id if seg_obj else None)
-                or (linked_action.target_element_id if linked_action else None)
-                or fallback_targets[min(idx, len(fallback_targets) - 1)]
-            )
+            from .lesson_planner import _match_semantic_target
+            target_id, _ = _match_semantic_target(raw_text, slide.visual_elements, slide.pointer_targets)
         pt = pointer_by_id.get(target_id) if target_id else None
         ve = visual_by_id.get(target_id) if target_id else None
-        bbox = (pt.bbox if pt else None) or (ve.bbox if ve else None)
+        bbox = (seg_obj.bbox if seg_obj else None) or (pt.bbox if pt else None) or (ve.bbox if ve else None)
 
         pose: AvatarPose = (
             seg_obj.pose
@@ -313,10 +346,6 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
                 estimated_duration_ms=dur_ms,
                 pause_ms=pause_ms,
                 target_element_id=target_id,
-                target_kind=raw_tkind,
-                surface=raw_surface,
-                blackboard_note=(seg_obj.blackboard_note if seg_obj else ""),
-                board_reveal=(seg_obj.board_reveal if seg_obj else "note"),
                 bbox=bbox,
                 action_type=action_type,
                 pose=pose,
@@ -324,15 +353,15 @@ def prepare_slide_narration(slide: TeachingSlide, speed: float = 1.0) -> Prepare
             )
         )
 
-    total_est_ms = sum(s.estimated_duration_ms + s.pause_ms for s in prepared)
-    return PreparedSlideNarration(
+    result = PreparedSlideNarration(
         slide_id=slide.slide_id,
         slide_number=slide.slide_number,
         title=slide.title,
         spoken_full_text=verbalize_math_text(raw_full),
-        estimated_total_ms=total_est_ms,
         segments=prepared,
     )
+    narration_cache.put(ckey, result)
+    return result
 
 
 def prepare_lesson_narration(
@@ -351,6 +380,11 @@ def get_server_tts_capabilities() -> dict:
         "server_neural_tts_available": kokoro_py,
         "browser_engines": ["kokoro_82m_wasm", "web_speech_synthesis"],
         "recommended_client_engine": "kokoro_82m_wasm",
+        "narration_cache_entries": narration_cache.size(),
+        "audio_preparation_note": (
+            "Prepared narration segments include timing, verbalized math, pointer targets, and poses; "
+            "actual waveform audio is synthesized/prefetched in-browser (Kokoro WASM) or spoken live via Web Speech."
+        ),
     }
 
 

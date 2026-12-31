@@ -183,7 +183,7 @@ class AnthropicProvider(AIProvider):
         self._require_vision_if_images_present(messages)
 
         system_prompt = "\n\n".join(m.content for m in messages if m.role == "system")
-        formatted = []
+        formatted: list[dict[str, Any]] = []
         for m in messages:
             if m.role == "system":
                 continue

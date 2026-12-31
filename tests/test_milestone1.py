@@ -38,8 +38,10 @@ def test_garrf_anna_9b_readiness_and_no_auto_download():
     assert r.status_code == 200
     data = r.json()
     assert data["product_name"] == "Anna GARRF AI"
-    assert data["model_profile"] == "Anna GARRF 9B"
-    assert data["base_model_id"] == "Qwen/Qwen3.5-9B"
+    assert data["model_profile"].startswith("Anna GARRF")
+    assert data["base_model_id"].startswith("Qwen/Qwen3.5")
+    assert "recommended_profile_id" in data
+    assert isinstance(data.get("profiles"), list) and len(data["profiles"]) >= 5
     assert data["anna_assets_available"] is True
     assert data["pdfplumber_available"] is True
     assert data["python_pptx_available"] is True

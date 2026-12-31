@@ -1,16 +1,16 @@
 """Application settings, hardware-aware model profiles, and capability inference."""
 
 import ipaddress
+import os
 from pathlib import Path
 from urllib.parse import urlparse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-NEXTGEN_DIR = PROJECT_ROOT
-NANDU_DIR = PROJECT_ROOT
-FRONTEND_DIR = PROJECT_ROOT / "frontend"
-ASSETS_DIR = PROJECT_ROOT / "assets"
+NEXTGEN_DIR = Path(__file__).resolve().parent.parent
+NANDU_DIR = NEXTGEN_DIR.parent
+FRONTEND_DIR = NEXTGEN_DIR / "frontend"
+ASSETS_DIR = (NEXTGEN_DIR / "assets") if (NEXTGEN_DIR / "assets").exists() else (NANDU_DIR / "assets")
 
 
 class Settings(BaseSettings):
@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     rate_limit_rpm: int = 120
     session_ttl_seconds: int = 3600
     backend_access_token: str = ""
+    local_connector_token: str = ""
     ollama_base_url: str = "http://127.0.0.1:11434"
     llamacpp_base_url: str = "http://127.0.0.1:8080/v1"
     campus_base_url: str = ""
@@ -34,7 +35,10 @@ class Settings(BaseSettings):
 
     @property
     def is_cloud_hosted(self) -> bool:
-        return self.deployment_profile.strip().lower() == "cloud_hosted"
+        return (
+            self.deployment_profile.strip().lower() == "cloud_hosted"
+            or os.environ.get("RENDER", "").strip().lower() == "true"
+        )
 
     model_config = SettingsConfigDict(
         env_file=str(NEXTGEN_DIR / ".env"),

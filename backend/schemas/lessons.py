@@ -51,6 +51,8 @@ ThemeName = Literal[
     "minimal_professional",
 ]
 
+PreparationStrategy = Literal["quick_start", "balanced", "fully_prepared"]
+
 
 class VisualElement(BaseModel):
     element_id: str
@@ -59,6 +61,9 @@ class VisualElement(BaseModel):
     content: str = ""
     rows: list[list[str]] = Field(default_factory=list)
     bbox: Optional[BoundingBox] = None
+    asset_url: str = ""
+    caption: str = ""
+    page_or_slide: Optional[int] = None
 
 
 class PointerTarget(BaseModel):
@@ -79,11 +84,7 @@ class NarrationSegment(BaseModel):
     segment_id: str
     spoken_text: str
     target_element_id: Optional[str] = None
-    target_kind: Optional[str] = None
-    target_index: Optional[int] = None
-    surface: Literal["board", "slide", "none"] = "board"
-    blackboard_note: str = ""
-    board_reveal: Literal["title", "bullet", "note", "equation", "visual", "example", "summary", "none"] = "note"
+    bbox: Optional[BoundingBox] = None
     pose: AvatarPose = "explain"
     pause_ms: int = Field(default=250, ge=0, le=5000)
 
@@ -120,6 +121,7 @@ class TeachingSlide(BaseModel):
     transition_text: str = ""
     estimated_seconds: int = Field(default=45, ge=10, le=600)
     preserved_original: bool = False
+    slide_render_url: str = ""
 
 
 class ChapterPlan(BaseModel):
@@ -131,20 +133,25 @@ class ChapterPlan(BaseModel):
 
 
 class LessonPlan(BaseModel):
-    schema_version: str = "2.0"
+    model_config = {"protected_namespaces": ()}
     lesson_id: str
     session_id: str
     source_doc_id: str
     source_filename: str = ""
     source_file_type: str = ""
-    source_checksum: str = ""
+    doc_checksum: str = ""
     workflow: Literal["pdf_to_ppt", "pptx_teaching"]
     generation_mode: Literal["ai_generated", "structured_fallback", "preserved_pptx"] = "structured_fallback"
     lesson_title: str
-    audience_level: Literal["beginner", "school", "ug", "pg", "research"] = "ug"
+    audience_level: Literal["school", "ug", "pg", "research"] = "ug"
     teaching_style: Literal["indian", "international"] = "indian"
     theme: ThemeName = "garrf_institutional"
     custom_instructions: str = ""
+    preparation_strategy: PreparationStrategy = "fully_prepared"
+    model_profile: str = ""
+    prepared_slides_count: int = 0
+    cache_hit: bool = False
+    schema_version: str = "2.0"
     learning_objectives: list[str] = Field(default_factory=list)
     prerequisites: list[str] = Field(default_factory=list)
     chapters: list[ChapterPlan] = Field(default_factory=list)
@@ -163,22 +170,38 @@ class LessonGenerateRequest(BaseModel):
     session_id: str
     doc_id: str
     lecture_title: Optional[str] = Field(default=None, max_length=160)
-    audience_level: Literal["beginner", "school", "ug", "pg", "research"] = "ug"
+    audience_level: Literal["school", "ug", "pg", "research"] = "ug"
     teaching_style: Literal["indian", "international"] = "indian"
     teaching_depth: Literal["summary", "standard", "deep"] = "standard"
     target_slide_count: Optional[int] = Field(default=None, ge=3, le=30)
     duration_minutes: int = Field(default=20, ge=5, le=120)
     theme: ThemeName = "garrf_institutional"
+    preparation_strategy: PreparationStrategy = "fully_prepared"
     language: str = "English"
     math_depth: Literal["intuitive", "balanced", "rigorous"] = "balanced"
     custom_instructions: str = Field(default="", max_length=2000)
-    examples_focus: bool = True
-    diagram_focus: bool = True
-    exam_focus: bool = False
-    selected_pages: list[int] = Field(default_factory=list)
-    redesign_pptx: bool = False
     config: Optional[ProviderConnectionConfig] = None
     allow_deterministic_fallback: bool = True
+    bypass_cache: bool = False
+
+
+class ExplainSlideVariantRequest(BaseModel):
+    session_id: str
+    lesson_id: str
+    slide_id: str
+    variant: Literal["simpler", "deeper"] = "simpler"
+    config: Optional[ProviderConnectionConfig] = None
+    allow_deterministic_fallback: bool = True
+
+
+class ExplainSlideVariantResponse(BaseModel):
+    lesson_id: str
+    slide_id: str
+    variant: Literal["simpler", "deeper"]
+    explanation: str
+    spoken_text: str
+    cached: bool = False
+    provider_used: str = "local_structured_planner"
 
 
 class RegenerateSlideRequest(BaseModel):
@@ -196,5 +219,12 @@ class JobStatusResponse(BaseModel):
     progress: int = Field(ge=0, le=100)
     stage: str = ""
     message: str = ""
+    completed_slides: int = 0
+    total_slides: int = 0
+    completed_segments: int = 0
+    total_segments: int = 0
+    elapsed_seconds: float = 0.0
+    eta_seconds: Optional[float] = None
+    can_resume: bool = False
     lesson_id: Optional[str] = None
     error: Optional[str] = None
