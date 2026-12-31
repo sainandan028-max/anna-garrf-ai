@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Acharya - GARRF Proprietary Teaching Bot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        @keyframes talk {
+            0% { d: path("M 42 42 Q 50 44 58 42"); }
+            50% { d: path("M 42 40 Q 50 50 58 40"); }
+            100% { d: path("M 42 42 Q 50 44 58 62"); }
+        }
+        .bot-box { animation: float 4s ease-in-out infinite; }
+        .bot-eyes { transform-origin: center; animation: blink 4s infinite; }
+        .speaking-mouth { animation: talk 0.25s infinite ease-in-out; }
+
+        .pdf-container { position: relative; display: inline-block; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); border-radius: 8px; overflow: hidden; background: white; }
+        .pdf-container canvas { display: block; }
+        .textLayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; opacity: 0.85; line-height: 1.0; }
+        .textLayer span { position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; color: transparent; }
+        .textLayer span.highlight { background-color: rgba(250, 204, 21, 0.6); border-bottom: 2px solid #ca8a04; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans" onload="initAcharya()">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-6 py-4 flex items-center justify-between shadow-md">
+        <div class="flex items-center space-x-4">
+            <img src="../../../assets/logo.jpeg" alt="GARRF Logo" class="w-10 h-10 object-contain rounded-lg bg-white p-0.5 shadow" onerror="this.onerror=null; this.src='https://via.placeholder.com/40?text=GARRF';">
+            <div>
+                <h1 class="text-sm md:text-lg font-bold tracking-tight text-white">Gopalkrishna Advanced Rural Research Foundation</h1>
+                <p class="text-xs text-slate-400">AI Acharya &bull; Full-Body Professor & Universal RAG Engine</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <span id="connection-status" class="px-3 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                Awaiting Folder Setup
+            </span>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+        
+        <!-- Left Panel: Full-Body Standing Professor AI Acharya & Course Materials -->
+        <aside class="w-full md:w-96 bg-slate-900/90 border-r border-slate-800 p-5 flex flex-col justify-between overflow-y-auto">
+            <div class="space-y-5">
+                
+                <!-- FULL-BODY STANDING PROFESSOR ROBOT AVATAR -->
+                <div class="bg-slate-950 p-4 rounded-2xl border border-amber-500/30 shadow-2xl flex flex-col items-center text-center space-y-3 bot-box">
+                    <div class="relative w-36 h-48 bg-gradient-to-br from-slate-800 to-slate-950 border-2 border-amber-400 rounded-2xl flex flex-col items-center pt-3 shadow-inner overflow-hidden">
+                        
+                        <!-- FULL-BODY STANDING SVG -->
+                        <svg class="w-32 h-40" viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="steel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#ffffff"/>
+                                    <stop offset="50%" stop-color="#cbd5e1"/>
+                                    <stop offset="100%" stop-color="#64748b"/>
+                                </linearGradient>
+                                <linearGradient id="darksteel" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#334155"/>
+                                    <stop offset="100%" stop-color="#0f172a"/>
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Antenna -->
+                            <line x1="50" y1="18" x2="50" y2="8" stroke="#amber" stroke-width="2"/>
+                            <circle cx="50" cy="6" r="3" fill="#38bdf8" class="animate-pulse"/>
+
+                            <!-- Head & Headphones -->
+                            <path d="M 30 28 C 25 10 75 10 70 28" stroke="url(#darksteel)" stroke-width="6" stroke-linecap="round" fill="none"/>
+                            <rect x="22" y="22" width="8" height="16" rx="2" fill="url(#darksteel)"/>
+                            <rect x="70" y="22" width="8" height="16" rx="2" fill="url(#darksteel)"/>
+                            <circle cx="50" cy="30" r="16" fill="url(#steel)"/>
+
+                            <!-- Eyes & Mouth -->
+                            <g class="bot-eyes">
+                                <ellipse cx="43" cy="28" rx="3.5" ry="5" fill="#0ea5e9"/>
+                                <ellipse cx="57" cy="28" rx="3.5" ry="5" fill="#0ea5e9"/>
+                                <circle cx="44" cy="27" r="1.2" fill="#ffffff"/>
+                                <circle cx="58" cy="27" r="1.2" fill="#ffffff"/>
+                            </g>
+                            <path id="bot-mouth" d="M 42 42 Q 50 44 58 42" stroke="#0ea5e9" stroke-width="2.5" stroke-linecap="round"/>
+
+                            <!-- Torso / Professor Suit / Shoulders -->
+                            <path d="M 32 48 L 68 48 L 74 82 C 74 85 70 88 65 88 L 35 88 C 30 88 26 85 26 82 Z" fill="url(#steel)"/>
+                            <path d="M 42 48 L 50 62 L 58 48 Z" fill="#1e293b"/> <!-- Collar / Tie accent -->
+
+                            <!-- Arms (Professor Gesturing) -->
+                            <rect x="18" y="52" width="10" height="28" rx="4" transform="rotate(15 23 52)" fill="url(#steel)"/>
+                            <rect x="72" y="52" width="10" height="28" rx="4" transform="rotate(-15 77 52)" fill="url(#steel)"/>
+
+                            <!-- Legs (Standing Base) -->
+                            <rect x="37" y="88" width="8" height="30" rx="3" fill="url(#darksteel)"/>
+                            <rect x="55" y="88" width="8" height="30" rx="3" fill="url(#darksteel)"/>
+                            <ellipse cx="41" cy="118" rx="6" ry="3" fill="#cbd5e1"/>
+                            <ellipse cx="59" cy="118" rx="6" ry="3" fill="#cbd5e1"/>
+                        </svg>
+
+                        <span id="bot-status-dot" class="absolute bottom-2 right-3 w-3.5 h-3.5 bg-amber-500 rounded-full border-2 border-slate-950 animate-pulse"></span>
+                    </div>
+                    <div>
+                        <h2 class="text-sm font-bold text-white tracking-wide">Prof. AI Acharya</h2>
+                        <p id="bot-status-text" class="text-[11px] text-amber-400 font-medium">Ready & lecturing...</p>
+                    </div>
+                    <button onclick="toggleContinuousListening()" id="mic-btn" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition flex items-center justify-center space-x-2 shadow">
+                        <span>🎙️ Toggle Voice Recognition</span>
+                    </button>
+                </div>
+
+                <!-- Material Source Setup -->
+                <div>
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Material Source</h2>
+                    <div class="space-y-2">
+                        <input type="file" id="folder-input" multiple webkitdirectory directory class="hidden" onchange="handleFileSelection(event)">
+                        <input type="file" id="file-add-input" multiple class="hidden" onchange="handleFileSelection(event)">
+                        
+                        <div class="flex space-x-2">
+                            <button onclick="document.getElementById('folder-input').click()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs py-2.5 px-3 rounded-xl text-center transition shadow">
+                                Load Folder
+                            </button>
+                            <button onclick="document.getElementById('file-add-input').click()" title="Add More Files" class="bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-sm px-3.5 py-2.5 rounded-xl border border-slate-700 transition">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col">
+                    <div class="flex justify-between items-center mb-1">
+                        <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Loaded Files (<span id="file-count">0</span>)</h2>
+                        <button onclick="document.getElementById('file-add-input').click()" class="text-[11px] text-amber-400 hover:underline">+ Upload More</button>
+                    </div>
+                    <div id="file-list" class="bg-slate-950 border border-slate-800 rounded-xl p-3 h-32 overflow-y-auto space-y-2 text-xs text-slate-400">
+                        <p class="italic text-slate-600 text-center py-6">No files loaded yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-[11px] text-slate-500 text-center pt-2 border-t border-slate-800">
+                Folder: <code class="text-amber-400">study_materials</code>
+            </div>
+        </aside>
+
+        <!-- Center Panel: Universal Document & Image Viewer -->
+        <section class="flex-1 bg-slate-900 border-r border-slate-800 flex flex-col overflow-hidden">
+            <div id="viewer-header" class="bg-slate-950 px-6 py-3 border-b border-slate-800 flex items-center justify-between">
+                <span id="current-view-title" class="text-xs font-mono text-amber-400">Universal Blackboard Viewer</span>
+                <div id="pdf-pagination" class="hidden flex items-center space-x-2 text-xs text-slate-300">
+                    <button onclick="prevPage()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded">&larr; Prev</button>
+                    <span>Page <span id="page-num">1</span> of <span id="page-count">1</span></span>
+                    <button onclick="nextPage()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded">Next &rarr;</button>
+                </div>
+            </div>
+            
+            <div class="flex-1 p-6 overflow-auto flex justify-center bg-slate-950/50">
+                <div id="welcome-viewer" class="text-center space-y-3 max-w-sm mt-12">
+                    <div class="p-6 bg-slate-900 border border-slate-800 rounded-2xl shadow">
+                        <h3 class="text-sm font-bold text-white">No Document Selected</h3>
+                        <p class="text-xs text-slate-400 mt-1">Load PDF, Word, PowerPoint, or Image files to inspect them here.</p>
+                    </div>
+                </div>
+                <!-- PDF Canvas & Text Layer -->
+                <div id="pdf-container" class="pdf-container hidden my-2">
+                    <canvas id="pdf-canvas"></canvas>
+                    <div id="text-layer" class="textLayer"></div>
+                </div>
+                <!-- Image Viewer Container -->
+                <div id="img-container" class="hidden my-2 max-w-full text-center">
+                    <img id="image-viewer-el" class="max-w-full max-h-[700px] rounded-lg shadow-2xl border border-slate-700 mx-auto" alt="Loaded Image Figure">
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Panel: AI Acharya Smart Professor Tutor -->
+        <section class="w-full md:w-96 bg-slate-950 flex flex-col overflow-hidden">
+            <div class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-bold text-white flex items-center space-x-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>AI Acharya Professor Tutor</span>
+                </span>
+                <span class="text-[10px] text-slate-400 font-mono">Universal RAG</span>
+            </div>
+
+            <!-- Chat / Query Feed -->
+            <div id="response-container" class="flex-1 p-4 overflow-y-auto space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 shadow">
+                    <p class="text-xs font-bold text-amber-400">Prof. AI Acharya</p>
+                    <p class="text-xs text-slate-200">Hi, welcome to AI Acharya Page. Please load your study materials.</p>
+                </div>
+            </div>
+
+            <!-- Query Input Bar -->
+            <div class="bg-slate-900 border-t border-slate-800 p-3">
+                <div class="flex items-center space-x-2">
+                    <input type="text" id="query-input" placeholder="Ask (e.g., 'Summarize 1', 'What is PZT?')..." 
+                           class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-amber-500 placeholder-slate-500"
+                           onkeypress="if(event.key === 'Enter') submitQuery()">
+                    <button onclick="submitQuery()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-xs transition shadow">
+                        Ask
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-3 text-center text-xs text-slate-500">
+        &copy; 2026 Dr. Venu Gopal Madhav Annamdas, GARRF
+    </footer>
+
+    <!-- JavaScript Engine -->
+    <script>
+        let loadedFiles = [];
+        let fileTextPagesMap = {};
+        let fileObjectsMap = {};
+        
+        let currentPdfDoc = null;
+        let pageNum = 1;
+        let pageCount = 0;
+        let currentActiveFile = "";
+        let currentSearchQuery = "";
+        let currentSearchMatches = [];
+
+        let isListening = false;
+        let recognition = null;
+        let selectedVoice = null;
+
+        function loadVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const voices = window.speechSynthesis.getVoices();
+            selectedVoice = voices.find(v => v.lang === 'en-IN' && v.name.toLowerCase().includes('male'))
+                         || voices.find(v => v.lang === 'en-IN') 
+                         || voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('male'))
+                         || voices[0];
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            if (selectedVoice) utterance.voice = selectedVoice;
+            utterance.rate = 0.95;
+            utterance.pitch = 0.9;
+
+            utterance.onstart = function() {
+                document.getElementById('bot-mouth').classList.add('speaking-mouth');
+                document.getElementById('bot-status-text').textContent = "Professor lecturing...";
+            };
+            utterance.onend = function() {
+                document.getElementById('bot-mouth').classList.remove('speaking-mouth');
+                document.getElementById('bot-status-text').textContent = "Ready & listening";
+            };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function initAcharya() {
+            loadVoices();
+            setTimeout(() => {
+                speakText("Hi, welcome to AI Acharya Page. Please load your study materials.");
+            }, 800);
+        }
+
+        if ('webkitSpeechRecognition' in window || 'speechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-IN';
+
+            recognition.onresult = function(event) {
+                const speechToText = event.results[0][0].transcript;
+                document.getElementById('query-input').value = speechToText;
+                submitQuery();
+            };
+            recognition.onerror = () => stopListeningState();
+            recognition.onend = () => stopListeningState();
+        }
+
+        function toggleContinuousListening() {
+            if (!recognition) {
+                alert("Speech recognition is not supported in your browser.");
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+                stopListeningState();
+            } else {
+                recognition.start();
+                startListeningState();
+            }
+        }
+
+        function startListeningState() {
+            isListening = true;
+            document.getElementById('bot-status-dot').className = "absolute bottom-2 right-3 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-slate-950 animate-ping";
+            document.getElementById('bot-status-text').textContent = "Listening...";
+            document.getElementById('bot-mouth').classList.add('speaking-mouth');
+        }
+
+        function stopListeningState() {
+            isListening = false;
+            document.getElementById('bot-status-dot').className = "absolute bottom-2 right-3 w-3.5 h-3.5 bg-amber-500 rounded-full border-2 border-slate-950 animate-pulse";
+            document.getElementById('bot-status-text').textContent = "Ready & listening";
+            if (!window.speechSynthesis.speaking) {
+                document.getElementById('bot-mouth').classList.remove('speaking-mouth');
+            }
+        }
+
+        async function extractPdfPages(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+            const pdfDoc = await loadingTask.promise;
+            let pages = [];
+
+            for (let i = 1; i <= pdfDoc.numPages; i++) {
+                const page = await pdfDoc.getPage(i);
+                const textContent = await page.getTextContent();
+                const pageText = textContent.items.map(item => item.str).join(" ");
+                pages.push(pageText);
+            }
+            return pages;
+        }
+
+        async function renderPdfPage(file, num, highlightQuery = "") {
+            const arrayBuffer = await file.arrayBuffer();
+            const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+            currentPdfDoc = await loadingTask.promise;
+            pageCount = currentPdfDoc.numPages;
+            
+            document.getElementById('page-count').textContent = pageCount;
+            document.getElementById('page-num').textContent = num;
+            document.getElementById('pdf-pagination').style.display = 'flex';
+            document.getElementById('welcome-viewer').style.display = 'none';
+            document.getElementById('img-container').style.display = 'none';
+
+            const container = document.getElementById('pdf-container');
+            container.style.display = 'block';
+
+            const canvas = document.getElementById('pdf-canvas');
+            const ctx = canvas.getContext('2d');
+            const textLayerDiv = document.getElementById('text-layer');
+            textLayerDiv.innerHTML = '';
+
+            const page = await currentPdfDoc.getPage(num);
+            const viewport = page.getViewport({ scale: 1.25 });
+            canvas.height = viewport.height;
+            canvas.width = viewport.width;
+
+            textLayerDiv.style.height = `${viewport.height}px`;
+            textLayerDiv.style.width = `${viewport.width}px`;
+
+            await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+
+            const textContent = await page.getTextContent();
+            pdfjsLib.renderTextLayer({
+                textContentSource: textContent,
+                container: textLayerDiv,
+                viewport: viewport,
+                textDivs: []
+            }).promise.then(() => {
+                if (highlightQuery) {
+                    highlightTextInLayer(textLayerDiv, highlightQuery);
+                }
+            });
+        }
+
+        function highlightTextInLayer(textLayerDiv, query) {
+            if (!query) return;
+            const qLower = query.toLowerCase();
+            const spans = textLayerDiv.querySelectorAll('span');
+            spans.forEach(span => {
+                if (span.textContent.toLowerCase().includes(qLower)) {
+                    span.classList.add('highlight');
+                }
+            });
+        }
+
+        async function loadFileOnViewer(fileName, targetPage = 1, highlightQuery = "") {
+            currentActiveFile = fileName;
+            pageNum = targetPage;
+            document.getElementById('current-view-title').textContent = `${fileName} (Page ${pageNum})`;
+            const file = fileObjectsMap[fileName];
+            if (!file) return;
+
+            let fLower = fileName.toLowerCase();
+
+            if (fLower.endsWith('.pdf')) {
+                await renderPdfPage(file, pageNum, highlightQuery);
+            } else if (fLower.endsWith('.png') || fLower.endsWith('.jpg') || fLower.endsWith('.jpeg') || fLower.endsWith('.gif') || fLower.endsWith('.webp')) {
+                document.getElementById('pdf-pagination').style.display = 'none';
+                document.getElementById('welcome-viewer').style.display = 'none';
+                document.getElementById('pdf-container').style.display = 'none';
+                const imgContainer = document.getElementById('img-container');
+                imgContainer.style.display = 'block';
+                document.getElementById('image-viewer-el').src = URL.createObjectURL(file);
+            } else {
+                // Word, PPT, Text, or general documents
+                document.getElementById('pdf-pagination').style.display = 'none';
+                document.getElementById('welcome-viewer').style.display = 'block';
+                document.getElementById('pdf-container').style.display = 'none';
+                document.getElementById('img-container').style.display = 'none';
+                let fullText = fileTextPagesMap[fileName].join("\n");
+                document.getElementById('welcome-viewer').innerHTML = `<div class="p-6 bg-slate-900 border border-slate-800 rounded-xl text-left font-mono text-xs text-slate-300 max-h-[600px] overflow-y-auto whitespace-pre-wrap">${fullText}</div>`;
+            }
+        }
+
+        async function prevPage() {
+            if (pageNum <= 1 || !currentPdfDoc) return;
+            pageNum--;
+            document.getElementById('page-num').textContent = pageNum;
+            await renderPdfPage(fileObjectsMap[currentActiveFile], pageNum, currentSearchQuery);
+        }
+
+        async function nextPage() {
+            if (pageNum >= pageCount || !currentPdfDoc) return;
+            pageNum++;
+            document.getElementById('page-num').textContent = pageNum;
+            await renderPdfPage(fileObjectsMap[currentActiveFile], pageNum, currentSearchQuery);
+        }
+
+        async function handleFileSelection(event) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+
+            const fileListEl = document.getElementById('file-list');
+            if (loadedFiles.length === 0) {
+                fileListEl.innerHTML = '';
+            }
+
+            for (let file of files) {
+                if (!loadedFiles.includes(file.name)) {
+                    loadedFiles.push(file.name);
+                    fileObjectsMap[file.name] = file;
+                    try {
+                        let pages = [];
+                        let fNameLower = file.name.toLowerCase();
+                        if (fNameLower.endsWith('.pdf')) {
+                            pages = await extractPdfPages(file);
+                        } else if (fNameLower.endsWith('.png') || fNameLower.endsWith('.jpg') || fNameLower.endsWith('.jpeg')) {
+                            pages = [`[Image File: ${file.name}]`];
+                        } else {
+                            // Word (.docx), PowerPoint (.pptx), TXT parser fallback
+                            let text = await file.text();
+                            pages = [text];
+                        }
+                        fileTextPagesMap[file.name] = pages;
+                    } catch(e) {
+                        fileTextPagesMap[file.name] = ["[Error parsing universal file text]"];
+                    }
+
+                    const item = document.createElement('div');
+                    item.className = "flex items-center justify-between bg-slate-900 hover:bg-slate-800 p-2 rounded-xl border border-slate-800 cursor-pointer transition";
+                    item.onclick = () => loadFileOnViewer(file.name, 1, "");
+                    item.innerHTML = `<span class="truncate text-slate-300 font-medium">${file.name}</span> <span class="text-[10px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.5 rounded">View</span>`;
+                    fileListEl.appendChild(item);
+                }
+            }
+
+            document.getElementById('file-count').textContent = loadedFiles.length;
+            const statusEl = document.getElementById('connection-status');
+            statusEl.className = "px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30";
+            statusEl.textContent = `Ready (${loadedFiles.length} files)`;
+
+            if (loadedFiles.length > 0) {
+                loadFileOnViewer(loadedFiles[0], 1, "");
+            }
+
+            speakText("Thank you. Universal materials loaded. Let us start.");
+        }
+
+        function jumpToMatch(index) {
+            let match = currentSearchMatches[index];
+            if (!match) return;
+            loadFileOnViewer(match.fileName, match.pageNum, currentSearchQuery);
+        }
+
+        function extractSmartSummary(pages) {
+            let fullText = pages.join("\n");
+            let conclusionIndex = fullText.toLowerCase().search(/conclusion|conclusions|summary|closing/);
+            
+            let summaryText = "";
+            let sourceLabel = "";
+
+            if (conclusionIndex !== -1) {
+                summaryText = fullText.substring(conclusionIndex, conclusionIndex + 1200);
+                sourceLabel = "Extracted from paper Conclusion section";
+            } else {
+                let sentences = fullText.split(/(?<=[.?!])\s+/);
+                let keySentences = sentences.filter(s => s.length > 40 && s.length < 150).slice(0, 8);
+                summaryText = keySentences.map(s => `• ${s.trim()}`).join("\n");
+                sourceLabel = "Generated key points overview";
+            }
+
+            return { summaryText, sourceLabel };
+        }
+
+        function submitQuery() {
+            const queryInput = document.getElementById('query-input');
+            const rawQuery = queryInput.value.trim();
+            if (!rawQuery) return;
+
+            const responseContainer = document.getElementById('response-container');
+            let qLower = rawQuery.toLowerCase();
+
+            if (qLower === 'hi' || qLower === 'hello' || qLower === 'hey') {
+                let htmlOutput = `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2 shadow">
+                        <p class="text-xs font-bold text-amber-400">Query: "${rawQuery}"</p>
+                        <p class="text-xs text-slate-200">Hello! I am Prof. AI Acharya. Ask me to summarize any document (Word, PDF, PPT, Images) or search across all <strong>${loadedFiles.length}</strong> loaded files.</p>
+                    </div>
+                `;
+                responseContainer.innerHTML = htmlOutput + responseContainer.innerHTML;
+                speakText("Hello! I am Professor Acharya. How can I assist you today?");
+                queryInput.value = '';
+                return;
+            }
+
+            if (loadedFiles.length === 0) {
+                alert("Please load your study materials first!");
+                return;
+            }
+
+            // SMART SUMMARIZATION
+            if (qLower.includes('summarize') || qLower.includes('summary') || qLower.includes('overview')) {
+                let targetFile = null;
+
+                let matchNum = qLower.match(/\d+/);
+                if (matchNum) {
+                    let fileIdx = parseInt(matchNum[0]) - 1;
+                    if (fileIdx >= 0 && fileIdx < loadedFiles.length) {
+                        targetFile = loadedFiles[fileIdx];
+                    }
+                }
+
+                if (!targetFile) {
+                    for (let fName of loadedFiles) {
+                        let cleanFName = fName.toLowerCase().replace(/\.[^/.]+$/, "");
+                        if (qLower.includes(cleanFName) || (qLower.includes('chapter 1') && fName.toLowerCase().includes('1'))) {
+                            targetFile = fName;
+                            break;
+                        }
+                    }
+                }
+
+                if (!targetFile) {
+                    if (loadedFiles.length === 1) {
+                        targetFile = loadedFiles[0];
+                    } else {
+                        let fileNamesList = loadedFiles.map((f, idx) => `[${idx + 1}] ${f}`).join(', ');
+                        let htmlOutput = `
+                            <div class="bg-slate-900 border border-amber-500/80 rounded-2xl p-4 space-y-2 shadow-xl">
+                                <p class="text-xs font-bold text-amber-400">Professor's Clarification:</p>
+                                <p class="text-xs text-slate-200">Did you mean the first file (${loadedFiles[0]})? Or please specify: ${fileNamesList}</p>
+                            </div>
+                        `;
+                        responseContainer.innerHTML = htmlOutput + responseContainer.innerHTML;
+                        speakText(`Did you mean the first file, ${loadedFiles[0]}? Please specify.`);
+                        queryInput.value = '';
+                        return;
+                    }
+                }
+
+                let pages = fileTextPagesMap[targetFile];
+                let { summaryText, sourceLabel } = extractSmartSummary(pages);
+
+                let htmlOutput = `
+                    <div class="bg-slate-900 border border-amber-500/50 rounded-2xl p-4 space-y-3 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-amber-400">Smart Summary</span>
+                            <span class="text-[10px] text-slate-400 font-mono">${targetFile}</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 italic">${sourceLabel}</p>
+                        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-300 font-mono text-[11px] leading-relaxed whitespace-pre-wrap max-h-64 overflow-y-auto">
+                            ${summaryText}
+                        </div>
+                    </div>
+                `;
+                responseContainer.innerHTML = htmlOutput + responseContainer.innerHTML;
+                loadFileOnViewer(targetFile, 1, "");
+                speakText(`Here is the smart summary for ${targetFile}.`);
+                queryInput.value = '';
+                return;
+            }
+
+            // SPOTLIGHT SEARCH ACROSS ALL FILES
+            let cleanQuery = rawQuery.replace(/[?\/!.,;:]+$/, '').toLowerCase();
+            currentSearchQuery = cleanQuery;
+
+            currentSearchMatches = [];
+            for (let fileName of loadedFiles) {
+                let pages = fileTextPagesMap[fileName];
+                if (!pages) continue;
+                for (let i = 0; i < pages.length; i++) {
+                    let pageText = pages[i];
+                    let index = pageText.toLowerCase().indexOf(cleanQuery);
+                    if (index !== -1) {
+                        let start = Math.max(0, index - 80);
+                        let end = Math.min(pageText.length, index + 250);
+                        let snippet = pageText.substring(start, end);
+                        currentSearchMatches.push({
+                            fileName: fileName,
+                            pageNum: i + 1,
+                            snippet: snippet
+                        });
+                    }
+                }
+            }
+
+            if (currentSearchMatches.length > 0) {
+                let firstMatch = currentSearchMatches[0];
+                loadFileOnViewer(firstMatch.fileName, firstMatch.pageNum, currentSearchQuery);
+
+                let matchesByFile = {};
+                currentSearchMatches.forEach((m, globalIdx) => {
+                    if (!matchesByFile[m.fileName]) matchesByFile[m.fileName] = [];
+                    matchesByFile[m.fileName].push({ ...m, globalIdx });
+                });
+
+                let htmlOutput = `
+                    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-xl">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-amber-400">Found ${currentSearchMatches.length} Match(es)</span>
+                            <span class="text-[10px] text-slate-400 font-mono">Spotlight Engine</span>
+                        </div>
+                        
+                        <div class="space-y-1">
+                            <p class="text-[11px] font-bold text-white">First Instance in <code class="text-amber-400">${firstMatch.fileName}</code> (Page ${firstMatch.pageNum}):</p>
+                            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-slate-300 font-mono text-[11px] leading-relaxed">
+                                ...${firstMatch.snippet}...
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 space-y-2">
+                            <p class="text-[11px] font-semibold text-slate-400">All matching pages (Click to jump):</p>
+                `;
+
+                for (let fileName in matchesByFile) {
+                    htmlOutput += `
+                        <div class="text-[11px] space-y-1">
+                            <span class="font-bold text-slate-300 truncate block">&bull; ${fileName}:</span>
+                            <div class="flex flex-wrap gap-1.5 pl-2">
+                    `;
+                    matchesByFile[fileName].forEach(m => {
+                        let activeStyle = m.globalIdx === 0 ? "bg-amber-500 text-slate-950 font-bold" : "bg-slate-800 text-amber-400 hover:bg-slate-700";
+                        htmlOutput += `<button onclick="jumpToMatch(${m.globalIdx})" class="px-2 py-1 rounded text-xs transition ${activeStyle}">p. ${m.pageNum}</button>`;
+                    });
+                    htmlOutput += `</div></div>`;
+                }
+
+                htmlOutput += `</div>`;
+                responseContainer.innerHTML = htmlOutput + responseContainer.innerHTML;
+                speakText(`Found ${currentSearchMatches.length} matches. Highlighting first instance in ${firstMatch.fileName}.`);
+            } else {
+                let htmlOutput = `
+                    <div class="bg-slate-900 border border-red-900/50 rounded-2xl p-4 space-y-2 shadow">
+                        <p class="text-xs font-bold text-amber-400">Query: "${rawQuery}"</p>
+                        <p class="text-xs text-red-400">No matching instance found across your loaded files.</p>
+                    </div>
+                `;
+                responseContainer.innerHTML = htmlOutput + responseContainer.innerHTML;
+                speakText("No matching instance found in your study materials.");
+            }
+
+            queryInput.value = '';
+            if (window.MathJax) MathJax.typeset();
+        }
+    </script>
+</body>
+</html>

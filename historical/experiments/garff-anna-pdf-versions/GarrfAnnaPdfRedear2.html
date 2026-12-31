@@ -1,0 +1,3226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1220">
+<title>Prof. GARRF-Anna – Your Personal AI Research Professor</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre']}};</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-chtml.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js" onerror="this.onerror=null;var x=document.createElement('script');x.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';document.head.appendChild(x)"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1220;--panel:#111a2e;--line:#243049;--ink:#e6edf7;--mut:#94a3b8;--acc:#10b981;--gold:#fbbf24}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100vh;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:var(--acc);border-color:var(--acc);color:#04130d}
+select,input[type=text],input[type=number],textarea{background:#0b1220;border:1px solid #334155;border-radius:8px;padding:5px 8px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 14px;background:#0f172a;border-bottom:1px solid var(--line)}
+.logo{width:38px;height:38px;border-radius:50%;background:#059669;border:2px solid #34d399;display:grid;place-items:center;font-weight:700;font-size:10px}
+header h1{margin:0;font-size:15px;color:#34d399}
+header small{color:var(--mut);font-size:11px;display:block}
+.hdrTitle{min-width:0}
+.hdrPrimary{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hdrMore{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#btnMenu{display:none}
+.sp{flex:1}
+#title{min-width:200px;flex:1;max-width:420px}
+#safe{font-size:12px;color:#a7f3d0;background:#06281f;border:1px solid #065f46;border-radius:8px;padding:4px 10px}
+#safeBig{margin-top:14px;font-size:13px;color:#a7f3d0;background:#06281f;border:1px solid #065f46;border-radius:8px;padding:8px 12px}
+header .logo{background:none;border:0;border-radius:6px;width:auto;height:46px;display:block}
+header .logo img{height:46px;width:auto;display:block;border-radius:6px}
+.fl{display:inline-block;width:20px;height:13px;vertical-align:-2px;margin:0 2px;border:1px solid #475569;border-radius:2px}
+header small a{color:#fbbf24;text-decoration:none}
+footer{flex:none;padding:4px 14px;font-size:10.5px;background:#0f172a;border-top:1px solid var(--line);color:var(--mut);font-size:11px;line-height:1.45;text-align:center}
+footer b{color:#cbd5e1}
+#docView{display:none;position:relative;background:#fff;color:#111;margin:0 auto;max-width:880px;padding:34px 76px 40px 40px;font:16px/1.65 Georgia,'Times New Roman',serif;box-shadow:0 4px 24px #0008;min-height:100%}
+#docView :is(p,li,h1,h2,h3,h4,h5,h6,table){cursor:pointer;border-radius:3px}
+#docView :is(p,li,h1,h2,h3,h4,h5,h6,table):hover{background:rgba(16,185,129,.12)}
+#docView .hl-on{background:rgba(250,204,21,.38)!important;outline:2px solid #f59e0b}
+#docView img{max-width:100%;height:auto}#docView table{border-collapse:collapse;max-width:100%}#docView td,#docView th{border:1px solid #999;padding:3px 6px}
+details.eqedit{font:13px Inter,sans-serif;color:#94a3b8;margin-top:6px}details.eqedit summary{cursor:pointer}
+.eqimg.big{padding:8px;margin:10px 0}.eqimg{max-width:100%;background:#fff;border-radius:4px;display:block;margin:6px 0}
+#status{font:11px monospace;color:var(--gold)}
+/* TRUE 50:50 split */
+main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column}
+#left{border-right:2px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.bar .hint{color:var(--mut);font-size:11px}
+#scroll{flex:1;overflow:auto;background:#1e293b;padding:14px;position:relative}
+#empty{margin:12vh auto;max-width:360px;text-align:center;color:var(--mut)}
+#wrap{position:relative;margin:0 auto;background:#fff;box-shadow:0 4px 24px #0008;display:none}
+#cv{position:absolute;left:0;top:0}
+#hl{position:absolute;inset:0;pointer-events:none;z-index:1}
+.hlbox{position:absolute;background:rgba(250,204,21,.28);border:2px solid #f59e0b;border-radius:3px}
+.tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:2}
+.tl span{position:absolute;white-space:pre;color:transparent;cursor:pointer;transform-origin:0 0}
+.tl span:hover{background:rgba(16,185,129,.18)}
+.tl ::selection{background:rgba(37,99,235,.35)}
+/* professor: fixed until a location is clicked; position changes only via transition */
+#prof{position:absolute;z-index:3;width:54px;pointer-events:none;transition:left .6s ease,top .6s ease}
+#prof svg{display:block;width:54px;height:54px;filter:drop-shadow(0 2px 3px #0008)}
+#prof b{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-size:9px;background:#052e24;color:#a7f3d0;border:1px solid var(--acc);border-radius:6px;padding:1px 5px}
+#toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:#020617;border:1px solid var(--acc);border-radius:8px;padding:6px 12px;font-size:12px;display:none;z-index:9;max-width:90%}
+#right{overflow:auto;background:var(--bg)}
+.sec{padding:8px 12px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#34d399}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips{max-height:104px;overflow:auto}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;font-weight:500}
+.badge{font-size:11px;border-radius:999px;padding:2px 9px;border:1px solid}
+.b-basic{color:var(--gold);border-color:#92400e}.b-ai{color:#34d399;border-color:#065f46}
+#board{margin:0;padding:16px 20px;height:70vh;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;background:#1a2e26;border:10px solid #4a2e1b;border-radius:6px;box-shadow:inset 0 0 30px #000b;font-family:'Patrick Hand','Segoe Print',Inter,sans-serif}
+#bTitle{color:#fcd34d;font-size:26px;margin-bottom:2px}
+#bMeta{color:#7dd3fc;font-size:13px;margin-bottom:10px}
+.stitle{color:#67e8f9;font-size:17px;margin-bottom:6px}
+.sbody{font-size:24px;line-height:1.5;letter-spacing:.3px;color:#f8fafc}
+.w.say{background:#fde047;color:#111;border-radius:3px}
+.tex{margin:10px 0;padding:8px;background:#0a1f18;border-radius:6px;overflow-x:auto;color:#fff;font-size:20px}
+pre.raw{white-space:pre-wrap;background:#0a1f18;padding:8px;border-radius:6px;font:13px monospace;color:#a7f3d0}
+textarea#ltx{width:100%;min-height:54px;font:13px monospace}
+.dots{margin-top:10px;color:#34d399;letter-spacing:3px}
+.note{color:var(--mut);font-size:12px;font-family:Inter,sans-serif}
+#ctl{flex-wrap:nowrap;overflow-x:auto;height:46px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--bg)}
+#ctl>*{flex:none}#ctl button{padding:5px 9px}
+#setRow{flex-wrap:nowrap;overflow-x:auto;height:46px;white-space:nowrap}
+#setRow>*{flex:none}
+.bar{height:46px;flex-wrap:nowrap;overflow-x:auto}.bar>*{flex:none}
+#secStrip{height:46px;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+#secStrip>*{flex:none}
+#nav{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+#qline{padding:6px 12px 0}
+.blk{margin-top:14px}.blk:first-child{margin-top:0}
+.chalk{display:inline-block;vertical-align:-4px;margin-left:8px;width:34px;height:16px}
+#board .sbody,#board .tex,#board pre.raw{text-shadow:0 0 1px #fff6}
+#sum{margin:0 12px 10px;padding:12px;border:1px solid #065f46;background:#06281f;border-radius:8px;display:none}
+#sum h4{margin:0 0 6px;color:#34d399}
+#sumTxt{white-space:pre-wrap}
+.ask{display:flex;gap:6px}.ask input{flex:1}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:10px;max-width:520px}
+dialog input{width:100%;margin:8px 0}
+/* ===== Touch-friendly base ===== */
+button,select,input[type=text],input[type=number],input[type=range],.chip{
+ touch-action:manipulation;
+ -webkit-tap-highlight-color:rgba(16,185,129,.25);
+}
+/* ===== Tablet / small laptop (<=900px) ===== */
+@media(max-width:900px){
+ body{height:auto;min-height:100dvh;min-height:100vh}
+ main{display:block}
+ #left{height:min(72vh,640px);border-right:0;border-bottom:2px solid var(--line)}
+ #right{overflow:visible;min-height:50vh}
+ header{padding:8px 10px;gap:8px}
+ header h1{font-size:13px}
+ header small{font-size:10px}
+ #title{min-width:0;max-width:none;width:100%;order:30}
+ #status{order:31;width:100%}
+ #safe{display:none}
+ #btnMenu{display:inline-flex;align-items:center;justify-content:center;min-width:44px}
+ .hdrMore{display:none;width:100%;order:25;padding:6px 0;border-top:1px solid var(--line);margin-top:2px}
+ header.menuOpen .hdrMore{display:flex}
+ button{padding:8px 12px;font-size:13px;min-height:40px}
+ #setRow{height:auto;min-height:46px;padding:6px 8px;gap:8px;flex-wrap:wrap}
+ #setRow label,#setRow select,#setRow button{font-size:13px}
+ #ctl{height:auto;min-height:48px;padding:6px 8px;gap:8px;flex-wrap:wrap}
+ #ctl button{min-height:42px;padding:8px 12px}
+ #board{height:auto;min-height:42vh;max-height:70vh;padding:14px 16px;font-size:15px}
+ #bTitle{font-size:20px}
+ .sbody{font-size:18px}
+ #secStrip{height:auto;min-height:42px;padding:6px 8px}
+ .ask input{min-height:42px;font-size:16px} /* 16px avoids iOS zoom */
+ .ask button{min-height:42px}
+ footer{font-size:10px;padding:6px 10px}
+ #libHint{display:none}
+}
+/* ===== Phone (<=600px) ===== */
+@media(max-width:600px){
+ header{padding:6px 8px;gap:6px}
+ header .logo img{height:36px}
+ header h1{font-size:12px;line-height:1.25}
+ header small{display:none} /* hide long subtitle on phone */
+ .hdrTitle{flex:1;min-width:0}
+ #title{font-size:14px;padding:8px}
+ button{padding:8px 10px;font-size:12px;min-height:42px;border-radius:10px}
+ button.pri{min-height:44px}
+ .hdrPrimary{width:100%;justify-content:stretch}
+ .hdrPrimary > *{flex:1 1 auto}
+ .hdrPrimary button,.hdrPrimary label button{width:100%}
+ .hdrMore button{flex:1 1 40%;min-height:44px}
+ #left{height:min(55vh,480px)}
+ #scroll{padding:8px}
+ #empty{margin:6vh auto;padding:0 8px;font-size:13px}
+ #board{padding:12px 14px;border-width:6px;min-height:38vh}
+ #bTitle{font-size:18px}
+ #bMeta{font-size:12px}
+ .sbody{font-size:16px;line-height:1.45}
+ .stitle{font-size:15px}
+ .tex{font-size:16px;padding:8px}
+ #setRow{gap:6px}
+ #setRow label{font-size:12px}
+ #setRow select{max-width:42vw;font-size:13px;min-height:40px}
+ #ctl button{flex:1 1 auto;min-width:calc(33% - 8px)}
+ #q{font-size:16px;min-height:44px}
+ #qGo,#bMic{min-height:44px;min-width:44px}
+ #libBar{padding:6px 8px;font-size:11px}
+ .chip{padding:6px 10px;min-height:36px;font-size:12px}
+ dialog{width:94vw;max-width:94vw;margin:auto;padding:14px}
+ #guideDlg{width:96vw;max-width:96vw;padding:14px 12px}
+}
+/* ===== Offline Class overlay ===== */
+#ocOverlay{display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.88);align-items:center;justify-content:center;padding:1.5vh 1.5vw;
+ padding-top:max(1.5vh,env(safe-area-inset-top));padding-bottom:max(1.5vh,env(safe-area-inset-bottom))}
+#ocOverlay.on{display:flex}
+#ocFrame{width:96vw;height:96vh;max-width:1600px;background:#0b1220;border:2px solid #34d399;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px #000a}
+#ocTop{flex:none;display:flex;align-items:center;gap:12px;padding:8px 14px;background:#0f172a;border-bottom:1px solid #243049;flex-wrap:wrap}
+#ocProf{display:flex;align-items:center;gap:10px}
+#ocProf svg{width:48px;height:48px;filter:drop-shadow(0 2px 4px #0008)}
+#ocProf b{font-size:13px;color:#a7f3d0}
+#ocTitleBar{flex:1;text-align:center;min-width:120px}
+#ocTitleBar h2{margin:0;font-size:16px;color:#34d399}
+#ocTitleBar small{color:#94a3b8;font-size:11px}
+#ocCtrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+#ocCtrls button{padding:8px 14px;font-size:13px;min-height:42px}
+#ocMain{flex:1;min-height:0;display:grid;grid-template-columns:1.35fr 0.65fr;gap:0}
+#ocBoard{overflow:auto;padding:22px 28px;background:#14241c;border-right:8px solid #4a2e1b;display:flex;flex-direction:column;
+ font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Arial,sans-serif;
+ -webkit-overflow-scrolling:touch}
+#ocSlideTitle{color:#fde68a;font-size:26px;font-weight:700;margin:0 0 8px;line-height:1.3;letter-spacing:-0.01em}
+#ocSlideMeta{color:#7dd3fc;font-size:13px;font-weight:500;margin:0 0 14px;opacity:0.95}
+#ocSlideBody{flex:1;font-size:18px;line-height:1.55;color:#f1f5f9;font-weight:400}
+#ocSlideBody ul{margin:4px 0 10px;padding-left:1.25em}
+#ocSlideBody li{margin:0 0 10px;padding-left:4px}
+#ocSlideBody li::marker{color:#34d399}
+#ocSlideBody .tex{margin:14px 0;padding:12px 14px;background:#0a1f18;border-radius:8px;overflow-x:auto;font-size:19px;border:1px solid #1e3a2f}
+#ocSlideBody .note{font-size:13px;color:#94a3b8;font-style:italic;margin-top:8px}
+#ocSlideBody .plan{font-size:14px;color:#a7f3d0;background:#0f2920;border-left:3px solid #34d399;padding:8px 12px;margin:0 0 14px;border-radius:0 6px 6px 0;line-height:1.45}
+#ocPdfSide{overflow:auto;background:#1e293b;padding:10px;display:flex;flex-direction:column;align-items:stretch;min-height:0}
+#ocPdfSide .hint{color:#94a3b8;font-size:12px;margin-bottom:6px;text-align:center;flex:none}
+#ocZoomBar{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap;justify-content:center;flex:none}
+#ocZoomBar button{padding:8px 12px;font-size:13px;min-height:40px}
+#ocZoomVal{font-size:12px;color:#a7f3d0;min-width:42px;text-align:center}
+#ocScrollBox{flex:1;min-height:0;overflow:auto;width:100%;background:#334155;border-radius:6px;padding:8px;-webkit-overflow-scrolling:touch}
+#ocCanvasWrap{position:relative;background:#fff;box-shadow:0 4px 16px #0006;cursor:crosshair;margin:0 auto;display:inline-block;touch-action:none}
+#ocCanvasWrap canvas{display:block;height:auto;max-width:none}
+#ocLoupe{display:none;position:fixed;width:160px;height:160px;border-radius:50%;border:3px solid #fbbf24;box-shadow:0 8px 24px #000a, inset 0 0 0 2px #0b1220;pointer-events:none;z-index:10050;background:#fff;overflow:hidden}
+#ocLoupe canvas{display:block}
+#ocSlideBody .cutimg{display:block;max-width:100%;margin:12px auto;background:#fff;border:3px solid #fbbf24;border-radius:6px;box-shadow:0 4px 14px #0006}
+#ocSlideBody .cutcap{font-size:14px;color:#94a3b8;font-family:Inter,sans-serif;text-align:center;margin-top:4px}
+#ocProgress{flex:none;padding:6px 14px;padding-bottom:max(6px,env(safe-area-inset-bottom));background:#0f172a;border-top:1px solid #243049;display:flex;align-items:center;gap:10px;font-size:12px;color:#94a3b8}
+#ocBar{flex:1;height:6px;background:#1e293b;border-radius:4px;overflow:hidden}
+#ocBar > i{display:block;height:100%;background:#10b981;width:0;transition:width .3s}
+/* Offline Class – tablet */
+@media(max-width:900px){
+ #ocMain{grid-template-columns:1fr;grid-template-rows:1fr auto}
+ #ocPdfSide{max-height:34vh;border-top:2px solid #243049;border-right:0}
+ #ocBoard{border-right:0;border-bottom:6px solid #4a2e1b;padding:16px 18px}
+ #ocFrame{width:100vw;height:100dvh;height:100vh;border-radius:0;border:0;max-width:none}
+ #ocOverlay{padding:0}
+ #ocSlideTitle{font-size:22px}
+ #ocSlideBody{font-size:17px}
+ #ocTop{padding:8px 10px;gap:8px}
+ #ocProf b{font-size:12px}
+ #ocTitleBar h2{font-size:14px}
+ #ocCtrls button{min-height:44px;padding:8px 12px;font-size:13px}
+}
+/* Offline Class – phone */
+@media(max-width:600px){
+ #ocPdfSide{max-height:28vh}
+ #ocBoard{padding:12px 14px}
+ #ocSlideTitle{font-size:18px}
+ #ocSlideBody{font-size:15px;line-height:1.45}
+ #ocSlideBody li{margin:0 0 8px}
+ #ocSlideBody .tex{font-size:15px;padding:8px 10px}
+ #ocProf svg{width:36px;height:36px}
+ #ocProf b{display:none}
+ #ocTitleBar{order:1;flex-basis:100%;text-align:left}
+ #ocCtrls{order:2;flex-basis:100%;justify-content:stretch}
+ #ocCtrls button{flex:1 1 30%;min-width:0;padding:10px 6px;font-size:12px}
+ #ocZoomBar button{min-height:42px;padding:8px 10px}
+ #ocProgress{font-size:11px;padding:8px 10px}
+}
+/* Landscape phone: give more room to board + PDF side-by-side if wide enough */
+@media(max-width:900px) and (orientation:landscape) and (min-height:360px){
+ #left{height:min(88vh,100%)}
+ #ocMain{grid-template-columns:1.2fr 0.8fr;grid-template-rows:1fr}
+ #ocPdfSide{max-height:none;border-top:0;border-left:2px solid #243049}
+ #ocBoard{border-bottom:0;border-right:6px solid #4a2e1b}
+}
+/* ===== Password gate ===== */
+#gate{
+ position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 20%,#0f2920 0%,#0b1220 55%,#020617 100%);
+ padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+}
+#gate.hidden{display:none}
+#gateCard{
+ width:100%;max-width:420px;background:#111a2e;border:1px solid #243049;border-radius:16px;
+ padding:28px 24px 24px;box-shadow:0 20px 50px #000a;text-align:center
+}
+#gateLogo{height:72px;width:auto;max-width:180px;border-radius:10px;margin:0 auto 16px;display:block;object-fit:contain}
+#gateLogo.fallback{
+ height:72px;width:72px;border-radius:50%;background:#059669;border:2px solid #34d399;
+ display:grid;place-items:center;font-weight:700;font-size:14px;color:#a7f3d0;margin:0 auto 16px
+}
+#gateTitle{margin:0 0 6px;font-size:20px;font-weight:700;color:#34d399;line-height:1.3}
+#gateSub{margin:0 0 18px;font-size:13px;color:#94a3b8;line-height:1.45}
+#gateForm{display:flex;flex-direction:column;gap:10px;text-align:left}
+#gateForm label{font-size:12px;color:#a7f3d0;font-weight:600}
+#gatePw{
+ width:100%;min-height:48px;font-size:16px;padding:10px 12px;border-radius:10px;
+ background:#0b1220;border:1px solid #334155;color:#e6edf7;letter-spacing:.04em
+}
+#gatePw:focus{outline:none;border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.25)}
+#gateGo{
+ width:100%;min-height:48px;margin-top:4px;font-size:15px;font-weight:700;
+ background:#10b981;border:1px solid #10b981;color:#04130d;border-radius:10px;cursor:pointer
+}
+#gateGo:hover{filter:brightness(1.06)}
+#gateErr{min-height:20px;margin:8px 0 0;font-size:13px;color:#f87171;text-align:center}
+#gateFoot{margin:16px 0 0;font-size:11px;color:#64748b;line-height:1.4}
+body.locked > :not(#gate){visibility:hidden !important;pointer-events:none !important}
+@media(max-width:600px){
+ #gateCard{padding:22px 16px 18px;border-radius:14px}
+ #gateTitle{font-size:18px}
+ #gateLogo{height:60px}
+}
+</style>
+</head>
+<body class="locked">
+<!-- Password protection layer -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <div id="gateCard">
+  <img id="gateLogo" src="../../../assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.className='fallback';this.removeAttribute('src');this.textContent='GARRF'">
+  <h1 id="gateTitle">Offline Class Room</h1>
+  <p id="gateSub">File reader — GARRF ANNA, a Teaching AI Assistant</p>
+  <form id="gateForm" autocomplete="off">
+   <label for="gatePw">Enter access password</label>
+   <input id="gatePw" type="password" autocomplete="current-password" placeholder="Password" required>
+   <button id="gateGo" type="submit" class="pri">Unlock classroom</button>
+  </form>
+  <div id="gateErr" aria-live="polite"></div>
+  <p id="gateFoot">Gopalkrishna Advanced Rural Research Foundation · Files stay on your device</p>
+ </div>
+</div>
+<header>
+ <div class="logo"><img src="../../../assets/logo.jpeg" alt="GARRF" onerror="this.parentNode.textContent='GARRF';this.parentNode.style.cssText='width:38px;height:38px;border-radius:50%;background:#059669;border:2px solid #34d399;display:grid;place-items:center;font-weight:700;font-size:10px'"></div>
+ <div class="hdrTitle"><h1>Prof. GARRF-Anna – Your Personal AI Research Professor</h1><small>Gopalkrishna Advanced Rural Research Foundation, India <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/></svg> / Singapore <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.2" fill="#fff"/><circle cx="8.3" cy="5" r="3" fill="#EF3340"/><g fill="#fff"><circle cx="11" cy="3" r=".7"/><circle cx="13.2" cy="4.8" r=".7"/><circle cx="12.4" cy="7.2" r=".7"/><circle cx="9.6" cy="7.2" r=".7"/><circle cx="8.8" cy="4.2" r=".01"/></g></svg></small><small>Dr. APJ Abdul Kalam Research Zero Funding Initiative · <a href="https://garrf.in" target="_blank" rel="noopener">garrf.in</a></small></div>
+ <div class="sp"></div>
+ <div class="hdrPrimary">
+  <label><button class="pri" onclick="$('file').click()" title="Upload one or more PDF / Word files">+ ADD</button><input id="file" type="file" accept=".pdf,.docx,.doc,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple hidden></label>
+  <button id="btnOffline" class="pri" disabled title="Teacher-led Offline Class (UG)">🎓 UG Class</button>
+  <button id="btnFullLecture" class="pri" disabled title="Deep teacher-led class (PG / Faculty)">📚 PG Class</button>
+  <button id="btnMenu" class="pri" type="button" title="More tools" aria-expanded="false" aria-controls="hdrMore">☰</button>
+ </div>
+ <div id="hdrMore" class="hdrMore">
+  <button id="btnGuide" class="pri" title="How to use this classroom">📖 GUIDE</button>
+  <button id="btnBookmark" class="pri" title="Bookmark or save this page for offline use">🔖 Save offline</button>
+  <button id="btnFigs" class="pri" disabled title="Browse figures from the active PDF">🖼 Figures</button>
+  <button id="btnTabs" class="pri" disabled title="Browse tables from the active PDF">📊 Tables</button>
+  <button onclick="clearDoc()" title="Remove active paper">Clear</button>
+  <button onclick="clearAllDocs()" title="Remove all papers">Clear all</button>
+  <span id="safe">🔒 Offline-safe. Files stay on your device.</span>
+ </div>
+ <input id="title" type="text" placeholder="Paper title (editable)" title="Edit paper title">
+ <span id="status">No file loaded</span>
+</header>
+<div id="libBar" style="display:none;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 14px;background:#0f172a;border-bottom:1px solid var(--line);font-size:12px">
+ <span style="color:#94a3b8;font-weight:600">Library</span>
+ <span id="libList" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"></span>
+ <span id="libHint" style="color:#64748b;margin-left:8px">Use + ADD for more papers. Classes are per active paper; Ask searches all. See 📖 GUIDE.</span>
+</div>
+
+
+<!-- ===== OFFLINE CLASS OVERLAY (≈90% screen) ===== -->
+<div id="ocOverlay" aria-hidden="true">
+ <div id="ocFrame">
+  <div id="ocTop">
+   <div id="ocProf">
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#f5c9a0"/><path d="M12 30c0-14 10-20 20-20s20 6 20 20c-4-8-10-11-20-11s-16 3-20 11z" fill="#4b5563"/><circle cx="32" cy="9" r="6" fill="#4b5563"/><g fill="none" stroke="#111" stroke-width="2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><circle cx="24" cy="34" r="1.8"/><circle cx="40" cy="34" r="1.8"/><path d="M26 46q6 5 12 0" stroke="#7c2d12" stroke-width="2" fill="none"/><path d="M14 62q18-14 36 0z" fill="#059669"/></svg>
+    <b>Prof. GARRF-Anna</b>
+   </div>
+   <div id="ocTitleBar"><h2 id="ocPaperTitle">Offline Class</h2><small id="ocPaperMeta"></small></div>
+   <div id="ocCtrls">
+    <button id="ocStart" class="pri">▶ Start Class</button>
+    <button id="ocPause">⏸ Pause</button>
+    <button id="ocPrev">◀ Prev</button>
+    <button id="ocNext">Next ▶</button>
+    <button id="ocRestart">↻ Restart</button>
+    <button id="ocExit">✕ Exit Class</button>
+   </div>
+  </div>
+  <div id="ocMain">
+   <div id="ocBoard">
+    <div id="ocSlideTitle">Welcome to our Offline Class</div>
+    <div id="ocSlideMeta"></div>
+    <div id="ocSlideBody"><div class="sbody">Load a paper and press Start Class.</div></div>
+   </div>
+   <div id="ocPdfSide">
+    <div class="hint">PDF page – zoom buttons or 🔍 magnifier (hover / click)</div>
+    <div id="ocZoomBar">
+     <button id="ocZOut" title="Zoom out">−</button>
+     <span id="ocZoomVal">100%</span>
+     <button id="ocZIn" title="Zoom in">+</button>
+     <button id="ocZFit" title="Fit width">Fit</button>
+     <button id="ocMag" class="pri" title="Toggle magnifying glass">🔍 Magnifier</button>
+     <button id="ocPgPrev" title="Previous page">◀</button>
+     <button id="ocPgNext" title="Next page">▶</button>
+    </div>
+    <div id="ocScrollBox"><div id="ocCanvasWrap"><canvas id="ocCv"></canvas></div></div>
+   </div>
+  </div>
+  <div id="ocProgress"><span id="ocIdx">Slide 0 / 0</span><div id="ocBar"><i id="ocBarFill"></i></div><span id="ocStatus">Ready</span></div>
+ </div>
+</div>
+<div id="ocLoupe" aria-hidden="true"><canvas id="ocLoupeCv" width="160" height="160"></canvas></div>
+
+<main>
+ <!-- LEFT 50% : PDF -->
+ <section class="pane" id="left">
+  <div class="bar">
+   <button id="pPrev" title="Previous page">◀</button>
+   <input id="pNum" type="number" min="1" value="1" style="width:62px"><span id="pTot">/ 0</span>
+   <button id="pNext" title="Next page">▶</button>
+   <button id="zOut" title="Zoom out">−</button><span id="zVal">100%</span><button id="zIn" title="Zoom in">+</button>
+  </div>
+  <div id="secStrip"><div id="nav"><span class="note">Sections appear here after upload.</span></div></div>
+  <div id="scroll">
+   <div id="empty"><div style="font-size:42px">📄</div><p>Press <b>+ ADD PDF / Word</b> to load one or more papers. Then open <b>📖 GUIDE</b> if you are new. Offline Class is taught per active paper; Ask searches your full library.</p><div id="safeBig">🔒 Offline-safe. Files stay on your device — never uploaded to a server. Always verify numbers and equations in the original PDF.</div></div>
+
+   <div id="wrap"><canvas id="cv"></canvas><div id="hl"></div><div class="tl" id="tl"></div>
+    <div id="prof"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#f5c9a0"/><path d="M12 30c0-14 10-20 20-20s20 6 20 20c-4-8-10-11-20-11s-16 3-20 11z" fill="#4b5563"/><circle cx="32" cy="9" r="6" fill="#4b5563"/><g fill="none" stroke="#111" stroke-width="2"><circle cx="24" cy="34" r="6"/><circle cx="40" cy="34" r="6"/><path d="M30 34h4"/></g><circle cx="24" cy="34" r="1.8"/><circle cx="40" cy="34" r="1.8"/><path d="M26 46q6 5 12 0" stroke="#7c2d12" stroke-width="2" fill="none"/><path d="M14 62q18-14 36 0z" fill="#059669"/></svg><b>Prof. GARRF-Anna</b></div>
+   </div>
+   <div id="docView"></div>
+  <div id="toast"></div>
+  </div>
+ </section>
+
+ <!-- RIGHT 50% : PROFESSOR -->
+ <section class="pane" id="right">
+  <div class="sec row" id="setRow">
+   <label>Level <select id="level"><option value="ug">Undergraduate</option><option value="pg" selected>Postgraduate</option><option value="phd">PhD Scholar</option><option value="fac">Faculty / Researcher</option></select></label>
+   <label>Accent <select id="accent"><option value="IN">🇮🇳 Indian</option><option value="SG">🇸🇬 Singapore</option><option value="US">🇺🇸 US</option><option value="GB">🇬🇧 UK</option></select></label>
+   <label>OCR lang <select id="ocrLang" title="Language for OCR on scanned / image PDFs and bad encoding">
+     <option value="eng" selected>English</option>
+     <option value="hin">Hindi (हिन्दी)</option>
+     <option value="tam">Tamil (தமிழ்)</option>
+     <option value="tel">Telugu (తెలుగు)</option>
+     <option value="kan">Kannada (ಕನ್ನಡ)</option>
+     <option value="mal">Malayalam (മലയാളം)</option>
+     <option value="ben">Bengali (বাংলা)</option>
+     <option value="mar">Marathi (मराठी)</option>
+     <option value="guj">Gujarati (ગુજરાતી)</option>
+     <option value="pan">Punjabi (ਪੰਜਾਬੀ)</option>
+     <option value="urd">Urdu (اردو)</option>
+     <option value="eng+hin">English + Hindi</option>
+     <option value="eng+tam">English + Tamil</option>
+     <option value="eng+tel">English + Telugu</option>
+    </select></label>
+   <label>Voice <select id="gender"><option value="F">Female</option><option value="M">Male</option></select></label>
+   <select id="voice" style="max-width:150px" title="Fine-tune: pick any installed voice"></select>
+   <label><input type="checkbox" id="autoRead" checked> Auto-read</label><button id="bTest" title="Test the selected voice">🔈 Test voice</button>
+   <label>Speed <input id="rate" type="range" min="0.6" max="1.4" step="0.05" value="0.95" style="width:90px"></label>
+   <span class="sp"></span>
+   <span id="aiBadge" class="badge b-basic">Basic mode (no AI)</span><button id="cfgBtn" title="Connect AI service">⚙</button>
+  </div>
+  <div id="elems" hidden></div>
+
+  <div id="ctl" class="row">
+   <button id="bPrev">◀ Previous</button><button id="bNext" class="pri">Continue ▶</button><button id="bRep">↻ Repeat</button>
+   <button id="bSay">🔊 Read Aloud</button><button id="bPause">⏸ Pause</button><button id="bStop">⏹ Stop</button>
+   <button id="bSum">📝 Generate Compact Summary</button>
+  </div>
+  <div id="board">
+   <div id="bTitle">Welcome, I am Prof. GARRF-Anna</div><div id="bMeta"></div>
+   <div id="bStep"><div class="sbody">Upload a paper to begin.</div></div>
+   <div class="dots" id="dots"></div>
+  </div>
+  <div id="sum"><h4>Compact summary <span id="sumKind" class="note"></span></h4><div id="sumTxt"></div><div style="margin-top:8px"><button id="bCopy">Copy summary</button></div></div>
+
+  <div class="sec"><div id="vstat" class="note"></div><h3>Ask Prof. GARRF-Anna (searches all uploaded papers)</h3>
+   <div class="ask"><input id="q" type="text" placeholder="Ask about this paper or any paper in your library"><button id="qGo" class="pri">Ask</button><button id="bMic" title="Speak your question or say: continue, previous, repeat, stop, pause, summary">🎤 Speak</button></div></div>
+
+ </section>
+</main>
+
+<footer>
+ <div><b>© Dr Annamdas Venu Gopal Madhav Annamdas</b> · Proprietary Product of GARRF 2026 · Developed for Free / Low-Cost Educational Purpose</div>
+ <div>The accuracy of the Teacher depends on the parsing of data and training. GARRF is not responsible for mistakes.</div>
+</footer>
+
+<dialog id="dlg"><form method="dialog">
+ <h3 style="margin-top:0">Connect an AI service</h3>
+ <p class="note">Enter the URL of <b>your own secure proxy</b> (e.g. a Cloudflare Worker or server on garrf.in) that holds the API key. Never put an API key in this page. Leave empty for Basic mode. See the contract in the source comments.</p>
+ <input id="cfgUrl" type="text" placeholder="https://garrf.in/api/prof-anna">
+ <div class="row"><button id="cfgSave" class="pri" value="ok">Save</button><button value="cancel">Cancel</button></div>
+</form></dialog>
+
+<dialog id="guideDlg" style="max-width:720px;width:92vw;max-height:88vh;overflow:auto;padding:18px 22px">
+ <form method="dialog">
+  <h2 style="margin:0 0 8px;color:#34d399;font-size:18px">📖 GUIDE — How to use Prof. GARRF-Anna</h2>
+  <p class="note" style="margin:0 0 12px">Teacher-led offline classroom for research papers. Read this once, then explore.</p>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">1. Offline &amp; privacy</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li><b>Files never leave your device.</b> PDF / Word stay in the browser. No server upload of your papers.</li>
+   <li>Press <b>🔖 Save offline</b> to download a copy of this app and bookmark the page (Ctrl+D / Cmd+D).</li>
+   <li>Basic mode works fully offline after the page and libraries are loaded once.</li>
+   <li>Optional AI (⚙) only talks to <b>your</b> proxy URL — never put an API key in this page.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">2. Add papers (+ ADD)</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li>Press <b>+ ADD PDF / Word</b> (top bar). You can select <b>multiple</b> files at once.</li>
+   <li>Each paper joins the <b>Library</b> bar. Click a chip to switch the active paper.</li>
+   <li>Offline Class is per active paper. <b>Ask</b> searches <b>all</b> papers in the library.</li>
+   <li>Use <b>Clear</b> (active only) or <b>Clear all</b> when finished.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">3. Left side — the PDF (click to teach)</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li>Click a <b>heading</b>, <b>paragraph</b>, <b>figure caption</b>, <b>table caption</b>, or <b>equation</b> on the page. The professor explains that target on the right board.</li>
+   <li>Section chips under the page controls jump to major headings.</li>
+   <li>Use page ◀ ▶ and zoom − + on the left toolbar.</li>
+   <li>Figure / Table chips in the nav open those media quickly.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">4. Right side — professor board &amp; controls</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li><b>Continue ▶</b> — next teaching step for the current target.</li>
+   <li><b>◀ Previous</b> / <b>↻ Repeat</b> — move among steps; <b>🔊 Read Aloud</b> speaks the current step.</li>
+   <li><b>⏸ Pause</b> / <b>⏹ Stop</b> — control speech.</li>
+   <li><b>📝 Generate Compact Summary</b> — short extractive summary of the active paper.</li>
+   <li><b>Ask</b> box — type a question; it searches your whole library. <b>🎤 Speak</b> for voice input / commands (continue, previous, repeat, stop, pause, summary).</li>
+   <li>Level (UG / PG / PhD / Faculty), accent, <b>OCR lang</b> (English + major Indian languages), voice, and speed are in the top settings row.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">5. Offline Class (full lecture mode)</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li><b>🎓 Offline Class (UG)</b> — clearer, shorter classroom path.</li>
+   <li><b>📚 Offline Class (PG / Faculty)</b> — denser seminar-style slides.</li>
+   <li>In class: <b>Start</b> → listen; <b>Pause</b>; <b>Prev / Next</b>; <b>Restart</b>; <b>Exit</b>.</li>
+   <li>Right pane shows the PDF page. Use zoom and <b>🔍 Magnifier</b> (hover or click) when a figure, table, or equation is hard to read.</li>
+   <li><b>🖼 Figures</b> / <b>📊 Tables</b> open a gallery of only those items.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">6. Figures, tables, equations on the board</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li>The system crops the region from the PDF. <b>Captions may be above or below</b> — density decides the band.</li>
+   <li><b>Equations</b> are shown as a <b>direct PDF crop</b> (not reconstructed text). Prefer the image.</li>
+   <li>Speech <b>skips equation numbers, list numbers, and page numbers</b>. Dense property lists, specimen dimensions, and material dumps are <b>not read aloud</b> — the board shows a short pointer and you look at the table/PDF crop.</li>
+   <li>Long experimental-setup / fabrication paragraphs are taught as a <b>short story</b> (e.g. sandwiched beam + embedded PZT), not every curing clause.</li>
+   <li>Equations: the professor points to derivation and purpose; <b>symbols are not read</b> (one hearing is not enough to own an equation).</li>
+   <li>Numbers on the board may appear in <b>[brackets]</b> for clarity.</li>
+   <li>Numbered lists stay as clean items. If a crop looks incomplete, check the live PDF (zoom / magnifier).</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">7. What PDFs work best</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li>Works well on <b>downloaded journal, conference, and textbook PDFs</b> (text-based).</li>
+   <li>Scanned / image-only pages need OCR (select language in the top bar). First OCR load needs internet once; then offline.</li>
+   <li>Broken font encoding (θ for “ti”, □ boxes, “RRR” garbage) is cleaned where possible; if text is still wrong, use OCR lang or the live PDF.</li>
+  </ul>
+
+  <h3 style="color:#fde68a;font-size:14px;margin:14px 0 6px">8. Indian languages (OCR &amp; speech)</h3>
+  <ul style="margin:0;padding-left:1.2em;line-height:1.55;color:#e2e8f0">
+   <li>Use the <b>OCR lang</b> dropdown (top settings) when the PDF is in Hindi, Tamil, Telugu, Kannada, Malayalam, Bengali, Marathi, Gujarati, Punjabi, or Urdu (or English + one of these).</li>
+   <li>Speech accent already includes <b>Indian English</b>. Device must have the matching voice installed for best quality.</li>
+   <li>OCR language packs download on first use of that language (needs internet once).</li>
+  </ul>
+
+  <h3 style="color:#fbbf24;font-size:14px;margin:14px 0 6px">⚠ Disclaimer — accuracy</h3>
+  <div style="background:#1c1917;border:1px solid #92400e;border-radius:8px;padding:10px 12px;color:#fde68a;line-height:1.5;font-size:13px">
+   This tool is for <b>study and teaching support</b>. Parsing of PDFs (especially scanned or complex layouts), OCR, and auto-generated slides can miss or mis-crop content. Equations and tables may be incomplete on the board.<br><br>
+   <b>Always verify important facts, numbers, equations, and citations directly in the original PDF or Word file.</b> GARRF and the authors are not responsible for mistakes arising from parsing or summarisation. Use this as a guide, not as a substitute for reading the source.
+  </div>
+
+  <div class="row" style="margin-top:16px;justify-content:flex-end">
+   <button class="pri" value="ok">Got it — close GUIDE</button>
+  </div>
+ </form>
+</dialog>
+
+<script>
+'use strict';
+/* =====================================================================
+ AI INTEGRATION CONTRACT (the only place AI is plugged in: aiCall())
+ The page POSTs JSON to CFG.endpoint:
+   { task:'lesson'|'summary'|'ask', level:'ug'|'pg'|'phd'|'fac', docTitle, outline:[{name,page}],
+     kind:'section'|'paragraph'|'selection'|'figure'|'table'|'equation'|'question',
+     title, page, text, context, refs:[sentences citing it], question? }
+ and expects: lesson/ask -> { steps:[{title, body, tex?}] }   summary -> { summary:"..." }
+   body = plain prose (say equations in words, it is read aloud); tex = optional LaTeX (typeset by MathJax).
+ For kind 'equation': image = PNG data-URL of the equation as printed; definitions = sentences from elsewhere in the paper that define its symbols.
+   Reply: step 1 {body: ONE sentence saying what relation the equation expresses (never read symbols aloud), tex: exact LaTeX transcribed from the image};
+   next steps explain each symbol using ONLY the supplied text. Send the image to a vision-capable model.
+ Server-side system prompt must say: answer ONLY from the supplied text; say when the text is insufficient;
+ never invent numbers, citations or findings; label your own suggestions as "Professor's suggestion".
+ Minimal Cloudflare Worker (key lives in env.KEY, restrict CORS to https://garrf.in, add rate-limiting):
+   export default{async fetch(req,env){const p=await req.json();
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':env.KEY,
+     'anthropic-version':'2023-06-01','content-type':'application/json'},body:JSON.stringify({model:env.MODEL,
+     max_tokens:1500,system:env.SYSTEM,messages:[{role:'user',content:JSON.stringify(p)}]})});
+    const j=await r.json();const t=j.content[0].text; return new Response(t,{headers:{'content-type':'application/json',
+     'access-control-allow-origin':'https://garrf.in'}})}}
+ ===================================================================== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* ----- Password gate (client-side access layer) ----- */
+const GATE_KEY='garrf_anna_unlocked_v1';
+const GATE_PASS='IISCNTU';
+function unlockClassroom(){
+ document.body.classList.remove('locked');
+ const g=$('gate'); if(g){ g.classList.add('hidden'); g.setAttribute('aria-hidden','true'); }
+ try{ sessionStorage.setItem(GATE_KEY,'1'); }catch(e){}
+}
+function initGate(){
+ const g=$('gate'), form=$('gateForm'), pw=$('gatePw'), err=$('gateErr');
+ if(!g||!form||!pw) return;
+ try{ if(sessionStorage.getItem(GATE_KEY)==='1'){ unlockClassroom(); return; } }catch(e){}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  const val=(pw.value||'').trim();
+  if(val===GATE_PASS){
+   if(err) err.textContent='';
+   // Unlock speech audio in the same user gesture (critical on iOS / mobile Chrome)
+   try{ if(typeof unlock==='function') unlock(true); }catch(ex){}
+   unlockClassroom();
+   try{ pw.value=''; }catch(ex){}
+  } else {
+   if(err) err.textContent='Incorrect password. Try again.';
+   pw.value='';
+   pw.focus();
+  }
+ });
+ setTimeout(()=>{ try{ pw.focus(); }catch(e){} }, 200);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initGate);
+else initGate();
+const CFG={endpoint:''};try{CFG.endpoint=localStorage.getItem('garrf_ai_endpoint')||''}catch(e){}
+const LV={ug:{n:2,t:'Undergraduate'},pg:{n:3,t:'Postgraduate'},phd:{n:3,t:'PhD'},fac:{n:4,t:'Faculty'}};
+/* Multi-paper library: each entry holds its own pdf/pages/doc; S.* mirrors the ACTIVE paper for rendering & class */
+const S={kind:'pdf',pdf:null,pages:{},page:1,zoom:1,scale:1,sel:null,lesson:null,tok:0,rt:null,doc:null,level:'pg',
+  docs:[], activeId:null, nextId:1};
+function activeEntry(){return S.docs.find(d=>d.id===S.activeId)||null}
+function syncActiveFromEntry(E){
+  if(!E){S.pdf=null;S.pages={};S.doc=null;S.kind='pdf';S.page=1;S.sel=null;return}
+  S.pdf=E.pdf;S.pages=E.pages||{};S.doc=E.doc;S.kind=E.kind||'pdf';S.page=E.page||1;S.sel=null;
+  S.zoom=E.zoom||1;
+}
+function pushDocEntry(partial){
+  const id=S.nextId++;
+  const E=Object.assign({id,title:'',authors:'',kind:'pdf',pdf:null,pages:{},doc:null,page:1,zoom:1,fileName:''},partial);
+  S.docs.push(E);S.activeId=id;syncActiveFromEntry(E);return E;
+}
+function renderLibBar(){
+  const bar=$('libBar'), list=$('libList'); if(!bar||!list) return;
+  if(!S.docs.length){bar.style.display='none';list.innerHTML='';return}
+  bar.style.display='flex';
+  list.innerHTML=S.docs.map(d=>{
+    const on=d.id===S.activeId;
+    const short=(d.title||d.fileName||'Paper').slice(0,42)+( (d.title||d.fileName||'').length>42?'…':'');
+    return '<button class="chip" data-id="'+d.id+'" style="'+(on?'background:#065f46;border-color:#34d399;color:#a7f3d0':'')+'" title="'+esc(d.title||d.fileName)+'">'+(on?'● ':'')+esc(short)+'</button>';
+  }).join('');
+  list.querySelectorAll('button[data-id]').forEach(btn=>{
+    btn.onclick=()=>switchToDoc(+btn.getAttribute('data-id'));
+  });
+}
+async function switchToDoc(id){
+  const E=S.docs.find(d=>d.id===id); if(!E) return;
+  stopSpeech(); ocExit();
+  S.activeId=id; syncActiveFromEntry(E);
+  $('title').value=E.doc&&E.doc.title?E.doc.title:(E.title||E.fileName||'');
+  if(E.doc) E.doc.title=$('title').value;
+  $('empty').style.display='none';
+  buildNav();
+  const nPages=E.kind==='pdf'&&E.pdf?E.pdf.numPages:1;
+  setStatus((E.kind==='pdf'&&E.pdf?nPages+' pages · ':'')+(E.doc&&E.doc.sections?E.doc.sections.length:0)+' headings · library '+S.docs.length+' paper(s)');
+  if(E.kind==='pdf'&&E.pdf){ setKind('pdf'); await showPage(E.page||1); }
+  else if(E.kind==='docx'){ setKind('docx'); /* docView already holds last? re-bind if stored */ }
+  $('bTitle').textContent='Ready: '+(E.doc&&E.doc.title?E.doc.title:E.fileName);
+  $('bMeta').textContent=E.doc&&E.doc.authors?cap(E.doc.authors,140):'';
+  $('bStep').innerHTML='<div class="sbody">Click a section, paragraph, figure or equation — or open Offline Class. Ask searches <b>all</b> uploaded papers.</div>';
+  $('btnOffline').disabled=false;$('btnFullLecture').disabled=false;if($('btnFigs'))$('btnFigs').disabled=false;if($('btnTabs'))$('btnTabs').disabled=false;
+  renderLibBar();
+  toast('Active: '+(E.doc&&E.doc.title?E.doc.title:E.fileName),2500);
+}
+function allSents(){
+  const out=[];
+  S.docs.forEach(E=>{
+    const title=E.doc&&E.doc.title?E.doc.title:(E.fileName||'Paper');
+    (E.doc&&E.doc.sents||[]).forEach(s=>out.push(Object.assign({},s,{docTitle:title,docId:E.id})));
+  });
+  return out;
+}
+function allSectionsText(){
+  return S.docs.map(E=>{
+    const title=E.doc&&E.doc.title?E.doc.title:(E.fileName||'Paper');
+    const body=(E.doc&&E.doc.sections||[]).map(s=>'## '+s.name+'\n'+s.text).join('\n');
+    return '# Paper: '+title+'\n'+body;
+  }).join('\n\n');
+}
+const NOTE_LINE=/author to whom|correspondence should be addressed|corresponding author|©|printed in the uk|publishing ltd|all rights reserved|downloaded from|^\d{4}-\d{3,4}[\/-]\d+|^page \d+ of \d+|institute of physics|iop publishing|smart mater\.?\s*struct|doi:\s*10\.|received \d|published \d|online at stacks|e-?mail:|nanyang technological|school of civil|some figures in this article are in colour|639798|singapore/i;
+
+const normN=t=>t.toLowerCase().replace(/\d+/g,'#').replace(/\s+/g,' ');let NOISE={};
+function isNote(b,body){const P=S.pages[b.page],t=b.text;
+ if(NOTE_LINE.test(t)&&t.length<300)return true;
+ if(/^\d{1,4}$/.test(t)&&(b.y<P.H*.1||b.y>P.H*.9))return true;
+ if(b.size<body*.9&&b.y>P.H*.78&&t.length<400&&!/^(Fig|Figure|Table)\b/i.test(t))return true;
+ if(t.length<140&&(NOISE[normN(t)]||0)>=3&&(b.y<P.H*.12||b.y>P.H*.85))return true;return false}
+const KNOWN=/^(?:[IVX]+\.?\s+|\d+(?:\.\d+)*\.?\s+)?(abstract|keywords?|key words|index terms|introduction|literature review|related work|background|research gap|objectives?|aims?|methodology|methods?|materials? and methods?|experimental(?: setup| procedure| work| methodology)?|governing equations?|mathematical model(?:l)?ing|numerical (?:model|simulation|analysis)|results?(?: and discussion)?|discussion|conclusions?|conclusions? and future (?:work|scope)|future (?:work|scope)|acknowledg(?:e)?ments?|references|bibliography|chapter\s*\d+|grade\s*[-–]?\s*\d+|subject|time to assess|answer the following|exercises?|summary|fill in the blanks|match the following)\b/i;
+const RUNIN=/^(abstract|keywords?|index terms)\s*[—–:\-.]\s*/i;
+const STOP=new Set('the a an of and or to in on for with by is are was were be this that these those it its as at from which we our their can has have had not but also into than then such using used use'.split(' '));
+
+/* ---------- toast / status ---------- */
+let tT;function toast(m,ms){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tT);tT=setTimeout(()=>t.style.display='none',ms||3500)}
+function setStatus(m){$('status').textContent=m}
+function updateMode(){const ai=!!CFG.endpoint;const b=$('aiBadge');b.textContent=ai?'AI connected':'Basic mode (no AI)';b.className='badge '+(ai?'b-ai':'b-basic');}
+
+/* ---------- text utilities ---------- */
+function splitSentences(t){t=(t||'').replace(/\b(Fig|Figs|Eq|Eqs|et al|e\.g|i\.e|vs|Dr|No|Ref|Refs|approx|Sec)\./g,'$1\u0001').replace(/(\d)\.(\d)/g,'$1\u0001$2');
+ return (t.match(/[^.!?]+(?:[.!?]+|$)/g)||[]).map(s=>s.replace(/\u0001/g,'.').trim()).filter(s=>s.length>3)}
+function cap(s,n=12000){s=s||'';return s.length>n?s.slice(0,n):s}
+function extractive(text,k=4){const ss=splitSentences(text);if(ss.length<=k)return ss.join(' ');const f={};
+ ss.forEach(s=>(s.toLowerCase().match(/[a-z]{4,}/g)||[]).forEach(w=>{if(!STOP.has(w))f[w]=(f[w]||0)+1}));
+ const sc=ss.map((s,i)=>{const w=(s.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(x=>!STOP.has(x));return{i,v:w.reduce((a,x)=>a+f[x],0)/Math.sqrt(w.length+1)+(i===0?1.5:0)}});
+ return sc.sort((a,b)=>b.v-a.v).slice(0,k).sort((a,b)=>a.i-b.i).map(x=>ss[x.i]).join(' ')}
+const CUES=[['Background',/\b(recent|growing|increasing|widely|important|demand|background|currently|industry)\b/g],
+ ['Problem / gap',/\b(however|challenge|problem|limitation|lack|difficult|remain|unresolved|gap|issue|unclear)\b/g],
+ ['Objective',/\b(aim|objective|purpose|goal|this (paper|study|work|article)|we (propose|present|develop|investigate))\b/g],
+ ['Methodology',/\b(method|approach|experiment|simulation|model|algorithm|performed|measured|setup|finite element|specimen|sensor)\b/g],
+ ['Findings',/\b(result|found|observed|achieved|demonstrate|indicate|improv|increase|decrease|reduc|accuracy|%)\b/g],
+ ['Contribution / outlook',/\b(contribut|novel|first|significan|future|conclude|implication)\b/g]];
+function cue(t){t=t.toLowerCase();let best='Key point',m=0;for(const[l,r]of CUES){const c=(t.match(r)||[]).length;if(c>m){m=c;best=l}}return best}
+
+/* ---------- PDF analysis: blocks, headings, figures, tables, equations ---------- */
+function buildBlocks(items,W,H){
+ const its=[];for(const i of items){if(typeof i.str!=='string'||!i.str.trim())continue;const t=i.transform;if(Math.abs(t[1])>Math.abs(t[0])*.5)continue;
+  its.push({s:i.str,x:t[4],y:H-t[5],h:Math.hypot(t[2],t[3])||i.height||10,w:i.width})}
+ const lines=[];let L=null;
+ for(const t of its){
+  if(L&&Math.abs(t.y-L.y)<Math.max(L.h,t.h)*.45&&t.x>=L.x1-t.h*2){L.s+=(t.x-L.x1>t.h*.12?' ':'')+t.s;L.x1=Math.max(L.x1,t.x+t.w);L.top=Math.min(L.top,t.y-t.h);L.bot=Math.max(L.bot,t.y+t.h*.25);L.h=Math.max(L.h,t.h)}
+  else{L={s:t.s,y:t.y,h:t.h,x0:t.x,x1:t.x+t.w,top:t.y-t.h,bot:t.y+t.h*.25};lines.push(L)}}
+ const keep=lines.filter(l=>!((l.y<H*.05||l.y>H*.95)&&l.s.length<60)&&!(NOTE_LINE.test(l.s)&&l.s.length<300));
+ const d=[];for(let i=1;i<keep.length;i++){const v=keep[i].y-keep[i-1].y;if(v>0&&v<keep[i].h*3)d.push(v)}
+ d.sort((a,b)=>a-b);const lead=d.length?d[d.length>>1]:12;
+ const blocks=[];let B=null;
+ for(const l of keep){const p=B&&B.lines[B.lines.length-1];
+  if(!B||l.y-p.y>lead*1.35||l.y-p.y<0||Math.abs(l.h-p.h)>p.h*.09||Math.abs(l.x0-p.x0)>W*.07){B={lines:[l]};blocks.push(B)}else B.lines.push(l)}
+ for(const b of blocks){let o='';for(const l of b.lines){const s=l.s.trim();if(!o)o=s;else if(/[A-Za-z]-$/.test(o)&&/^[a-z]/.test(s))o=o.slice(0,-1)+s;else o+=' '+s}
+  b.text=cleanPdfText(o.replace(/\s+/g,' ').trim());b.x=Math.min(...b.lines.map(l=>l.x0));b.y=Math.min(...b.lines.map(l=>l.top));
+  b.w=Math.max(...b.lines.map(l=>l.x1))-b.x;b.h=Math.max(...b.lines.map(l=>l.bot))-b.y;b.size=Math.max(...b.lines.map(l=>l.h))}
+ return blocks}
+const isEq=b=>{const t=b.text;if(t.length>220)return false;const a=(t.match(/[A-Za-z]{4,}/g)||[]).length;const m=/[=≈≤≥∑∫∂∇∞±×]/.test(t);return m&&a<=6};
+function classify(b,body){const t=b.text,w=t.split(/\s+/).length;let m;
+ if(isNote(b,body)){b.type='note';return}
+ if(/^\(\s*\d+(?:\.\d+)?[a-z]?\s*\)$/.test(t)){b.type='eqnum';b.n=t.replace(/[()\s]/g,'');return}
+ if(m=/^(Fig\.|Figure|FIG\.|FIGURE)\s*(\d+[a-z]?)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t)){b.type='figure';b.n=m[2]}
+ else if(m=/^(Table|TABLE)\s*([0-9IVX]+)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t)){b.type='table';b.n=m[2]}
+ else if(b.lines.length<=2&&t.length<=100&&(t.match(/[A-Za-z]/g)||[]).length/t.length>.6&&!isEq(b)&&!/[.,;]$/.test(t)&&((b.size>body*1.08&&w<=14)||(KNOWN.test(t)&&t.length<60)||(/^\d+(\.\d+)*\.?\s+[A-Z]/.test(t)&&w<=10&&b.size>=body*.98)||(/^[A-Z][A-Z\s\d.\-:&]{3,60}$/.test(t)&&!isEq(b))))b.type='heading';
+ else if(isEq(b)){b.type='equation';const n=/\(\s*(\d+(?:\.\d+)?)\s*\)\s*$/.exec(t);b.n=n?n[1]:''}
+ else b.type='para'}
+function cleanHead(t){let depth=1;const m=/^([IVX]+\.?|\d+(?:\.\d+)*\.?)\s+/.exec(t);let r=t;
+ if(m){r=t.slice(m[0].length);if(/^\d+\.\d+/.test(m[1]))depth=m[1].replace(/\.$/,'').split('.').length}
+ if(r===r.toUpperCase())r=r.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());return{name:r.trim(),depth}}
+/* ---------- OCR for scanned PDFs / class notes / bad font encoding ---------- */
+function textLooksGarbled(t){
+ if(!t||t.length<20) return true;
+ // Common bad ligature / encoding signs (θ and look-alikes for "ti", □, replacement char)
+ const bad=(t.match(/[θΘƟɵѳϴϑ□▯�\uFFFD\u03B8\u0398\u019F\u0275]/g)||[]).length;
+ const letters=(t.match(/[A-Za-z]/g)||[]).length;
+ if(letters<10) return true;
+ if(bad/Math.max(1,letters) > 0.025) return true; // lower threshold — trigger OCR sooner
+ // Too many isolated odd symbols
+ const weird=(t.match(/[^\x20-\x7E\n\r\tÀ-ÿ\u0900-\u097F\u0B80-\u0BFF\u0C00-\u0C7F\u0C80-\u0CFF\u0D00-\u0D7F]/g)||[]).length;
+ if(weird/Math.max(1,t.length) > 0.12) return true;
+ return false;
+}
+/* Fix frequent PDF ligature / encoding mistakes when full OCR is not used.
+   Many textbook / journal PDFs map the "ti" ligature (and similar) to Greek theta θ or look-alikes. */
+function cleanPdfText(t){
+ if(!t) return t;
+ // Broad set of theta-like / private-use glyphs that PDF.js sometimes emits for "ti"
+ const TH = '[θΘƟɵѳϴϑ\\u03B8\\u0398\\u019F\\u0275\\u0473\\u03F4\\u03D1]';
+ let s = String(t);
+ // High-value whole-word fixes first (case-insensitive)
+ s = s
+  .replace(/Acθviθes/gi,'Activities')
+  .replace(/acθviθ/gi,'activit')
+  .replace(/Addiθon/gi,'Addition')
+  .replace(/Parθcipaθon/gi,'Participation')
+  .replace(/Communiθy/gi,'Community')
+  .replace(/quesθons/gi,'questions')
+  .replace(/quesθon/gi,'question')
+  .replace(/funcθon/gi,'function')
+  .replace(/informaθon/gi,'information')
+  .replace(/educaθon/gi,'education')
+  .replace(/organizaθon/gi,'organization')
+  .replace(/organisaθon/gi,'organisation')
+  .replace(/relaθon/gi,'relation')
+  .replace(/situaθon/gi,'situation')
+  .replace(/condiθon/gi,'condition')
+  .replace(/posiθon/gi,'position')
+  .replace(/secθon/gi,'section')
+  .replace(/acθon/gi,'action')
+  .replace(/reacθon/gi,'reaction')
+  .replace(/producθon/gi,'production')
+  .replace(/descripθon/gi,'description')
+  .replace(/definiθon/gi,'definition')
+  .replace(/introducθon/gi,'introduction')
+  .replace(/concluθon/gi,'conclusion')
+  .replace(/applicaθon/gi,'application')
+  .replace(/calculaθon/gi,'calculation')
+  .replace(/observaθon/gi,'observation')
+  .replace(/investigaθon/gi,'investigation')
+  .replace(/parθcip/gi,'particip')
+  .replace(/acθvi/gi,'activit');
+ // General: letter + theta-like + letter → letter + "ti" + letter
+ s = s.replace(new RegExp('([A-Za-z])'+TH+'([A-Za-z])','g'),'$1ti$2');
+ // Lone theta-like → "ti" (after the above)
+ s = s.replace(new RegExp(TH,'g'),'ti');
+ // Common ligatures and replacement / box chars
+ s = s
+  .replace(/ﬁ/g,'fi').replace(/ﬂ/g,'fl').replace(/ﬀ/g,'ff').replace(/ﬃ/g,'ffi').replace(/ﬄ/g,'ffl')
+  .replace(/ﬀ/g,'ff').replace(/ﬆ/g,'st')
+  .replace(/\uFFFD/g,'').replace(/[□▯■▪▫◆◇■□]/g,'')
+  .replace(/\u00A0/g,' ');
+ // Collapse runs of single capital letters that are encoding garbage (e.g. "R R R 1 R")
+ s = s.replace(/\b([A-Z])(?:\s+\1){2,}\b/g,'');
+ s = s.replace(/\b([A-Z])\s+\1\s+\1\b/g,'');
+ // Fix "Eqs. .14" / "Eq. .19" style broken refs → plain "equations" (numbers dropped to avoid reading errors)
+ s = s.replace(/\bEqs?\.?\s*\.?\s*\d+(?:\s*[–\-]\s*\.?\s*\d+)?\b/gi,'equations');
+ s = s.replace(/\bEquations?\s*\.?\s*\d+(?:\s*[–\-]\s*\.?\s*\d+)?\b/gi,'equations');
+ // Numbered list: "… Activities 2. Non Economic" → split so trailing next-number does not stick
+ // Leave the split to normalizeNumberedList / bulletsFromText
+ s = s.replace(/\s+/g,' ').trim();
+ return s;
+}
+/* Turn "1. A 2. B 3. C" style text into clean list lines without number-shift bugs */
+function normalizeNumberedList(t){
+ if(!t) return t;
+ let s=String(t).replace(/\s+/g,' ').trim();
+ // Pattern: digit(s). Item text digit(s). Item text …
+ if(!/\d+\.\s+\S/.test(s)) return s;
+ const items=[];
+ const re=/(?:^|\s)(\d{1,2})\.\s+([A-Za-z][^]*?)(?=(?:\s+\d{1,2}\.\s+[A-Za-z])|$)/g;
+ let m;
+ while((m=re.exec(s))){
+  let body=(m[2]||'').trim().replace(/\s+\d{1,2}\.\s*$/,'').trim();
+  // Drop a trailing "N." that belonged to the next item
+  body=body.replace(/\s+\d{1,2}\.?$/,'');
+  if(body.length>=2) items.push(body);
+ }
+ if(items.length>=2) return items.join('\n');
+ return s;
+}
+async function renderPageCanvas(pageNum, scale=2){
+ const page=await S.pdf.getPage(pageNum);
+ const vp=page.getViewport({scale});
+ const c=document.createElement('canvas');
+ c.width=Math.ceil(vp.width); c.height=Math.ceil(vp.height);
+ const ctx=c.getContext('2d');
+ ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+ await page.render({canvasContext:ctx, viewport:vp}).promise;
+ return {canvas:c, scale, width:vp.width/scale, height:vp.height/scale};
+}
+async function ocrPage(pageNum){
+ if(typeof Tesseract==='undefined'){
+  console.warn('Tesseract not loaded – skip OCR for page '+pageNum);
+  return {text:'', blocks:[]};
+ }
+ const ocrLang = ($('ocrLang') && $('ocrLang').value) || 'eng';
+ const langLabel = (ocrLang||'eng').replace(/\+/g,' + ');
+ setStatus('OCR page '+pageNum+' ('+langLabel+')…');
+ const {canvas, scale, width, height}=await renderPageCanvas(pageNum, 2.2);
+ const result=await Tesseract.recognize(canvas, ocrLang, {
+  logger:m=>{ if(m.status==='recognizing text'&&m.progress!=null) setStatus('OCR page '+pageNum+' ('+langLabel+'): '+Math.round(m.progress*100)+'%'); }
+ });
+ const text=(result.data&&result.data.text)||'';
+ // Build pseudo-blocks from Tesseract lines/words for structure
+ const blocks=[];
+ const lines=(result.data&&result.data.lines)||[];
+ lines.forEach((ln,i)=>{
+  const t=cleanPdfText((ln.text||'').trim()); if(t.length<2) return;
+  const bb=ln.bbox||{x0:0,y0:0,x1:width*scale,y1:20};
+  const x=bb.x0/scale, y=bb.y0/scale, w=(bb.x1-bb.x0)/scale, h=Math.max(10,(bb.y1-bb.y0)/scale);
+  blocks.push({text:t, x, y, w, h, size:Math.min(18, Math.max(9, h*0.85)), page:pageNum, lines:[t], type:'para', ocr:true});
+ });
+ if(!blocks.length && text.trim()){
+  cleanPdfText(text).split(/\n+/).map(s=>s.trim()).filter(s=>s.length>2).forEach((t,i)=>{
+   blocks.push({text:t, x:40, y:40+i*18, w:width-80, h:16, size:12, page:pageNum, lines:[t], type:'para', ocr:true});
+  });
+ }
+ return {text:cleanPdfText(text), blocks, W:width, H:height};
+}
+async function analyse(){
+ const N=S.pdf.numPages,sizes={};S.pages={};
+ let totalChars=0, sample='';
+ for(let n=1;n<=N;n++){
+  setStatus('Analysing page '+n+'/'+N+'…');
+  const pg=await S.pdf.getPage(n),v=pg.getViewport({scale:1}),tc=await pg.getTextContent();
+  const bl=buildBlocks(tc.items,v.width,v.height);bl.forEach(b=>b.page=n);
+  S.pages[n]={W:v.width,H:v.height,blocks:bl};
+  bl.forEach(b=>{const k=Math.round(b.size*2)/2;sizes[k]=(sizes[k]||0)+b.text.length; totalChars+=b.text.length; if(sample.length<800) sample+=' '+b.text;});
+ }
+ // Detect scanned PDF or broken encoding → run OCR
+ const needOcr = totalChars < 80 || textLooksGarbled(sample);
+ if(needOcr){
+  if(typeof Tesseract==='undefined'){
+   toast(totalChars<80
+    ? 'This looks like a scanned PDF. OCR needs one online load of Tesseract.js, then retry.'
+    : 'Text encoding looks damaged. Load once online to enable OCR, or use a text-based PDF.', 7000);
+  } else {
+   toast(totalChars<80
+    ? 'Scanned / image PDF detected – running OCR (may take a minute)…'
+    : 'Text encoding looks damaged – running OCR to fix readable text…', 5000);
+   const maxOcr=Math.min(N, 12);
+   for(let n=1;n<=maxOcr;n++){
+    try{
+     const o=await ocrPage(n);
+     if(o.blocks.length){
+      const native=S.pages[n].blocks||[];
+      const nativeTxt=native.map(b=>b.text).join(' ');
+      if(!native.length || textLooksGarbled(nativeTxt) || o.text.length>nativeTxt.length*0.6){
+       o.blocks.forEach(b=>b.page=n);
+       S.pages[n]={W:o.W||S.pages[n].W, H:o.H||S.pages[n].H, blocks:o.blocks, ocr:true};
+      }
+     }
+    }catch(e){ console.warn('OCR page '+n, e); }
+   }
+   if(N>maxOcr) toast('OCR applied to first '+maxOcr+' pages (long document).', 4000);
+  }
+ }
+ // rebuild sizes after possible OCR
+ sizes={}; for(let n=1;n<=N;n++) (S.pages[n].blocks||[]).forEach(b=>{const k=Math.round(b.size*2)/2;sizes[k]=(sizes[k]||0)+b.text.length});
+ let body=10,mx=0;for(const k in sizes)if(sizes[k]>mx){mx=sizes[k];body=+k}
+ const all=[];for(let n=1;n<=N;n++)S.pages[n].blocks.forEach(b=>all.push(b));
+ if(!all.length){toast('No text found even after OCR. Try a clearer scan.');}
+ const first=(S.pages[1]?.blocks||[]).slice(0,10).filter(b=>b.text.length>10);let tb=null;
+ first.forEach(b=>{if(!tb||b.size>tb.size)tb=b});
+ const D={title:'',authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]};
+ if(tb&&tb.size>body*1.15 && typeof looksLikePaperTitle==='function' && looksLikePaperTitle(tb.text)){tb.type='title';D.title=tb.text}
+ else if(tb&&tb.size>body*1.15 && tb.text && tb.text.length>20 && tb.text.length<160 && !/\bparameters\b|plate\s*[xy]|permittivity|× 10/i.test(tb.text)){tb.type='title';D.title=tb.text}
+ NOISE={};all.forEach(b=>{if(b.text.length<140){const H=S.pages[b.page].H;if(b.y<H*.12||b.y>H*.85){const k=normN(b.text);NOISE[k]=(NOISE[k]||0)+1}}});
+ for(const b of all)if(b!==tb)classify(b,body);
+ buildEquations(N);
+ if(!D.title){try{const m=await S.pdf.getMetadata();D.title=(m.info&&m.info.Title&&m.info.Title.length>8)?m.info.Title:''}catch(e){}}
+ // figure / table regions
+ for(let n=1;n<=N;n++){const P=S.pages[n],bs=P.blocks;bs.forEach((b,i)=>{
+  if(b.type==='figure'){const p=bs[i-1];const top=p&&p.y+p.h<b.y-4?p.y+p.h+3:b.y;b.reg={x:b.x,y:top,w:b.w,h:b.y+b.h-top}}
+  if(b.type==='table'){let e=null;for(let j=i+1;j<bs.length;j++)if(bs[j].lines.length>=3&&bs[j].text.length>180){e=bs[j];break}
+   b.reg=e&&e.y>b.y&&e.y-b.y<P.H*.6?{x:b.x,y:b.y,w:Math.max(b.w,P.W*.4),h:e.y-3-b.y}:null}})}
+ buildStructure(all,D)}
+function buildStructure(all,D){
+ // Promote ALL-CAPS section labels to headings if classify missed them
+ all.forEach(b=>{
+  const t=(b.text||'').trim();
+  if(b.type==='para' && t.length>=8 && t.length<=40 && /^(INTRODUCTION|ABSTRACT|CONCLUSION|CONCLUSIONS|REFERENCES|METHODOLOGY|RESULTS|DISCUSSION|ACKNOWLEDGEMENTS?)\s*$/i.test(t))
+   b.type='heading';
+ });
+ let cur=null,front=[];
+ for(const b of all){let nm=null,run='',m;
+  if(b.type==='heading'){nm=cleanHead(b.text);if(b.hl)nm.depth=b.hl}
+  else if(b.type==='para'&&(m=RUNIN.exec(b.text))){nm={name:m[1][0].toUpperCase()+m[1].slice(1).toLowerCase(),depth:1};run=b.text.slice(m[0].length)}
+  if(nm){cur={name:nm.name,depth:nm.depth||1,page:b.page,block:b,own:run,paras:[]};b.secStart=cur;D.sections.push(cur)}
+  else if(cur){b.sec=cur;if(b.type==='para'||(b.type!=='heading'&&b.type!=='figure'&&b.type!=='table'&&(b.text||'').length>25))cur.paras.push(b.text)}
+  else if(b.type==='para'&&b.page===1)front.push(b)}
+ D.sections.forEach(s=>{
+  s.block.sec=s;
+  let body=(s.own+' '+s.paras.join(' ')).trim();
+  // If still empty (e.g. only the word INTRODUCTION), pull following page text
+  if(body.length<40 && s.block) body=gatherAfterHeading(s.block, 14) || body;
+  s.text=body;
+ });
+ if(!D.authors&&front.length){const a=front.find(b=>b.text.length>8&&b.text.length<400);D.authors=a?a.text:''}
+ for(const b of all){if(b.type==='figure')D.figs.push(b);if(b.type==='table')D.tabs.push(b);if((b.type==='equation'||b.type==='eqnum')&&(!b.eq||b.eq.lead===b))D.eqs.push(b);
+  if(b.type==='para'){const nm=b.sec?b.sec.name:'';splitSentences(b.text).forEach(t=>D.sents.push({t,p:b.page,sec:nm}))}}
+ S.doc=D}
+function secFullText(s){const L=S.doc.sections;let i=L.indexOf(s),o=s.text;for(let j=i+1;j<L.length&&L[j].depth>s.depth;j++)o+=' '+L[j].text;return o.trim()}
+
+
+/* ---------- Word (.docx) support: mammoth converts to HTML; blocks are DOM elements ---------- */
+function analyseDocx(root){
+ const all=[],D={title:'',authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]},flat=[];
+ for(const el of root.children){if(/^(UL|OL)$/.test(el.tagName))el.querySelectorAll('li').forEach(li=>flat.push(li));else flat.push(el)}
+ const add=(o,el)=>{o.page=1;o.i=all.length;o.els=o.els||[el];el.dataset.b=o.i;all.push(o);return o};
+ flat.forEach(el=>{const tag=el.tagName,t=(el.textContent||'').replace(/\s+/g,' ').trim();let m;
+  if(tag==='TABLE'){const tx=cap([...el.querySelectorAll('tr')].map(r=>[...r.children].map(c=>c.textContent.trim()).join(' | ')).join('. '),3000),last=all[all.length-1];
+   if(last&&last.type==='table'&&!last.tEl){last.tEl=el;last.els.push(el);last.text+=' '+tx;el.dataset.b=last.i}
+   else add({type:'table',n:'',text:tx,tEl:el},el);return}
+  if(!t)return;
+  if(NOTE_LINE.test(t)&&t.length<300)return;
+  const bold=el.children.length===1&&/^(STRONG|B)$/.test(el.firstElementChild.tagName)&&el.firstElementChild.textContent.trim().length===t.length&&t.length<100&&!/[.,;:]$/.test(t);
+  if(/^H[1-6]$/.test(tag))add({type:'heading',text:t,hl:+tag[1]},el);
+  else if(m=/^(Fig\.|Figure|FIG\.|FIGURE)\s*(\d+[a-z]?)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t))add({type:'figure',n:m[2],text:t},el);
+  else if(m=/^(Table|TABLE)\s*([0-9IVX]+)\s*(?:[.:|—–-]|\s(?=[A-Z]))/.exec(t))add({type:'table',n:m[2],text:t},el);
+  else if(bold||(KNOWN.test(t)&&t.length<60&&t.split(' ').length<=8&&!/[.]$/.test(t)))add({type:'heading',text:t},el);
+  else add({type:'para',text:t},el)});
+ const h=all.find(b=>b.type==='heading');if(h)D.title=h.text;
+ S.pages={1:{W:1,H:1,blocks:all}};buildStructure(all,D)}
+function docHL(els){document.querySelectorAll('#docView .hl-on').forEach(e=>e.classList.remove('hl-on'));els.forEach(e=>e.classList.add('hl-on'));
+ const e0=els[0];e0.scrollIntoView({behavior:'smooth',block:'center'});
+ const dv=$('docView'),dr=dv.getBoundingClientRect(),er=e0.getBoundingClientRect();$('prof').style.left=(dv.clientWidth-62)+'px';$('prof').style.top=Math.max(0,er.top-dr.top)+'px'}
+let downD=null;
+$('docView').addEventListener('pointerdown',e=>{downD={x:e.clientX,y:e.clientY}});
+$('docView').addEventListener('pointerup',e=>{const d=downD;setTimeout(()=>{if(!S.doc||S.kind!=='docx')return;const sel=getSelection(),txt=sel?sel.toString().replace(/\s+/g,' ').trim():'';
+ const has=txt.length>=3&&sel.rangeCount&&!sel.isCollapsed;const node=has?sel.getRangeAt(0).startContainer:e.target;const el=(node.nodeType===1?node:node.parentElement),be=el&&el.closest?el.closest('[data-b]'):null,b=be?S.pages[1].blocks[+be.dataset.b]:null;
+ if(has)openTarget({kind:'selection',title:'Selected text: “'+txt.slice(0,50)+(txt.length>50?'…':'')+'”',page:1,text:txt,block:b,ctx:b?b.text:'',refs:[]});
+ else if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6){if(b)openTarget(targetFromBlock(b));else toast('Click on a paragraph, heading, caption or table.')}},0)});
+function setKind(k){S.kind=k;const dv=$('docView'),d=k==='docx';dv.style.display=d?'block':'none';if(!d)dv.innerHTML='';
+ (d?dv:$('wrap')).appendChild($('prof'));['pPrev','pNext','pNum'].forEach(i=>$(i).disabled=d);if(d)$('pTot').textContent='Word document'}
+async function loadDocx(f){if(!window.mammoth)throw new Error('The Word reader did not load. Connect to the internet once and reload this page.');
+ const buf=await f.arrayBuffer(),r=await mammoth.convertToHtml({arrayBuffer:buf});S.pdf=null;S.sel=null;S.lesson=null;
+ $('wrap').style.display='none';setKind('docx');$('docView').innerHTML=r.value;analyseDocx($('docView'));S.page=1;$('docView').style.fontSize=(16*S.zoom)+'px';$('zVal').textContent=Math.round(S.zoom*100)+'%'}
+
+/* ---------- equations: best-effort LaTeX, symbol definitions found elsewhere in the document ---------- */
+const GR={α:'\\alpha',β:'\\beta',γ:'\\gamma',δ:'\\delta',ε:'\\varepsilon',ζ:'\\zeta',η:'\\eta',θ:'\\theta',λ:'\\lambda',μ:'\\mu',ν:'\\nu',ξ:'\\xi',π:'\\pi',ρ:'\\rho',σ:'\\sigma',τ:'\\tau',φ:'\\varphi',χ:'\\chi',ψ:'\\psi',ω:'\\omega',Γ:'\\Gamma',Δ:'\\Delta',Θ:'\\Theta',Λ:'\\Lambda',Ξ:'\\Xi',Π:'\\Pi',Σ:'\\Sigma',Φ:'\\Phi',Ψ:'\\Psi',Ω:'\\Omega','×':'\\times','·':'\\cdot','−':'-','≤':'\\le','≥':'\\ge','≈':'\\approx','±':'\\pm','∞':'\\infty','∂':'\\partial','∇':'\\nabla','∑':'\\sum','∫':'\\int','√':'\\sqrt','→':'\\rightarrow','≠':'\\ne','′':"'"};
+function toLatex(raw,n){let t=String(raw||'').replace(/[\uFFFD▯□]/g,'').replace(/\s+/g,' ').trim().replace(/\(\s*\d+(?:\.\d+)?\s*\)\s*$/,'').trim();
+ t=t.replace(/[\u0300-\u036f]/g,'').replace(/[^\x00-\x7f]/g,c=>GR[c]?GR[c]+' ':c).replace(/\b([A-Za-z])(\d)\b/g,'$1_{$2}').replace(/(\\[a-zA-Z]+) (\d)\b/g,'$1_{$2}').replace(/%/g,'\\%');
+ return t+(n?' \\tag{'+n+'}':'')}
+const GRN={α:'alpha',β:'beta',γ:'gamma',δ:'delta',ε:'epsilon',ζ:'zeta',η:'eta',θ:'theta',λ:'lambda',μ:'mu',ν:'nu',ξ:'xi',π:'pi',ρ:'rho',σ:'sigma',τ:'tau',φ:'phi',χ:'chi',ψ:'psi',ω:'omega',Γ:'Gamma',Δ:'Delta',Θ:'Theta',Λ:'Lambda',Ξ:'Xi',Π:'Pi',Σ:'Sigma',Φ:'Phi',Ψ:'Psi',Ω:'Omega'};
+const symLab=k=>GRN[k]?k+' ('+GRN[k]+')':k;
+function symbolDefs(t){const raw=String(t.text||'').replace(/[\uFFFD▯]/g,' ');
+ const toks=[...new Set(raw.match(/[α-ωΑ-Ω]|(?<![A-Za-z0-9])[A-Za-z][A-Za-z]?\d?(?![A-Za-z0-9])/g)||[])].filter(x=>!/^(is|of|the|and|or|in|at|to|if|as|by|an|on|for|we|it|be|tag)$/i.test(x)).slice(0,14);
+ const near=(S.doc.sents||[]).slice().sort((a,b)=>Math.abs(a.p-t.page)-Math.abs(b.p-t.page)),pool=splitSentences(t.ctx||'').map(x=>({t:x,p:t.page})).concat(near),map=new Map();
+ const NOUN='(?:ratio|modulus|coefficient|constant|factor|density|permittivity|compliance|stiffness|impedance|admittance|strain|stress|velocity|frequency|angle|length|thickness|width|mass|area|volume)';
+ for(const k of toks){const L='(?<![A-Za-z0-9])'+k+'(?![A-Za-z0-9])',fl=(k.length===1||/\d/.test(k)||GRN[k])?'':'i';
+  const res=[new RegExp(L+'[\\w\\s,;()\\u0370-\\u03ff]{0,40}?\\b(?:is|are|denotes?|represents?|stands for|refers to|being)\\b',fl),
+   new RegExp('(?:where|with|and)\\s[^.]{0,120}'+L+'\\s*(?:is|are|denotes?|represents?)',fl),
+   new RegExp(NOUN+'s?\\s*\\(?\\s*'+L,'i'),new RegExp('\\(\\s*'+k+'\\s*\\)',fl)];
+  const hit=pool.find(x=>res.some(r=>r.test(x.t)));if(hit){const e=map.get(hit.t)||{l:[],t:hit.t};e.l.push(symLab(k));map.set(hit.t,e)}}
+ return [...map.values()].map(e=>e.l.join(', ')+': '+e.t)}
+function leadIn(b){const bs=(S.pages[b.page]||{}).blocks||[],i=bs.indexOf(b);for(let j=i-1;j>=0&&j>=i-3;j--){if(bs[j].type==='para'){const ss=splitSentences(bs[j].text);return ss[ss.length-1]||''}}return ''}
+function eqCrop(r){try{const cv=$('cv'),f=(cv.width/(parseFloat(cv.style.width)||cv.width))*S.scale,x=Math.max(0,(r.x-4)*f),y=Math.max(0,(r.y-4)*f),w=Math.min(cv.width-x,(r.w+8)*f),h=Math.min(cv.height-y,(r.h+8)*f);
+ if(w<5||h<5)return '';const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(cv,x,y,w,h,0,0,w,h);return c.toDataURL('image/png')}catch(e){return ''}}
+
+
+/* ---------- whole-equation regions: clicking the number (1) or any piece selects the entire equation ---------- */
+const mathy=b=>{if(b.type==='eqnum')return true;if(b.type==='equation')return true;if(b.type!=='para')return false;const t=b.text,w=(t.match(/[A-Za-z]{3,}/g)||[]).length,m=/[=+−\-*\/×∑∫∂√≈≤≥±()\[\]α-ωΑ-Ω0-9]/.test(t);return t.length<=100&&w<=(m?2:0)};
+function buildEquations(N){for(let n=1;n<=N;n++){const P=S.pages[n],bs=P.blocks,W=P.W;P.eqs=[];
+ const wide=bs.filter(b=>b.text.length>120).map(b=>b.w).sort((a,b)=>a-b),two=wide.length>3&&wide[wide.length>>1]<W*.55;
+ const seeds=bs.filter(b=>b.type==='eqnum').concat(bs.filter(b=>b.type==='equation'));
+ for(const sd of seeds){if(sd.eq)continue;
+  const cx=sd.x+sd.w/2,lo=two?(cx<W/2?0:W/2-4):0,hi=two?(cx<W/2?W/2+4:W):W,gap=Math.max(sd.size*1.25,9),mem=[sd];let top=sd.y,bot=sd.y+sd.h,ch=true;
+  while(ch){ch=false;for(const b of bs){if(mem.includes(b)||b.eq||b.type==='eqnum'||!mathy(b))continue;if(b.x<lo-3||b.x+b.w>hi+3)continue;
+   if(b.y<bot+gap&&b.y+b.h>top-gap){mem.push(b);top=Math.min(top,b.y);bot=Math.max(bot,b.y+b.h);ch=true}}}
+  const x0=Math.min(...mem.map(b=>b.x)),x1=Math.max(...mem.map(b=>b.x+b.w));
+  const txt=mem.filter(b=>b.type!=='eqnum').sort((a,b)=>(Math.abs(a.y-b.y)<3?a.x-b.x:a.y-b.y)).map(b=>b.text).join(' ');
+  const nm=sd.type==='eqnum'?sd.n:((/\(\s*(\d+(?:\.\d+)?)\s*\)\s*$/.exec(txt)||[])[1]||'');
+  const reg={page:n,blocks:mem,rect:{x:x0,y:top,w:x1-x0,h:bot-top},text:txt,n:nm,lead:sd};
+  mem.forEach(b=>{b.eq=reg;if(b.type==='para')b.type='equation'});sd.n=nm;P.eqs.push(reg)}}}
+function eqTarget(reg){const bs=S.pages[reg.page].blocks,ix=reg.blocks.map(b=>bs.indexOf(b)),first=bs[Math.min(...ix)],last=bs[Math.max(...ix)];
+ const re=reg.n?new RegExp('\\b(Eq\\.|Eqs\\.|Equation|equation)\\s*\\(?'+reg.n.replace('.','\\.')+'\\)?'):/$^/;
+ return{kind:'equation',title:'Equation'+(reg.n?' ('+reg.n+')':''),page:reg.page,block:first,rect:reg.rect,text:reg.text,ctx:nextBlocks(last,3).join(' '),refs:refsFor(re),n:reg.n,reg}}
+/* ---------- PDF rendering ---------- */
+async function showPage(n){
+ if(S.kind==='docx'){$('docView').style.fontSize=(16*S.zoom)+'px';$('zVal').textContent=Math.round(S.zoom*100)+'%';return}
+ if(!S.pdf)return;n=Math.max(1,Math.min(S.pdf.numPages,n));const tok=++S.tok;S.page=n;
+ try{const E=activeEntry(); if(E){E.page=n; E.zoom=S.zoom;}}catch(e){}
+ const pg=await S.pdf.getPage(n),v1=pg.getViewport({scale:1});
+
+ S.scale=Math.max(.3,($('scroll').clientWidth-30)/v1.width)*S.zoom;const vp=pg.getViewport({scale:S.scale}),dpr=window.devicePixelRatio||1;
+ const wrap=$('wrap'),cv=$('cv');wrap.style.display='block';wrap.style.width=vp.width+'px';wrap.style.height=vp.height+'px';
+ cv.width=vp.width*dpr;cv.height=vp.height*dpr;cv.style.width=vp.width+'px';cv.style.height=vp.height+'px';
+ if(S.rt){try{S.rt.cancel()}catch(e){}try{await S.rt.promise}catch(e){}}
+ S.rt=pg.render({canvasContext:cv.getContext('2d'),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null});
+ try{await S.rt.promise}catch(e){return}
+ if(tok!==S.tok)return;
+ const tl=$('tl');tl.innerHTML='';tl.style.setProperty('--scale-factor',vp.scale);const tc=await pg.getTextContent();
+ try{pdfjsLib.renderTextLayer({textContentSource:tc,container:tl,viewport:vp,textDivs:[]})}catch(e){console.warn(e)}
+ $('pNum').value=n;$('pTot').textContent='/ '+S.pdf.numPages;$('zVal').textContent=Math.round(S.zoom*100)+'%';draw()}
+function rectOf(b){return b.reg||{x:b.x,y:b.y,w:b.w,h:b.h}}
+function draw(){if(S.kind==='docx')return;const hl=$('hl');hl.innerHTML='';let r=null;
+ if(S.sel&&S.sel.page===S.page){r=S.sel.rect;const d=document.createElement('div');d.className='hlbox';const s=S.scale;
+  d.style.cssText=`left:${r.x*s-2}px;top:${r.y*s-2}px;width:${r.w*s+4}px;height:${r.h*s+4}px`;hl.appendChild(d)}
+ placeProf(r)}
+function placeProf(r){const W=$('wrap').clientWidth,p=$('prof'),z=54;let x,y;
+ if(!r){x=W-z-8;y=8}else{const s=S.scale;x=(r.x+r.w)*s+8;y=r.y*s-4;if(x+z>W){x=r.x*s-z-6;if(x<0){x=W-z-4;y=r.y*s-z-6}}}
+ p.style.left=x+'px';p.style.top=Math.max(0,y)+'px'}
+
+/* ---------- targets (what the student selected) ---------- */
+const nextBlocks=(b,k)=>{const bs=S.pages[b.page].blocks,i=bs.indexOf(b),o=[];for(let j=i+1;j<bs.length&&o.length<k;j++){if(bs[j].type==='heading')break;if(bs[j].type==='para')o.push(bs[j].text)}return o};
+const refsFor=(re)=>S.doc.sents.filter(s=>re.test(s.t)).slice(0,8);
+function gatherAfterHeading(b, maxParas){
+ // Collect following body text until the next heading (for INTRODUCTION etc.)
+ const bs=(S.pages[b.page]||{}).blocks||[];
+ const i=bs.indexOf(b);
+ const parts=[];
+ const lim=maxParas||12;
+ for(let j=i+1;j<bs.length && parts.length<lim;j++){
+  const x=bs[j];
+  if(x.type==='heading') break;
+  if(/^(INTRODUCTION|ABSTRACT|CONCLUSION|REFERENCES|ACKNOWLEDG)/i.test((x.text||'').trim()) && (x.text||'').length<40) break;
+  if(x.type==='figure'||x.type==='table'||x.type==='equation') continue;
+  const t=(x.text||'').trim();
+  if(t.length<20) continue;
+  if(isJunkText(t)) continue;
+  parts.push(t);
+ }
+ // Also pull from next page if still thin
+ if(parts.length<3 && S.pages[b.page+1]){
+  const bs2=S.pages[b.page+1].blocks||[];
+  for(const x of bs2){
+   if(x.type==='heading') break;
+   if(x.type==='figure'||x.type==='table') continue;
+   const t=(x.text||'').trim();
+   if(t.length>=20 && !isJunkText(t)) parts.push(t);
+   if(parts.length>=lim) break;
+  }
+ }
+ return parts.join(' ');
+}
+function isHeadingLikeText(t){
+ if(!t) return false;
+ const s=t.trim();
+ if(s.length>80) return false;
+ return /^(introduction|abstract|conclusion|conclusions|methodology|results|discussion|references|acknowledgements?|background|summary)\b/i.test(s)
+  || (/^[A-Z][A-Z\s\-]{4,50}$/.test(s) && !/DOI|IOP|JOURNAL/.test(s));
+}
+function targetFromBlock(b){
+ if(b.eq)return eqTarget(b.eq);
+ const sec=b.secStart||b.sec,sn=sec?sec.name:'';
+ if(b.secStart){
+  let t=secFullText(b.secStart);
+  if(!t || t.length<40) t=gatherAfterHeading(b.secStart.block||b, 14);
+  return{kind:'section',title:b.secStart.name,page:b.page,block:b,text:t,ctx:'',refs:[],sec:b.secStart};
+ }
+ if(b.type==='heading' || isHeadingLikeText(b.text)){
+  const name=(b.text||'').trim().replace(/[:.\s]+$/,'');
+  const t=gatherAfterHeading(b, 14);
+  return{kind:'section',title:name||'Section',page:b.page,block:b,text:t||b.text,ctx:'',refs:[]};
+ }
+ if(b.type==='figure'){const re=new RegExp('\\b(Fig\\.|Figs\\.|Figure|Figures)\\s*'+b.n+'(?![0-9])');
+  return{kind:'figure',title:'Figure '+b.n,page:b.page,block:b,text:b.text,ctx:nextBlocks(b,2).join(' '),refs:refsFor(re),n:b.n}}
+ if(b.type==='table'){const re=new RegExp('\\bTables?\\s*'+b.n+'(?![0-9A-Za-z])');
+  return{kind:'table',title:'Table '+b.n,page:b.page,block:b,text:b.text,ctx:nextBlocks(b,2).join(' '),refs:refsFor(re),n:b.n}}
+ if(b.type==='equation'){const re=b.n?new RegExp('\\b(Eq\\.|Eqs\\.|Equation|equation)\\s*\\(?'+b.n.replace('.','\\.')+'\\)?'):/$^/;
+  return{kind:'equation',title:'Equation'+(b.n?' ('+b.n+')':''),page:b.page,block:b,text:b.text,ctx:nextBlocks(b,3).join(' '),refs:refsFor(re),n:b.n}}
+ // Normal paragraph — if very short and heading-like, expand
+ if(isHeadingLikeText(b.text)){
+  const t=gatherAfterHeading(b, 14);
+  return{kind:'section',title:(b.text||'').trim(),page:b.page,block:b,text:t||b.text,ctx:'',refs:[]};
+ }
+ return{kind:'paragraph',title:'Paragraph'+(sn?' in '+sn:''),page:b.page,block:b,text:b.text,ctx:sec?cap(sec.text,6000):'',refs:[]}}
+function secTarget(s){
+ let t=secFullText(s);
+ if(!t || t.length<40) t=gatherAfterHeading(s.block||{page:s.page,text:s.name}, 14);
+ return{kind:'section',title:s.name,page:s.page,block:s.block,text:t,ctx:'',refs:[],sec:s}
+}
+function blockAt(p,x,y){const bs=(S.pages[p]||{}).blocks||[],inR=(r,pd)=>r&&x>=r.x-pd&&x<=r.x+r.w+pd&&y>=r.y-pd&&y<=r.y+r.h+pd;
+ const R=((S.pages[p]||{}).eqs||[]).find(r=>inR(r.rect,3));
+ return bs.find(b=>(b.type==='figure'||b.type==='table')&&inR(b.reg,0))||(R?R.lead:null)||bs.find(b=>inR({x:b.x,y:b.y,w:b.w,h:b.h},3))||null}
+let down=null;
+$('wrap').addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
+$('wrap').addEventListener('pointerup',e=>{const d=down;setTimeout(()=>{if(!S.doc)return;const sel=getSelection(),txt=sel?sel.toString().replace(/\s+/g,' ').trim():'';
+ const wr=$('wrap').getBoundingClientRect(),s=S.scale;
+ if(txt.length>=3&&sel.rangeCount&&!sel.isCollapsed){const r=sel.getRangeAt(0).getBoundingClientRect();
+  const rect={x:(r.left-wr.left)/s,y:(r.top-wr.top)/s,w:r.width/s,h:r.height/s},b=blockAt(S.page,rect.x+2,rect.y+rect.h/2);
+  openTarget({kind:'selection',title:'Selected text: “'+txt.slice(0,50)+(txt.length>50?'…':'')+'”',page:S.page,rect,text:txt,block:b,ctx:b?b.text:'',refs:[]})}
+ else if(d&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<6){const b=blockAt(S.page,(e.clientX-wr.left)/s,(e.clientY-wr.top)/s);
+  if(b)openTarget(targetFromBlock(b));else toast('Click on text, a heading, a caption or an equation.')}},0)});
+
+/* ---------- lessons ---------- */
+async function aiCall(task,t,extra){const o={task,level:S.level,docTitle:S.doc.title,outline:S.doc.sections.map(s=>({name:s.name,page:s.page})),
+  kind:t.kind,title:t.title,page:t.page,text:cap(t.text),context:cap(t.ctx,6000),refs:(t.refs||[]).map(r=>r.t)};if(t.kind==='equation'){o.image=t.img||undefined;o.definitions=symbolDefs(t)}Object.assign(o,extra||{});
+ const r=await fetch(CFG.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});
+ if(!r.ok)throw new Error('AI service returned '+r.status);const j=await r.json();return typeof j==='string'?JSON.parse(j):j}
+function splitLong(x){if(x.length<=230)return[x];const g=x.split(/;\s+|:\s+(?=[A-Z])|,\s+(?=(?:which|while|whereas|however|moreover|further|but|where)\b)/i),o=[];let c='';
+ for(const p of g){if(c&&(c+' '+p).length>230){o.push(c);c=p}else c=c?c+' '+p:p}if(c)o.push(c);return o}
+function chunkSteps(text,level,page){
+ // Prefer clean numbered-list layout when the block is a key-words / list block
+ const norm=normalizeNumberedList(cleanPdfText(text||''));
+ let parts=[];
+ if(norm.indexOf('\n')>=0){
+  // Already split into list items
+  parts=norm.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>1 && !NOTE_LINE.test(s));
+ } else {
+  splitSentences(norm).filter(x=>!NOTE_LINE.test(x)).forEach(x=>splitLong(x).forEach(p=>parts.push(cleanPdfText(p))));
+ }
+ if(!parts.length)return[{title:'',body:'I could not find readable text here.',page}];
+ // For short list items, show each as its own step (or small groups)
+ const isList=parts.length>=3 && parts.every(p=>p.length<80);
+ let k=isList?1:(({ug:1,pg:1,phd:2,fac:2})[level]||1);
+ if(!isList && Math.ceil(parts.length/k)>25)k=Math.ceil(parts.length/25);
+ const o=[];
+ for(let i=0;i<parts.length;i+=k)o.push({title:'',body:parts.slice(i,i+k).join(isList?'\n':' '),page});
+ return o;
+}
+function basicLesson(t){const lv=S.level;let st=[];const pg=t.page;
+ const clean = s => cleanPdfText(s||'');
+ if(t.kind==='section'||t.kind==='paragraph'){st=chunkSteps(t.text,lv,pg);}
+ else if(t.kind==='selection'){st=[{title:'What you selected',body:cap(clean(t.text),700),page:pg}];
+  if(t.ctx&&t.ctx!==t.text)st.push({title:'The paragraph around it',body:cap(clean(t.ctx),900),page:pg})}
+ else if(t.kind==='figure'||t.kind==='table'){const w=t.kind==='figure'?'Figure':'Table';
+  st=[{title:w+' '+t.n,body:clean(t.text),page:pg}];
+  if(t.refs.length){const ts=t.refs.map(r=>clean(r.t));for(let i=0;i<ts.length;i+=2)st.push({title:'What the paper says about it',body:ts.slice(i,i+2).join(' '),page:t.refs[i].p})}
+  else st.push({title:'What the paper says about it',body:'I could not find sentences in the text that refer to '+w+' '+t.n+' by number.',page:pg});}
+ else if(t.kind==='equation'){const li=t.block?leadIn(t.block):'',defs=symbolDefs(t);
+  st=[{title:'',body:(li?clean(li)+' ':'')+'This equation shows the relation between the quantities explained next.',tex:toLatex(t.text,t.n),texShow:false,img:t.img,showImg:!!t.img,edit:true,page:pg}];
+  if(defs.length){for(let i=0;i<defs.length;i+=2)st.push({title:'',body:defs.slice(i,i+2).map(clean).join(' '),page:pg})}
+  else st.push({title:'',body:'The paper does not define these symbols in nearby text.',page:pg});
+  if(t.refs.length)st.push({title:'',body:'Where the paper uses it: '+t.refs.slice(0,3).map(r=>clean(r.t)).join(' '),page:t.refs[0].p});}
+ return st}
+async function openTarget(t){
+ stopSpeech();$('sum').style.display='none';
+ S.lesson={target:t,steps:[],idx:0,fullText:''};
+ if(S.kind==='docx'){if(t.kind!=='selection'&&t.block&&t.block.els)docHL(t.block.els)}
+ else{const rect=t.rect||(t.block?rectOf(t.block):null);
+  if(rect){S.sel={page:t.page,rect};if(t.page!==S.page)await showPage(t.page);else draw();
+   const y=rect.y*S.scale-60;const sc=$('scroll');if(y<sc.scrollTop||y>sc.scrollTop+sc.clientHeight-120)sc.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+   if(t.kind==='equation'&&t.block)t.img=eqCrop(rect)}}
+ $('bTitle').textContent=t.title;$('bMeta').textContent='';
+ $('bStep').innerHTML='<div class="sbody">Preparing the lesson…</div>';$('dots').textContent='';
+ let steps;
+ if(CFG.endpoint){try{const j=await aiCall('lesson',t);steps=(j.steps||[]).map(s=>({title:String(s.title||''),body:String(s.body||''),tex:s.tex,edit:!!s.tex,page:t.page}));if(!steps.length)throw new Error('empty reply');if(t.img){const f0=steps.find(x=>x.tex);if(f0)f0.img=t.img}}
+  catch(e){toast('AI service failed ('+e.message+'). Using Basic mode.');steps=basicLesson(t)}}
+ else steps=basicLesson(t);
+ S.lesson.steps=steps;S.lesson.fullText=t.kind==='section'||t.kind==='paragraph'?t.text:steps.map(s=>s.body).join(' ');
+ renderStep()}
+function wordsHTML(t){
+ // Preserve line breaks for numbered lists on the board
+ const parts=String(t||'').split(/\n+/);
+ if(parts.length>1){
+  return parts.map(line=>{
+   let h='',l=0;
+   for(const m of line.matchAll(/\S+/g)){h+=esc(line.slice(l,m.index))+'<span class="w" data-s="'+m.index+'">'+esc(m[0])+'</span>';l=m.index+m[0].length}
+   return h+esc(line.slice(l));
+  }).join('<br>');
+ }
+ let h='',l=0;for(const m of t.matchAll(/\S+/g)){h+=esc(t.slice(l,m.index))+'<span class="w" data-s="'+m.index+'">'+esc(m[0])+'</span>';l=m.index+m[0].length}return h+esc(t.slice(l));
+}
+function typeset(el){if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([el]).catch(()=>{})}
+function renderStep(quiet){const L=S.lesson;if(!L||!L.steps.length)return;const n=L.steps.length;let h='';
+ for(let i=0;i<=L.idx;i++){const s=L.steps[i],cur=i===L.idx;h+='<div class="blk">';
+  if(s.body||cur)h+='<div class="sbody">'+(cur?'<span id="words">'+wordsHTML(s.body)+'</span>':esc(s.body))+(cur?'<span class="chalk" title="Written on the board"><svg viewBox="0 0 34 16" width="34" height="16"><g transform="rotate(-12 17 8)"><rect x="2" y="4" width="30" height="8" rx="3" fill="#f8fafc"/><rect x="2" y="4" width="30" height="3" rx="1.5" fill="#fff" opacity=".7"/><rect x="9" y="4" width="6" height="8" fill="#93c5fd"/></g></svg></span>':'')+'</div>';
+  if(s.img&&s.showImg)h+='<img class="eqimg big" src="'+s.img+'" alt="">';
+  if(s.tex)h+='<div class="tex"'+(cur?' id="texCur"':'')+(s.texShow===false?' style="display:none"></div>':'>$$'+esc(s.tex)+'$$</div>');
+  if(s.edit&&cur)h+='<details class="eqedit"><summary>✎ Edit LaTeX</summary>'+(s.img&&!s.showImg?'<img class="eqimg" src="'+s.img+'" alt="">':'')+'<textarea id="ltx" style="width:100%;min-height:60px;font:13px monospace">'+esc(s.tex)+'</textarea></details>';
+  h+='</div>'}
+ $('bStep').innerHTML=h;const lt=$('ltx'),cs=L.steps[L.idx];if(lt)lt.oninput=()=>{cs.tex=lt.value;cs.texShow=true;const o=$('texCur');o.style.display='block';o.textContent='$$'+lt.value+'$$';typeset(o)};
+ $('bPrev').disabled=L.idx===0;$('bNext').disabled=L.idx>=n-1;typeset($('bStep'));
+ const bd=$('board');setTimeout(()=>{bd.scrollTo({top:bd.scrollHeight,behavior:'smooth'})},60);
+ if(!quiet&&$('autoRead')&&$('autoRead').checked){
+  // Mobile needs speech inside the user-gesture stack — avoid long delay
+  if(isMobileUA()){ try{ unlock(true); speak(); }catch(e){} }
+  else setTimeout(()=>{try{speak()}catch(e){}},120);
+ }}
+
+/* ---------- summary ---------- */
+async function summarise(){const L=S.lesson;if(!L||!L.steps.length){toast('Select something in the PDF first.');return}
+ stopSpeech();$('sum').style.display='block';$('sumTxt').textContent='Preparing summary…';let txt,kind;
+ if(CFG.endpoint){try{const j=await aiCall('summary',L.target,{text:cap(L.fullText)});txt=j.summary;kind='(AI-generated from the paper\'s text)'}catch(e){toast('AI failed: '+e.message)}}
+ if(!txt){txt=extractive(L.fullText,4);kind='(extractive: sentences taken directly from the paper)'}
+ $('sumKind').textContent=kind;$('sumTxt').textContent=txt||'Not enough text to summarise.';$('sum').scrollIntoView({behavior:'smooth',block:'nearest'})}
+$('bCopy').onclick=async()=>{const t=$('sumTxt').textContent;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}toast('Summary copied')};
+
+/* ---------- natural speech: accent + gender, neural voice preference, sentence chunking, word highlighting ---------- */
+let voices=[],speakTok=0,keepAlive=null;
+const FEM=/(neerja|heera|veena|swara|kalpana|aditi|raveena|priya|luna|yu|aria|jenny|michelle|ana\b|zira|hazel|susan|libby|sonia|maisie|natasha|catherine|karen|samantha|allison|ava|susan|serena|kate|martha|fiona|moira|tessa|victoria|nicky|female|woman|samara|jane|sara|emma|olivia|amy|joanna|ivy|kendra|kimberly|salli|raveena|google uk english female|-ena\b|-sfg)/i;
+const MAL=/(prabhat|ravi|rishi|hemant|madhur|wayne|guy|davis|david|mark|ryan|thomas|george|james|alfred|daniel|oliver|arthur|alex|tom\b|evan|fred|aaron|gordon|brian|matthew|joey|justin|male\b|man\b|google uk english male|-iom|-ene\b|-sfg)/i;
+function vGender(v){const n=v.name;if(/female/i.test(n))return'F';if(/\bmale\b/i.test(n))return'M';if(FEM.test(n)&&!MAL.test(n))return'F';if(MAL.test(n)&&!FEM.test(n))return'M';return'?'}
+function vQuality(v){const n=v.name;let q=0;if(/natural|neural|online/i.test(n))q+=100;if(/premium|enhanced/i.test(n))q+=60;if(/google/i.test(n))q+=40;if(/microsoft/i.test(n))q+=10;if(!v.localService)q+=20;if(/espeak|compact|novelty|whisper|bad|bubbles|zarvox|trinoids|cellos|bells|organ|jester|boing|albert|junior|ralph|kathy|fred$/i.test(n))q-=200;return q}
+const LANGS={IN:['en-IN'],SG:['en-SG'],US:['en-US'],GB:['en-GB']};
+const FALL={IN:['en-GB','en-AU','en-US'],SG:['en-IN','en-GB','en-AU','en-US'],US:['en-GB'],GB:['en-AU','en-US']};
+function lc(v){return v.lang.replace('_','-')}
+function pickVoices(){
+ const acc=$('accent').value,g=$('gender').value;let note='';
+ const inLangs=l=>voices.filter(v=>l.some(x=>lc(v).toLowerCase()===x.toLowerCase()||lc(v).toLowerCase().startsWith(x.toLowerCase())));
+ let pool=inLangs(LANGS[acc]);
+ if(!pool.length){for(const fb of FALL[acc]){pool=inLangs([fb]);if(pool.length){note='No '+acc+' voice installed on this device – using closest ('+fb+').';break}}}
+ if(!pool.length){pool=voices.slice();note='Using default English voice.'}
+ const exact=pool.filter(v=>vGender(v)===g),unk=pool.filter(v=>vGender(v)==='?');
+ let list=exact.length?exact:unk.length?unk:pool;
+ if(!exact.length&&pool.length)note=(note?note+' ':'')+'Gender-matched voice not found – pitch-adjusted.';
+ list=list.slice().sort((a,b)=>vQuality(b)-vQuality(a));
+ return{list,note,matched:exact.length>0}}
+function renderVoiceList(){
+ const{list,note}=pickVoices();
+ $('voice').innerHTML=list.map((v,i)=>'<option value="'+voices.indexOf(v)+'">'+esc(v.name.replace(/^Microsoft |^Google /,'')+' ('+lc(v)+')')+'</option>').join('')||'<option value="-1">Default</option>';
+ $('voice').title=note||'Best natural voice auto-selected. Change to fine-tune.';
+ try{localStorage.setItem('garrfVoice',JSON.stringify({a:$('accent').value,g:$('gender').value}))}catch(e){}
+ if(note)toast(note)}
+function isMobileUA(){return /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform||''))}
+function loadVoices(){
+ if(!('speechSynthesis' in window))return;
+ const all=speechSynthesis.getVoices()||[];
+ // Prefer English; if none yet (common on iOS before gesture), keep empty and retry
+ let en=all.filter(v=>/^en/i.test(v.lang||'')||/\benglish\b/i.test(v.name||''));
+ if(!en.length&&all.length) en=all.slice(); // last resort: any voice
+ voices=en;
+ if(!voices.length) return;
+ try{const p=JSON.parse(localStorage.getItem('garrfVoice')||'null');if(p&&!loadVoices.done){$('accent').value=p.a;$('gender').value=p.g}}catch(e){}
+ loadVoices.done=1;renderVoiceList();
+}
+if('speechSynthesis' in window){
+ loadVoices();
+ speechSynthesis.onvoiceschanged=loadVoices;
+ setTimeout(loadVoices,400);
+ setTimeout(loadVoices,1200);
+ setTimeout(loadVoices,3000);
+}
+$('accent').onchange=$('gender').onchange=()=>{renderVoiceList();if(S.lesson&&speechSynthesis.speaking)speak()};
+$('voice').onchange=()=>{if(S.lesson&&speechSynthesis.speaking)speak()};
+try{ const ol=localStorage.getItem('garrfOcrLang'); if(ol && $('ocrLang')) $('ocrLang').value=ol; }catch(e){}
+if($('ocrLang')) $('ocrLang').onchange=()=>{ try{ localStorage.setItem('garrfOcrLang',$('ocrLang').value); }catch(e){} toast('OCR language: '+$('ocrLang').value+'. Re-load the PDF to re-run OCR if needed.'); };
+function clearSay(){document.querySelectorAll('.w.say').forEach(e=>e.classList.remove('say'))}
+/* make text sound spoken, not read: drop citations, expand abbreviations, say symbols.
+   Deliberately skip equation numbers, page numbers, and pure digit runs to avoid reading errors. */
+function spoken(t){
+ let s=String(t||'');
+ s=s.replace(/[α-ωΑ-Ω]/g,c=>' '+(GRN[c]||'')+' ');
+ s=s.replace(/\[\s*\d+(\s*[,–-]\s*\d+)*\s*\]/g,'');
+ s=s.replace(/\(\s*(?:[A-Z][A-Za-z-]+(?: et al\.?)?,? \d{4}[a-z]?(?:;\s*)?)+\)/g,'');
+ // Do NOT read equation numbers / page numbers / slide indices
+ s=s.replace(/\b(Eqs?\.?|Equations?)\s*\(?\s*\d+(?:\.\d+)?[a-z]?\s*\)?/gi,'the equation');
+ s=s.replace(/\b(Fig\.?|Figs\.?|Figures?)\s*\d+[a-z]?\b/gi,'the figure');
+ s=s.replace(/\b(Table|TABLE)\s*\d+[IVX]*\b/gi,'the table');
+ s=s.replace(/\bpage\s*\d+\b/gi,'');
+ s=s.replace(/\bSlide\s*\d+\s*(?:of|\/)\s*\d+\b/gi,'');
+ s=s.replace(/\(\s*\d+(?:\.\d+)?[a-z]?\s*\)/g,''); // bare (14) eq tags
+ s=s.replace(/\b\d{1,2}\.\s*(?=[A-Z])/g,''); // list numbers when reading aloud
+ s=s.replace(/\be\.g\.,?/gi,'for example,').replace(/\bi\.e\.,?/gi,'that is,').replace(/\bet al\.?/g,'and colleagues');
+ s=s.replace(/\bFigs?\.\s*/g,'Figure ').replace(/\bEqs?\.\s*/g,'Equation ').replace(/\bvs\.?/gi,'versus').replace(/\bcf\.\s*/g,'compare ').replace(/\betc\./g,'etcetera');
+ s=s.replace(/≥/g,' greater than or equal to ').replace(/≤/g,' less than or equal to ').replace(/±/g,' plus or minus ').replace(/×/g,' times ').replace(/≈/g,' approximately ').replace(/%/g,' percent').replace(/→/g,' leads to ');
+ s=s.replace(/[□▯■▪▫◆◇�\uFFFD]/g,'');
+ // Board may show [7800]; speech should say the number only, not "bracket"
+ s=s.replace(/\[(\d+(?:\.\d+)?)\]/g,'$1');
+ s=s.replace(/\s*[–—]\s*/g,', ').replace(/\s+/g,' ').trim();
+ return s;
+}
+function chunks(body){const out=[],re=/[^.!?;:\n]+[.!?;:]*\s*/g;let m,cur=null;
+ while((m=re.exec(body))){const seg=m[0];if(!seg.trim())continue;
+  if(cur&&cur.t.length<160&&cur.t.length+seg.length<260){cur.t+=seg}else{if(cur)out.push(cur);cur={s:m.index,t:seg}}}
+ if(cur)out.push(cur);return out}
+function texSpeak(t){return String(t||'').replace(/\\frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g,' $1 over $2 ').replace(/\\sqrt\s*\{([^{}]*)\}/g,' square root of $1 ').replace(/\\sum/g,' sum of ').replace(/\\int/g,' integral of ')
+ .replace(/\\partial/g,' partial ').replace(/\\(?:dot|ddot)\s*\{?([A-Za-z])\}?/g,' $1 dot ').replace(/\\(alpha|beta|gamma|delta|epsilon|theta|lambda|mu|nu|pi|rho|sigma|tau|phi|omega|Delta|Omega|Sigma)\b/g,' $1 ')
+ .replace(/\\cdot|\\times/g,' times ').replace(/\\le(q)?\b/g,' less than or equal to ').replace(/\\ge(q)?\b/g,' greater than or equal to ').replace(/\^\{?([^{}\s]+)\}?/g,' to the power $1 ').replace(/_\{?([^{}\s]+)\}?/g,' sub $1 ')
+ .replace(/=/g,' equals ').replace(/\+/g,' plus ').replace(/(\w)\s*-\s*(\w)/g,'$1 minus $2').replace(/\\[a-zA-Z]+/g,' ').replace(/[{}$\\]/g,' ').replace(/\s+/g,' ').trim()}
+function vstat(m){const e=$('vstat');if(e)e.textContent=m}
+function speak(opts){
+ const L=S.lesson;if(!L||!L.steps.length)return;
+ if(!('speechSynthesis' in window)){toast('Speech is not supported in this browser. Use Chrome or Safari.');vstat('⚠ Speech not supported in this browser.');return}
+ unlock(true); // must run inside the same user-gesture stack when possible
+ if(!voices.length) loadVoices();
+ const s=L.steps[L.idx];
+ try{speechSynthesis.cancel()}catch(e){}
+ clearSay();const tok=++speakTok;
+ let sel=null;
+ try{ const vi=+$('voice').value; if(vi>=0&&voices[vi]) sel=voices[vi]; }catch(e){}
+ if(!sel&&voices.length) sel=voices[0];
+ const g=$('gender').value,{matched}=pickVoices();
+ const rate=Math.max(0.6, Math.min(1.4, +($('rate')&&$('rate').value)||0.95));
+ const sp=speak.test?[]:[...document.querySelectorAll('#words .w')];
+ const Q=[];
+ chunks(s.body).forEach(c=>Q.push({t:c.t,s:c.s}));
+ if(!Q.length){ const t=(s.body||'').trim(); if(t) Q.push({t:t,s:0}); }
+ let i=0,useVoice=sel,retried=false;
+ const basePitch=matched?1:(g==='M'?0.85:1.1);
+ const mobile=isMobileUA();
+ clearInterval(keepAlive);
+ // Chrome Android often kills long speech; pause/resume keeps it alive. Skip on iOS (can glitch).
+ if(!mobile || /Android/i.test(navigator.userAgent||'')){
+  keepAlive=setInterval(()=>{
+   try{ if(speechSynthesis.speaking&&!speechSynthesis.paused){speechSynthesis.pause();speechSynthesis.resume()} }catch(e){}
+  }, mobile?9000:12000);
+ }
+ const done=()=>{clearInterval(keepAlive);clearSay();if($('bPause'))$('bPause').textContent='⏸ Pause';vstat('✔ Finished.')};
+ function next(){
+  if(tok!==speakTok)return;
+  if(i>=Q.length){done();return}
+  const c=Q[i],txt=spoken(c.t);
+  if(!txt){i++;next();return}
+  const u=new SpeechSynthesisUtterance(txt);
+  let started=false;
+  if(useVoice){u.voice=useVoice;u.lang=useVoice.lang||'en-US'}
+  else u.lang=({IN:'en-IN',SG:'en-SG',US:'en-US',GB:'en-GB'})[$('accent')&&$('accent').value]||'en-US';
+  const q=/\?\s*$/.test(c.t.trim());
+  u.rate=rate*(txt.length>140?1.0:0.97);
+  u.pitch=basePitch*(q?1.04:1)*(i%2?1:0.985);
+  u.volume=1;
+  // Mobile: longer watchdog – engines sometimes start slowly
+  const wd=setTimeout(()=>{
+   if(started||tok!==speakTok)return;
+   if(!retried){
+    retried=true;useVoice=null;
+    try{speechSynthesis.cancel()}catch(e){}
+    vstat('Selected voice silent – retrying default…');
+    setTimeout(()=>{if(tok===speakTok)next()}, mobile?40:80);
+   } else {
+    vstat('⚠ No sound. Raise media volume, unmute tab, and tap 🔊 Read Aloud or 🔈 Test voice.');
+    toast('No sound – check volume, then tap 🔈 Test voice');
+   }
+  }, mobile?4500:3000);
+  u.onstart=()=>{started=true;clearTimeout(wd);vstat('🔊 Speaking…')};
+  u.onboundary=e=>{
+   if(tok!==speakTok||c.s<0||(e.name&&e.name!=='word'))return;
+   const pos=c.s+Math.round(e.charIndex/Math.max(1,txt.length)*c.t.length);
+   let f=null;for(const x of sp){if(+x.dataset.s<=pos)f=x;else break}
+   clearSay();if(f)f.classList.add('say');
+  };
+  u.onend=()=>{clearTimeout(wd);if(tok!==speakTok)return;i++; /[.!?:]\s*$/.test(c.t.trim())?setTimeout(next, mobile?120:170):next()};
+  u.onerror=e=>{
+   clearTimeout(wd);if(tok!==speakTok)return;
+   if(e.error==='interrupted'||e.error==='canceled')return;
+   if(!retried){
+    retried=true;useVoice=null;
+    vstat('Voice error ('+e.error+') – retrying default…');
+    setTimeout(()=>{if(tok===speakTok)next()}, mobile?40:80);
+   } else {
+    vstat('⚠ Speech failed: '+(e.error||'unknown'));
+    clearInterval(keepAlive);
+    toast('Speech failed on this device. Try Chrome/Safari, raise volume, tap 🔈 Test voice.');
+   }
+  };
+  try{ speechSynthesis.speak(u); }
+  catch(err){ clearTimeout(wd); vstat('⚠ Speech error'); toast('Could not start speech: '+(err&&err.message||err)); }
+ }
+ vstat('Starting voice…');
+ // iOS/Safari: must speak inside the user-gesture call stack when possible
+ if(mobile){ next(); }
+ else { setTimeout(()=>{if(tok===speakTok)next()},50); }
+}
+/* unlock audio on first user touch (Safari/Chrome autoplay policy) */
+let unlocked=false;
+function unlock(force){
+ if(!('speechSynthesis' in window)) return;
+ if(unlocked&&!force) return;
+ unlocked=true;
+ try{ loadVoices(); }catch(e){}
+ try{
+  // iOS needs a real utterance in a user gesture; volume 0 is often ignored
+  const u=new SpeechSynthesisUtterance('.');
+  u.volume=0.01; u.rate=1; u.pitch=1;
+  if(voices[0]){ u.voice=voices[0]; u.lang=voices[0].lang; }
+  else u.lang='en-US';
+  speechSynthesis.speak(u);
+  // cancel quickly so user does not hear a click (Android may still need a tick)
+  setTimeout(()=>{ try{ if(!speechSynthesis.speaking) return; /* leave if real speech started */ }catch(e){} }, 0);
+ }catch(e){}
+}
+['pointerdown','touchstart','click','keydown'].forEach(ev=>{
+ document.addEventListener(ev,function onceUnlock(){ unlock(false); },{once:true,passive:true,capture:true});
+});
+$('bTest').onclick=()=>{
+ unlock(true);
+ const keep=S.lesson;
+ S.lesson={target:{},steps:[{title:'Voice test',body:'Hello, I am Professor Garrf Anna. If you can hear me clearly, your voice is working.'}],idx:0,fullText:''};
+ speak.test=true;speak();speak.test=false;S.lesson=keep;
+};
+/* ---------- listening: voice questions and commands ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;
+function voiceCmd(t){t=t.toLowerCase().replace(/[.,!?]/g,'').trim();
+ if(/^(continue|next|next step|go on|proceed|carry on)$/.test(t))return $('bNext').click(),1;
+ if(/^(previous|back|go back|previous step)$/.test(t))return $('bPrev').click(),1;
+ if(/^(repeat|again|say that again|repeat that)$/.test(t))return $('bRep').click(),1;
+ if(/^(stop|quiet|silence|be quiet)$/.test(t))return stopSpeech(),1;
+ if(/^(pause|wait|hold on)$/.test(t))return $('bPause').click(),1;
+ if(/^(resume|play)$/.test(t))return(speechSynthesis.paused?$('bPause').click():speak()),1;
+ if(/^(read|read aloud|speak|read it)$/.test(t))return speak(),1;
+ if(/summar/.test(t)&&t.split(' ').length<5)return $('bSum').click(),1;return 0}
+$('bMic').onclick=()=>{unlock();if(!SR){toast('Voice input needs Chrome, Edge or Safari. Firefox does not support it.');vstat('⚠ Voice input is not supported in this browser.');return}
+ if(rec){rec.stop();return}stopSpeech();
+ rec=new SR();rec.lang=({IN:'en-IN',SG:'en-SG',US:'en-US',GB:'en-GB'})[$('accent').value]||'en-US';rec.interimResults=true;rec.maxAlternatives=1;
+ $('bMic').textContent='🎙 Listening… (click to stop)';vstat('🎙 Listening – ask a question, or say: continue, previous, repeat, stop, pause, summary.');
+ rec.onresult=e=>{let t='',fin=false;for(const r of e.results){t+=r[0].transcript;if(r.isFinal)fin=true}$('q').value=t;if(fin){if(!voiceCmd(t))ask(t);$('q').value=''}};
+ rec.onerror=e=>{const m={'not-allowed':'Microphone permission was blocked. Allow the mic for this page.','no-speech':'I did not hear anything. Try again.','audio-capture':'No microphone found.','network':'Voice input needs an internet connection.'};toast(m[e.error]||('Voice input error: '+e.error));vstat('⚠ '+(m[e.error]||e.error))};
+ rec.onend=()=>{rec=null;$('bMic').textContent='🎤 Speak'};
+ try{rec.start()}catch(e){rec=null;$('bMic').textContent='🎤 Speak'}};
+function stopSpeech(){speakTok++;clearInterval(keepAlive);if('speechSynthesis' in window)speechSynthesis.cancel();clearSay();$('bPause').textContent='⏸ Pause'}
+
+/* ---------- Q&A ---------- */
+const QMAP=[[/gap|novel/i,/gap|introduction|literature|related|background/i],[/limit/i,/limit|discussion|conclusion/i],[/method|why did|approach|setup|experiment/i,/method|experiment|material|model/i],
+ [/contribution|main|summar|about/i,/abstract|conclusion|introduction/i],[/future|extend|next/i,/conclusion|future/i],[/result|finding|observ/i,/result|discussion/i]];
+async function ask(q){q=q.trim();if(!q)return;if(!S.docs.length){toast('Upload a PDF first.');return}stopSpeech();$('sum').style.display='none';
+ let m;
+ // Figure/table/eq jumps stay on the ACTIVE paper
+ if(!CFG.endpoint && S.doc){
+  if(m=/fig(?:ure)?\.?\s*(\d+[a-z]?)/i.exec(q)){const b=(S.doc.figs||[]).find(x=>String(x.n).toLowerCase()===m[1].toLowerCase());if(b)return openTarget(targetFromBlock(b))}
+  if(m=/table\s*([0-9IVX]+)/i.exec(q)){const b=(S.doc.tabs||[]).find(x=>String(x.n)===m[1]);if(b)return openTarget(targetFromBlock(b))}
+  if(m=/(?:eq(?:uation)?\.?)\s*\(?(\d+(?:\.\d+)?)\)?/i.exec(q)){const b=(S.doc.eqs||[]).find(x=>String(x.n)===m[1]);if(b)return openTarget(targetFromBlock(b))}}
+ const libNote=S.docs.length>1?(' · searching '+S.docs.length+' papers'):'';
+ const t={kind:'question',title:'Question: '+q,page:S.page,text:q,ctx:'',refs:[]};S.sel=null;draw();
+ $('bTitle').textContent=t.title;$('bMeta').textContent=libNote.trim();$('bStep').innerHTML='<div class="sbody">Thinking across the library…</div>';$('dots').textContent='';S.lesson={target:t,steps:[],idx:0,fullText:''};
+ let steps;
+ if(CFG.endpoint){try{const j=await aiCall('ask',t,{question:q,text:cap(allSectionsText(),50000)});steps=(j.steps||[]).map(s=>({title:String(s.title||''),body:String(s.body||''),tex:s.tex}));if(!steps.length)throw new Error('empty reply')}
+  catch(e){toast('AI failed ('+e.message+'). Using Basic mode across library.')}}
+ if(!steps){
+  let pool=allSents();
+  for(const[a,b]of QMAP)if(a.test(q)){const f=pool.filter(s=>b.test(s.sec));if(f.length){pool=f;break}}
+  const w=(q.toLowerCase().match(/[a-z]{3,}/g)||[]).filter(x=>!STOP.has(x));
+  const sc=pool.map(s=>({s,v:w.reduce((a,x)=>a+(s.t.toLowerCase().includes(x)?1:0),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,6);
+  steps=[];
+  if(S.docs.length>1) steps.push({title:'Library search',body:'I searched all '+S.docs.length+' uploaded papers. Matching passages follow (with paper title when available).'});
+  if(/extend|next experiment|project|ph\.?d|learn before|attempting/i.test(q))steps.push({title:'AI connection needed',body:'Open research suggestions need an AI service (⚙). Related passages from your library follow.'});
+  sc.forEach(x=>{
+    const from=x.s.docTitle?(' · '+x.s.docTitle):'';
+    steps.push({title:(x.s.sec||'From the paper')+from, body:x.s.t, page:x.s.p});
+  });
+  if(!steps.length || (steps.length===1 && /Library search|AI connection/.test(steps[0].title)))
+    steps=[{title:'Not found in the library',body:'I could not find matching passages in the extracted text of your uploaded paper(s). Try different words, open Offline Class first, or click the relevant section on the active PDF.'}];
+ }
+ S.lesson.steps=steps;S.lesson.fullText=steps.map(s=>s.body).join(' ');renderStep()}
+
+
+/* ---------- navigation panels ---------- */
+function buildNav(){const D=S.doc,n=$('nav');n.innerHTML='';
+ D.sections.forEach(s=>{const b=document.createElement('button');b.className='chip';b.textContent=(s.depth>1?'↳ ':'')+s.name;b.onclick=()=>openTarget(secTarget(s));n.appendChild(b)});
+ [['📈 Fig ',D.figs],['📊 Table ',D.tabs]].forEach(([l,a])=>a.forEach(b=>{const x=document.createElement('button');x.className='chip';x.textContent=l+(b.n||'?');x.onclick=()=>openTarget(targetFromBlock(b));n.appendChild(x)}));
+ if(!n.children.length)n.innerHTML='<span class="note">No headings detected – click any paragraph on the PDF.</span>'}
+
+/* ---------- wiring ---------- */
+async function ensurePdfJs(){
+ if(typeof pdfjsLib==='undefined') throw new Error('PDF engine (PDF.js) did not load. Open this page once with internet, then it can work offline from cache.');
+ // Prefer CDN worker; if it fails, fall back to no-worker (slower but works offline after first load)
+ try{
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ }catch(e){}
+}
+async function loadPdfFile(f){
+ await ensurePdfJs();
+ const buf=await f.arrayBuffer();
+ let pdf;
+ try{
+  pdf=await pdfjsLib.getDocument({data:buf, verbosity:0}).promise;
+ }catch(e1){
+  // Retry without worker (some offline / CSP environments)
+  try{
+   pdfjsLib.GlobalWorkerOptions.workerSrc='';
+   pdf=await pdfjsLib.getDocument({data:buf, verbosity:0, disableWorker:true}).promise;
+  }catch(e2){
+   throw new Error('PDF could not be opened. ('+(e2.message||e1.message||'unknown')+') Try another file or re-save the PDF.');
+  }
+ }
+ S.pdf=pdf; S.page=1; S.sel=null; S.lesson=null; setKind('pdf');
+ try{ await analyse(); }
+ catch(ae){
+  console.warn('analyse failed',ae);
+  S.doc=S.doc||{title:f.name.replace(/\.pdf$/i,''),authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]};
+  toast('Loaded PDF, but text analysis had an issue: '+(ae.message||ae)+'. You can still view pages.',6000);
+ }
+}
+async function finalizeLoadedFile(f){
+  if(!S.doc) S.doc={title:f.name,authors:'',sections:[],figs:[],tabs:[],eqs:[],sents:[]};
+  try{
+   const bt=(typeof bestTitleFromDoc==='function')?bestTitleFromDoc():'';
+   if(bt && looksLikePaperTitle(bt)) S.doc.title=bt;
+   else if(S.doc.title && !looksLikePaperTitle(S.doc.title)) S.doc.title=bt||'Research paper';
+   else if(!S.doc.title || /[\\\/_]/.test(S.doc.title) || S.doc.title.length<12)
+     S.doc.title=(bt&&looksLikePaperTitle(bt))?bt:f.name.replace(/\.(pdf|docx)$/i,'').replace(/[\\\/_]+/g,' ');
+   if(/\bparameters\b|plate\s*[xy]|size of aluminium|permittivity|strain coefficient|total number of holes/i.test(S.doc.title||''))
+     S.doc.title=(bt&&looksLikePaperTitle(bt))?bt:'Research paper';
+  }catch(e){}
+  $('title').value=S.doc.title||f.name.replace(/\.(pdf|docx)$/i,'');
+  S.doc.title=$('title').value;
+  // Snapshot into library (new entry; previous active stays in S.docs)
+  const E=pushDocEntry({
+    title:S.doc.title, fileName:f.name, kind:S.kind, pdf:S.pdf, pages:S.pages, doc:S.doc, page:1, zoom:S.zoom||1
+  });
+  // pushDocEntry already set active & synced
+  $('empty').style.display='none';
+  buildNav();
+  const ocrPages=S.kind==='pdf'&&S.pages?Object.keys(S.pages).filter(k=>S.pages[k].ocr).length:0;
+  setStatus((S.kind==='pdf'&&S.pdf?S.pdf.numPages+' pages · ':'')+(S.doc.sections?S.doc.sections.length:0)+' headings · '+(S.doc.figs?S.doc.figs.length:0)+' fig · '+(S.doc.tabs?S.doc.tabs.length:0)+' tab'+(S.kind==='pdf'?' · '+(S.doc.eqs?S.doc.eqs.length:0)+' eq':'')+(ocrPages?' · OCR '+ocrPages+'p':'')+' · library '+S.docs.length);
+  if(S.kind==='pdf'&&S.pdf) await showPage(1);
+  $('bTitle').textContent='Ready: '+S.doc.title;
+  $('bMeta').textContent=S.doc.authors?cap(S.doc.authors,140):'';
+  $('bStep').innerHTML='<div class="sbody">Click a section, paragraph, figure or equation — or open Offline Class. Ask searches <b>all</b> uploaded papers ('+S.docs.length+').</div>';
+  $('btnOffline').disabled=false; $('btnFullLecture').disabled=false; if($('btnFigs'))$('btnFigs').disabled=false; if($('btnTabs'))$('btnTabs').disabled=false;
+  renderLibBar();
+  toast('Loaded: '+f.name+(S.docs.length>1?' · '+S.docs.length+' papers in library':''),3000);
+}
+$('file').onchange=async e=>{
+ const files=[...e.target.files]; if(!files.length) return;
+ stopSpeech();
+ toast('🔒 Files stay on your device. Not uploaded to any server.',4000);
+ for(const f of files){
+  const name=(f.name||'document').toLowerCase();
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  const mime=(f.type||'').toLowerCase();
+  try{
+   setStatus('Loading '+f.name+'…');
+   if(ext==='doc' && !name.endsWith('docx')){
+    throw new Error('Old Word .doc is not supported. Save as .docx first.');
+   }
+   const isDocx = ext==='docx' || mime.includes('wordprocessingml') || (mime.includes('msword') && name.endsWith('.docx'));
+   if(isDocx){
+    await loadDocx(f);
+   } else {
+    await loadPdfFile(f);
+   }
+   await finalizeLoadedFile(f);
+  }catch(err){
+   console.error(err);
+   setStatus('Could not read file');
+   toast('Could not read '+f.name+': '+(err&&err.message?err.message:String(err)),8000);
+  }
+ }
+ e.target.value='';
+};
+function clearDoc(){
+ stopSpeech(); ocExit();
+ // Remove only active paper
+ if(S.activeId!=null){
+  S.docs=S.docs.filter(d=>d.id!==S.activeId);
+ }
+ if(S.docs.length){
+  switchToDoc(S.docs[S.docs.length-1].id);
+  return;
+ }
+ S.activeId=null; S.pdf=null; S.doc=null; S.lesson=null; S.sel=null; S.pages={};
+ setKind('pdf'); $('wrap').style.display='none'; $('empty').style.display='block';
+ $('nav').innerHTML='<span class="note">Sections appear here after upload.</span>';
+ $('title').value=''; $('bTitle').textContent='Welcome, I am Prof. GARRF-Anna'; $('bMeta').textContent='';
+ $('bStep').innerHTML='<div class="sbody">Upload a paper to begin. You can upload several papers — classes are per paper; Ask uses the full library.</div>';
+ $('sum').style.display='none'; setStatus('No file loaded');
+ $('btnOffline').disabled=true;$('btnFullLecture').disabled=true;if($('btnFigs'))$('btnFigs').disabled=true;if($('btnTabs'))$('btnTabs').disabled=true;
+ renderLibBar();
+}
+function clearAllDocs(){
+ stopSpeech(); ocExit();
+ S.docs=[]; S.activeId=null; S.pdf=null; S.doc=null; S.lesson=null; S.sel=null; S.pages={};
+ setKind('pdf'); $('wrap').style.display='none'; $('empty').style.display='block';
+ $('nav').innerHTML='<span class="note">Sections appear here after upload.</span>';
+ $('title').value=''; $('bTitle').textContent='Welcome, I am Prof. GARRF-Anna'; $('bMeta').textContent='';
+ $('bStep').innerHTML='<div class="sbody">Upload a paper to begin.</div>';
+ $('sum').style.display='none'; setStatus('No file loaded');
+ $('btnOffline').disabled=true;$('btnFullLecture').disabled=true;if($('btnFigs'))$('btnFigs').disabled=true;if($('btnTabs'))$('btnTabs').disabled=true;
+ renderLibBar(); toast('Library cleared');
+}
+$('title').onchange=()=>{if(S.doc){S.doc.title=$('title').value; const E=activeEntry(); if(E){E.title=$('title').value; if(E.doc) E.doc.title=$('title').value;} renderLibBar();}};
+
+$('pPrev').onclick=()=>showPage(S.page-1);$('pNext').onclick=()=>showPage(S.page+1);$('pNum').onchange=e=>showPage(+e.target.value||1);
+$('zIn').onclick=()=>{S.zoom=Math.min(3,S.zoom+.15);showPage(S.page)};$('zOut').onclick=()=>{S.zoom=Math.max(.4,S.zoom-.15);showPage(S.page)};
+$('bPrev').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx>0){S.lesson.idx--;renderStep()}};
+$('bNext').onclick=()=>{stopSpeech();if(S.lesson&&S.lesson.idx<S.lesson.steps.length-1){S.lesson.idx++;renderStep()}};
+$('bRep').onclick=()=>{unlock(true);renderStep(true);speak()};
+$('bSay').onclick=()=>{unlock(true);speak()};
+$('bStop').onclick=stopSpeech;$('bSum').onclick=summarise;
+$('bPause').onclick=()=>{
+ if(!('speechSynthesis' in window))return;
+ unlock(true);
+ try{
+  if(speechSynthesis.paused){speechSynthesis.resume();$('bPause').textContent='⏸ Pause'}
+  else if(speechSynthesis.speaking){speechSynthesis.pause();$('bPause').textContent='▶ Resume'}
+ }catch(e){}
+};
+$('level').onchange=e=>{S.level=e.target.value;if(S.lesson&&S.lesson.target&&S.lesson.target.kind!=='question')openTarget(S.lesson.target)};
+$('qGo').onclick=()=>ask($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter')ask($('q').value)};
+$('cfgBtn').onclick=()=>{$('cfgUrl').value=CFG.endpoint;$('dlg').showModal()};
+if($('btnGuide')) $('btnGuide').onclick=()=>{ try{ $('guideDlg').showModal(); }catch(e){ alert('Open GUIDE from the top bar.'); } };
+if($('btnMenu')){
+ $('btnMenu').onclick=()=>{
+  const hdr=document.querySelector('header');
+  if(!hdr) return;
+  const open=hdr.classList.toggle('menuOpen');
+  $('btnMenu').setAttribute('aria-expanded', open?'true':'false');
+  $('btnMenu').textContent=open?'✕':'☰';
+ };
+ // Close overflow menu after choosing a tool on small screens
+ document.querySelectorAll('#hdrMore button').forEach(b=>{
+  b.addEventListener('click',()=>{
+   const hdr=document.querySelector('header');
+   if(hdr&&hdr.classList.contains('menuOpen')&&window.matchMedia('(max-width:900px)').matches){
+    hdr.classList.remove('menuOpen');
+    if($('btnMenu')){ $('btnMenu').setAttribute('aria-expanded','false'); $('btnMenu').textContent='☰'; }
+   }
+  });
+ });
+}
+if($('btnBookmark')) $('btnBookmark').onclick=()=>{
+  // Help user keep this single-file app offline: bookmark + optional download
+  const tip=[
+    'Save this classroom for offline use:',
+    '',
+    '1) Bookmark this page (Ctrl+D / Cmd+D) so you can open it without searching.',
+    '2) Or download a copy: File → Save Page As… (or the button below) and open the HTML file anytime — no server needed.',
+    '3) Your PDFs never leave the browser; they are not stored on a server.',
+    '',
+    'After the page and libraries have loaded once, basic teaching works offline.'
+  ].join('\n');
+  try{
+    // Offer a direct download of the current HTML document
+    const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+    const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='Prof_GARRF_Anna_Research_Classroom.html';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    toast('Download started — also press Ctrl+D (Cmd+D) to bookmark.', 5000);
+  }catch(e){
+    toast('Press Ctrl+D (Cmd+D) to bookmark this page for offline use.', 5000);
+  }
+  try{ alert(tip); }catch(e){}
+};
+$('cfgSave').onclick=()=>{CFG.endpoint=$('cfgUrl').value.trim();try{localStorage.setItem('garrf_ai_endpoint',CFG.endpoint)}catch(e){}updateMode()};
+function sizeBoard(){const b=$('board');b.style.height=(window.innerWidth>900?$('scroll').offsetHeight:Math.round(window.innerHeight*.75))+'px'}
+sizeBoard();window.addEventListener('load',sizeBoard);window.addEventListener('resize',sizeBoard);setTimeout(sizeBoard,400);
+window.addEventListener('resize',()=>{if(S.pdf){clearTimeout(window._rz);window._rz=setTimeout(()=>showPage(S.page),250)}});
+(function initPdfJs(){
+ try{
+  if(typeof pdfjsLib!=='undefined'){
+   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   setStatus('Ready – upload PDF or Word');
+  } else {
+   console.warn('PDF.js script not loaded yet');
+   setStatus('PDF engine missing – open once online');
+   setTimeout(()=>{
+    if(typeof pdfjsLib==='undefined'){
+     toast('PDF.js did not load. Open this page with internet once (or host the scripts locally), then offline use works from browser cache.',9000);
+    } else {
+     try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}catch(e){}
+     setStatus('Ready – upload PDF or Word');
+    }
+   },1500);
+  }
+ }catch(e){console.warn('PDF.js init',e)}
+})();
+updateMode();
+
+/* =====================================================================
+   OFFLINE CLASS + FULL LECTURE
+   - Equations & figures cropped from PDF onto the green board
+   - Right-side PDF page zoomable + page nav
+   - Full Lecture ≈ 3 slides per content page
+   ===================================================================== */
+const OC={slides:[],idx:0,playing:false,paused:false,tok:0,timer:null,page:1,zoom:1,mode:'offline'};
+function isJunkText(s){
+ if(!s) return true;
+ const t=s.trim();
+ if(t.length<28) return true;
+ if(NOTE_LINE.test(t)) return true;
+ if(typeof isPublisherJunk==='function' && isPublisherJunk(t)) return true;
+ // Header / publisher / DOI / dates / affiliation
+ if(/\bdoi\s*:\s*10\./i.test(t)) return true;
+ if(/\b(received|published|online at)\b/i.test(t) && t.length<220) return true;
+ if(/\b(institute of physics|iop publishing|smart materials and structures)\b/i.test(t)) return true;
+ if(/\be-?mail\b/i.test(t) && t.length<200) return true;
+ if(/\b\d{4}\s*\(\d+\)\s*\d+[–-]\d+/i.test(t)) return true;
+ if(/\b(school of|department of|university of|nanyang|pittsburgh|benedum hall)\b/i.test(t) && t.length<220) return true;
+ if(/\b(HOME\s*\||CONTACT US|PACS\s*&\s*MSC)\b/i.test(t)) return true;
+ if(/\bce database subject headings\b/i.test(t)) return true;
+ if(/^doi\s*:\s*10\./i.test(t) && t.length<120) return true;
+ // Encoding garbage: "R R R 1 R", "RRR1R", long single-letter runs
+ if(/^(?:[A-Z]\s*){3,}[\dA-Z\s]*$/i.test(t) && (t.match(/[A-Za-z]{3,}/g)||[]).length<2) return true;
+ if(/\b([A-Z])(?:\s*\1){2,}\b/.test(t) && t.length<40) return true;
+ if(/^[A-Z]{3,8}\d?[A-Z]?$/i.test(t) && !/^(ABSTRACT|INTRODUCTION|CONCLUSION|REFERENCES|DISCUSSION|METHODOLOGY|RESULTS|SUMMARY)$/i.test(t)) return true;
+ // Axis labels, figure tick soup, pure symbol runs
+ if(/^[A-Za-z](\s+[A-Za-z0-9().,\-–—]){8,}$/.test(t) && (t.match(/\b[nXYZTHmk]\b/g)||[]).length>4) return true;
+ if((t.match(/\b\d+\b/g)||[]).length>8 && (t.match(/[A-Za-z]{4,}/g)||[]).length<3) return true;
+ if(/\(n\s*[-–]?\s*1\)/.test(t) && t.length<120) return true;
+ if(/^[\d\s.,;:()\[\]\-–—nXYZTHm]+$/i.test(t)) return true;
+ if((t.match(/[θΘ□▯�]/g)||[]).length > t.length*0.05) return true;
+ // Equation soup: OCR'd formulas dumped as prose — never teach letter-by-letter
+ if(isEquationSoup(t)) return true;
+ const words=(t.match(/[A-Za-z]{3,}/g)||[]);
+ if(words.length<5) return true;
+ if(/\b(19|20)\d{2}\b/.test(t) && (/\bpp?\.\s*\d|vol\.|doi:|http|prentice|springer|elsevier|asce\b|j\.\s*\w/i.test(t) || words.length<12)) return true;
+ return false;
+}
+function isGarbledHeading(t){
+ if(!t) return true;
+ const s=String(t).trim();
+ if(s.length<3) return true;
+ if(/^(?:[A-Z]\s*){3,}/.test(s) && (s.match(/[A-Za-z]{3,}/g)||[]).length<1) return true;
+ if(/^[A-Z]{3,10}\d?[A-Z]?$/i.test(s) && !/^(ABSTRACT|INTRODUCTION|CONCLUSION|REFERENCES|DISCUSSION|METHODOLOGY|RESULTS|SUMMARY|APPENDIX)$/i.test(s)) return true;
+ if((s.match(/[□▯�]/g)||[]).length>0) return true;
+ if((s.match(/[A-Za-z]/g)||[]).length < s.length*0.5) return true;
+ return false;
+}
+function isEquationSoup(t){
+ if(!t || t.length<40) return false;
+ // Many short math tokens / subscripts style
+ const mathHits=(t.match(/\b(Dx|Dy|Dz|σx|σy|τx|τy|εx|εy|ρ|ω|∂|∑|∫|≈|≤|≥)\b/gi)||[]).length;
+ const eqNums=(t.match(/\(\d+[a-z]?\)/g)||[]).length;
+ const ops=(t.match(/[=+\-–]/g)||[]).length;
+ const shortTok=(t.match(/\b[A-Za-z]{1,2}\d*\b/g)||[]).length;
+ // Dense formula lines
+ if(mathHits>=3 && ops>=3) return true;
+ if(eqNums>=2 && ops>=4) return true;
+ if(shortTok>=12 && ops>=5 && t.length>80) return true;
+ // Starts with equation number then formula dump
+ if(/^\(?\d+[a-c]?\)?\s*.{0,20}[=]/.test(t) && ops>=3) return true;
+ // "we get Dx σx + …" style
+ if(/\bwe get\b/i.test(t) && ops>=4 && shortTok>=8) return true;
+ if(/\bsubstituting equations?\b/i.test(t) && ops>=3 && t.length>120) return true;
+ return false;
+}
+function looksLikeAuthorLine(t){
+ if(!t) return false;
+ if(/\band\b/i.test(t) && (t.match(/[A-Z][a-z]+/g)||[]).length>=4 && t.length<140) return true;
+ if(/^[A-Z][a-z]+(\s+[A-Z][a-z.]+){1,8}\d*$/.test(t.trim()) && t.length<100) return true;
+ if(/\bet al\b/i.test(t) && t.length<90) return true;
+ return false;
+}
+function isPublisherJunk(t){
+ if(!t) return true;
+ return /table of contents and more related content|this article has been downloaded|please scroll down to see the full text|terms and conditions|download details|ip address:|iopscience|home\s*\|\s*search|please note that terms/i.test(t);
+}
+function looksLikePaperTitle(t){
+ if(!t||t.length<20||t.length>280) return false;
+ if(isPublisherJunk(t)) return false;
+ if(looksLikeAuthorLine(t)) return false;
+ // Table / property dumps — never titles
+ if(/\b(parameters|plate\s*[xy]|size of aluminium|total number of holes|damage propagation direction|along\s*[xy]\s*axis)\b/i.test(t)) return false;
+ if(/strain coefficient|dielectric loss|permittivity|poisson|young'?s modulus|damping factor|physical propert/i.test(t)) return false;
+ if(/\d+\s*[×x]\s*\d+/.test(t) && /\d+\s*[×x]\s*\d+/.test(t.replace(/\d+\s*[×x]\s*\d+/,''))) return false; // two size products
+ if((t.match(/\d/g)||[]).length > t.length*0.15) return false;
+ if(/\bdoi\b|\be-?mail\b|received|published|http|university|avenue|singapore|school of|nanyang|pittsburgh|department of/i.test(t)) return false;
+ if(/^\d+(\.\d+)*\s/.test(t)) return false;
+ if(isJunkText(t)) return false;
+ const words=(t.match(/[A-Za-z]{3,}/g)||[]);
+ if(words.length<5) return false;
+ // Real paper titles for this domain
+ if(/monitoring\s+damage|damage\s+propagation|pzt\s+impedance|electromechanical\s+impedance|structural\s+health|embedded\s+piezo/i.test(t)) return true;
+ if(/monitoring|propagation|transducer|impedance|structural|health|piezoelectric|embedded/i.test(t) && words.length>=6 && words.length<=18) return true;
+ return false;
+}
+function bestTitleFromDoc(){
+ const D=S.doc; if(!D) return 'Research paper';
+ const nPages=(S.pdf&&S.pdf.numPages)||Object.keys(S.pages||{}).length||1;
+ let best='', bestScore=-1;
+ for(let p=1;p<=Math.min(5,nPages);p++){
+  if(typeof isWastePage==='function' && isWastePage(p)) continue;
+  const H=S.pages[p]?S.pages[p].H:800;
+  const blocks=(pageBlocks(p)||[]).filter(b=>(b.y||0)<H*0.42).sort((a,b)=>(a.y||0)-(b.y||0));
+  // Build multi-line title candidates from consecutive large lines near top
+  for(let i=0;i<blocks.length;i++){
+   const b0=blocks[i];
+   if((b0.size||0)<11) continue;
+   let t=(b0.text||'').trim();
+   if(!t || isPublisherJunk(t) || looksLikeAuthorLine(t)) continue;
+   // Greedily merge following lines that continue the title (same/larger size, close in y)
+   for(let j=i+1;j<Math.min(i+4,blocks.length);j++){
+    const bj=blocks[j];
+    const tj=(bj.text||'').trim();
+    if(!tj) break;
+    if(looksLikeAuthorLine(tj) || isPublisherJunk(tj)) break;
+    if(/\b(abstract|received|published|school of|department|e-?mail)\b/i.test(tj)) break;
+    if((bj.y||0)-(blocks[j-1].y||0) > (blocks[j-1].h||14)*3.2) break;
+    if((bj.size||0) < (b0.size||12)*0.75) break;
+    t=(t+' '+tj).replace(/\s+/g,' ').trim();
+   }
+   if(!looksLikePaperTitle(t) && t.length>40){
+    // Accept long multi-line titles with domain words even if digit check was strict
+    const words=(t.match(/[A-Za-z]{3,}/g)||[]);
+    if(words.length>=8 && /impedance|piezo|transducer|structural|adhesive|electromechanical|damage|monitor/i.test(t)
+       && !/\bparameters\b|plate\s*[xy]/i.test(t)){
+      // ok
+    } else continue;
+   } else if(!looksLikePaperTitle(t)) continue;
+   let sc=(b0.size||12)*5 + Math.min(t.length,160);
+   if(/electromechanical|piezoceramic|adhesive bonding|damage propagation|impedance model/i.test(t)) sc+=80;
+   if(/\bparameters\b|plate\s*[xy]|mm3/i.test(t)) sc-=200;
+   if(sc>bestScore){ bestScore=sc; best=t; }
+  }
+ }
+ if(best) return best.trim().replace(/\s+/g,' ');
+ if(D.title&&looksLikePaperTitle(D.title)) return D.title.trim();
+ return 'Research paper';
+}
+
+function discoverCaptions(){
+ const figs=[], tabs=[];
+ const pages=S.pages||{};
+ Object.keys(pages).forEach(pn=>{
+  const P=pages[pn]||{};
+  const pageNum=+pn;
+  (P.blocks||[]).forEach(b=>{
+   const t=(b.text||'').trim();
+   if(!t || t.length<8) return;
+   // Ignore journal notes about colour figures
+   if(/some figures in this article|figures? are in colour|colour only in the electronic/i.test(t)) return;
+   // Caption must START the block with Figure/Fig + number AND a real description
+   let m=/^(?:Figure|Fig\.?|FIG\.?)\s*(\d+[a-z]?)\b\s*[.:—–-]\s*(.+)$/i.exec(t);
+   if(m){
+    const rest=(m[2]||'').trim();
+    // Strict: need a descriptive caption, not a mid-paragraph "Figure 2. Agilent…" fragment
+    if(rest.length<12) return;
+    // Reject likely in-prose fragments (citation lists, pure product lists without caption language)
+    if(/^(et al\.|19\d{2}|20\d{2})\b/.test(rest)) return;
+    figs.push({
+     n:m[1], page:pageNum,
+     text:('Figure '+m[1]+'. '+rest).trim(),
+     x:b.x, y:b.y, w:b.w||(P.W*0.85), h:b.h||16, type:'figure'
+    });
+    return;
+   }
+   m=/^(?:Table|TABLE)\s*([0-9IVX]+)\b\s*[.:—–-]?\s*(.*)$/i.exec(t);
+   if(m){
+    const rest=(m[2]||'').trim();
+    // Reject body-prose that merely mentions "Table 1. Due to…" (not a real caption)
+    if(rest.length>160) return; // real captions are short
+    if(/\b(due to|is defined as|is obtained|the equation|the impedance|substituting|as shown in)\b/i.test(rest)) return;
+    if(/\b(key properties|properties of|parameters|specimen|summary|comparison|values|results)\b/i.test(rest) || rest.length<120){
+     tabs.push({
+      n:m[1], page:pageNum,
+      text:('Table '+m[1]+(rest?('. '+rest):'')).trim(),
+      x:b.x,y:b.y,w:b.w||(P.W*0.45),h:b.h||16, type:'table'
+     });
+    }
+   }
+  });
+ });
+ // One entry per figure number
+ const byN={};
+ figs.forEach(f=>{
+  const k=String(f.n);
+  const P=S.pages[f.page]||{H:800};
+  const H=P.H||800;
+  let score=(f.text||'').length;
+  if(f.y!=null){
+   if(f.y>H*0.45 && f.y<H*0.95) score+=80;
+   else if(f.y>H*0.25) score+=30;
+   else score-=40;
+  }
+  f._score=score;
+  if(!byN[k] || score>(byN[k]._score||0)) byN[k]=f;
+ });
+ const out=Object.values(byN);
+ out.forEach(f=>delete f._score);
+ // One entry per table number — prefer short "Key properties…" captions, not prose
+ const byT={};
+ tabs.forEach(t=>{
+  const k=String(t.n);
+  let score=200 - Math.min(180,(t.text||'').length); // shorter caption = better
+  if(/\b(key properties|properties|parameters|specimen|comparison|summary)\b/i.test(t.text||'')) score+=80;
+  if(/\b(due to|is defined|equation|impedance of the host)\b/i.test(t.text||'')) score-=150;
+  if(t.y!=null){
+   const H=(S.pages[t.page]||{}).H||800;
+   if(t.y<H*0.45) score+=20; // tables often upper half
+  }
+  t._score=score;
+  if(!byT[k] || score>(byT[k]._score||0)) byT[k]=t;
+ });
+ const outT=Object.values(byT);
+ outT.forEach(t=>delete t._score);
+ return {figs:out, tabs:outT};
+}
+
+function isWastePage(p){
+ const blocks=pageBlocks(p)||[];
+ const raw=blocks.map(b=>b.text||'').join(' ');
+ if(!raw || raw.length<30) return true;
+ const junkHits=[
+  /table of contents and more related content/i,
+  /this article has been downloaded from/i,
+  /please scroll down to see the full text/i,
+  /terms and conditions apply/i,
+  /download details/i,
+  /ip address:/i,
+  /home\s*\|\s*search\s*\|/i,
+  /please note that terms and conditions/i
+ ].filter(re=>re.test(raw)).length;
+ const science=/\b(abstract|introduction|methodology|equation|figure\s*\d|experimental|conclusion)\b/i.test(raw);
+ if(junkHits>=1 && !science) return true;
+ if(junkHits>=2) return true;
+ // Almost only navigation / short chrome
+ if(raw.length<500 && junkHits>=1) return true;
+ return false;
+}
+function isReferencesPage(p){
+ if(isWastePage(p)) return false;
+ const blocks=pageBlocks(p)||[];
+ const raw=blocks.map(b=>b.text||'').join(' ');
+ const head=raw.slice(0,500);
+ if(/\b(references and notes|references|bibliography)\b/i.test(head)) return true;
+ if(/\b(references|bibliography)\b/i.test(raw) && (raw.match(/\b(19|20)\d{2}\b/g)||[]).length>=4) return true;
+ const long=blocks.filter(b=>(b.text||'').length>18);
+ if(long.length<4) return false;
+ const cite=long.filter(b=>{
+  const t=b.text||'';
+  return /\b(19|20)\d{2}\b/.test(t) && t.length<340 &&
+   (/^\s*\d+[\.\)]\s/.test(t)||/\bet al\b|doi:|http|pp\.\s*\d|vol\.|proceedings|journal of/i.test(t));
+ }).length;
+ return cite/long.length>=0.4;
+}
+function isReferenceBullet(s){
+ if(!s) return true;
+ const t=s.trim();
+ if(/^\s*\d+[\.\)]\s+[A-Z]/.test(t) && /\b(19|20)\d{2}\b/.test(t)) return true;
+ if(/\b(19|20)\d{2}\b/.test(t) && (/\bet al\b|doi:|http|pp\.\s*\d|vol\.|proceedings of|ph\.?\s*d\.?\s*thesis|nanyang/i.test(t))) return true;
+ if(/\bPhD Thesis\b/i.test(t) && t.length<220) return true;
+ return false;
+}
+function normalizeSectionName(raw){
+ const t=String(raw||'').toLowerCase().replace(/^\d+(\.\d+)*\.?\s*/,'').trim();
+ if(!t) return '';
+ if(/abstract/.test(t)) return 'Abstract';
+ if(/introduction|background/.test(t)) return 'Introduction';
+ if(/literature|related work|previous work/.test(t)) return 'Literature review';
+ if(/method|material|experimental|procedure|set-?up|investigation/.test(t)) return 'Methodology';
+ if(/result/.test(t) && !/discussion/.test(t)) return 'Results';
+ if(/discussion/.test(t)) return 'Discussion';
+ if(/conclusion|concluding/.test(t)) return 'Conclusions';
+ if(/future work|further work|further research/.test(t)) return 'Future work';
+ if(/compensation/.test(t)) return 'Compensation algorithms';
+ if(/integration and comparison|comparison with/.test(t)) return 'Integration and comparison';
+ if(/acknowledg/.test(t)) return 'Acknowledgements';
+ if(/reference|bibliograph/.test(t)) return 'References';
+ const clean=String(raw).replace(/^\d+(\.\d+)*\.?\s*/,'').trim();
+ if(clean.length>=8 && clean.length<=72) return clean.slice(0,56);
+ return '';
+}
+function sectionTitleForPage(p){
+ const blocks=pageBlocks(p)||[];
+ const found=[];
+ blocks.forEach(b=>{
+  const t=(b.text||'').trim();
+  if(!t || t.length>100) return;
+  const m=KNOWN.exec(t);
+  if(m) found.push({y:b.y||0, name:m[1], w:10});
+  else if(b.type==='heading') found.push({y:b.y||0, name:t, w:8});
+  else if(/^\d+(\.\d+)*\.?\s+[A-Z]/.test(t) && t.split(/\s+/).length<=14) found.push({y:b.y||0, name:t, w:7});
+  else if(/^[A-Z][A-Z0-9\s\-]{8,70}$/.test(t) && !/IOP|DOI|VOLUME|SMS/.test(t)) found.push({y:b.y||0, name:t, w:6});
+ });
+ if(S.doc&&S.doc.sections){
+  S.doc.sections.forEach(s=>{ if(+s.page===p && s.name) found.push({y:s.y||0, name:s.name, w:9}); });
+ }
+ if(found.length){
+  found.sort((a,b)=>(b.w-a.w)||(b.y-a.y));
+  return normalizeSectionName(found[0].name);
+ }
+ // Content hints — never invent Introduction for late pages
+ const raw=blocks.map(b=>b.text||'').join(' ').slice(0,1400);
+ if(/\bfuture work\b/i.test(raw)) return 'Future work';
+ if(/\bcompensation algorithms?\b/i.test(raw)) return 'Compensation algorithms';
+ if(/\bconclusions?\b/i.test(raw)) return 'Conclusions';
+ return '';
+}
+function trackSectionAcrossPages(){
+ const map={}; let cur='';
+ const nPages=(S.pdf&&S.pdf.numPages)||Object.keys(S.pages||{}).length||1;
+ for(let p=1;p<=nPages;p++){
+  if(typeof isWastePage==='function' && isWastePage(p)){ map[p]=''; continue; }
+  if(isReferencesPage(p)){ map[p]='References'; cur='References'; continue; }
+  // Prefer Abstract if that heading exists on the page (before Introduction wins by y)
+  const blocks=pageBlocks(p)||[];
+  const hasAbs=blocks.some(b=>/^\s*abstract\b/i.test((b.text||'').trim()));
+  const hasIntro=blocks.some(b=>/introduction/i.test((b.text||'').trim()) && ((b.text||'').length<40 || b.type==='heading'));
+  if(hasAbs && hasIntro){ map[p]='Abstract'; cur='Introduction'; continue; } // page has both; teaching will split
+  if(hasAbs && !hasIntro){ map[p]='Abstract'; cur='Abstract'; continue; }
+  const s=sectionTitleForPage(p);
+  if(s){ cur=s; map[p]=s; }
+  else {
+   const raw=blocks.map(b=>b.text||'').join(' ').slice(0,900);
+   if(/\bfuture work\b/i.test(raw)) cur='Future work';
+   else if(/\bcompensation algorithms?\b/i.test(raw)) cur='Compensation algorithms';
+   else if(/\bconclusions?\b/i.test(raw)) cur='Conclusions';
+   else if(/\bresults?\b/i.test(raw) && cur==='Introduction') cur='Results';
+   if(cur==='Introduction' && p>6) map[p]='';
+   else map[p]=cur||'';
+  }
+ }
+ return map;
+}
+function stripAuthorPrefix(s){
+ let t=s;
+ // Drop leading author/affiliation blob before Abstract
+ const abs=t.search(/\bAbstract\b/i);
+ if(abs>0 && abs<280) t=t.slice(abs);
+ t=t.replace(/^\s*Abstract\s+/i,'');
+ t=t.replace(/^(?:[A-Z][a-z]+(?:\s+[A-Z][a-z.]+){0,6}\s+and\s+[A-Z][a-z]+(?:\s+[A-Z][a-z.]+){0,5}\d*\s*)+/,'');
+ t=t.replace(/^\s*\d+\.\s*/,'');
+ t=t.replace(/\b\d+\s+Department of[\s\S]{0,120}?(?=Abstract\b|$)/i,'');
+ return t.trim();
+}
+/* Wrap numeric tokens in [brackets] for board clarity (dense property lists) */
+function bracketNumbers(s){
+ if(!s) return s;
+ let out=String(s);
+ // Avoid double-bracketing
+ out=out.replace(/\[(\d+(?:\.\d+)?)\]/g,'‹$1›');
+ out=out.replace(/(^|[^\w.[])(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)(?=[^\d\]]|$)/g,function(_,pre,num){
+  return pre+'['+num+']';
+ });
+ out=out.replace(/‹(\d+(?:\.\d+)?)›/g,'[$1]');
+ return out;
+}
+function isDenseNumericText(s){
+ if(!s) return false;
+ const t=String(s);
+ const nums=(t.match(/\d+(?:\.\d+)?/g)||[]).length;
+ const words=(t.match(/[A-Za-z]{3,}/g)||[]).length;
+ // Many numbers packed with few words → property dump / table values in prose
+ if(nums>=4 && nums>=words*0.35) return true;
+ // Material-property keyword clusters with several numbers (even if more words)
+ const propHits=(t.match(/\b(density|young'?s?\s*modulus|poisson(?:'?s)?\s*ratio|damping|permittivity|modulus|thickness|dimension|length|width|height|specimen|layers?|pzt|adhesive|aluminium|aluminum|epoxy)\b/gi)||[]).length;
+ if(propHits>=3 && nums>=4) return true;
+ if(propHits>=2 && nums>=6) return true;
+ return false;
+}
+function isMaterialPropertyDump(s){
+ if(!s) return false;
+ const t=String(s);
+ if(/\b(key\s+properties|properties\s+of|material\s+properties|physical\s+propert)\b/i.test(t) && (t.match(/\d/g)||[]).length>=4) return true;
+ if(/\b(density|young'?s?\s*modulus|poisson|damping\s*factor)\b/i.test(t) && (t.match(/\d+(?:\.\d+)?/g)||[]).length>=3) return true;
+ // Specimen / layer dimension lists
+ if(/\b(specimen\s*(dimensions?|no\.?)|total\s+specimen|layers?\s*\/?\s*pzt|pzt\s*patch)\b/i.test(t) && (t.match(/\d+(?:\.\d+)?/g)||[]).length>=4) return true;
+ if(/\b\d+\.\d{2,4}\b/.test(t) && /\b(mm|m\b|kg|n\s*m|gpa|mpa)\b/i.test(t) && (t.match(/\d/g)||[]).length>=8) return true;
+ return isDenseNumericText(t);
+}
+function isExperimentalSetupStory(s){
+ if(!s || s.length<120) return false;
+ const t=String(s).toLowerCase();
+ const cues=(t.match(/\b(fabricat|specimen|bonded|epoxy\s+layer|cured?|curing|sandwiched|pzt\s+patch|surface\s+bonded|aluminium\s+beam|prepared|arrangement|nominal\s+pressure|embedded\s+patch)\b/g)||[]).length;
+ return cues>=3 && s.length>180;
+}
+function summarizeExperimentalStory(s){
+ const t=cleanPdfText(s||'');
+ // Prefer a short teaching narrative instead of every fabrication clause
+ if(/\bsandwiched\s+beam/i.test(t) || /\bpzt\s+patch.*(?:between|bonded|embedded)/i.test(t)){
+  return 'The authors built sandwiched beam specimens: a PZT patch bonded between two aluminium beams with a thin epoxy layer, then cured under light pressure.';
+ }
+ if(/\bfabricat/i.test(t) && /\bpzt/i.test(t)){
+  return 'Specimens were fabricated by bonding a PZT patch into an epoxy layer between aluminium beams; the patch then acted as an embedded sensor.';
+ }
+ if(/\bcured?\b|\bcuring\b/i.test(t) && /\bepoxy\b/i.test(t)){
+  return 'After bonding, the epoxy was allowed to cure so the PZT patch stayed embedded between the beams.';
+ }
+ // Generic short form
+ const first=splitSentences(t)[0]||t;
+ return cap(first.replace(/\b(details of the dimensions|as listed in table|see table)\b[^.]*/ig,'').trim(), 160) ||
+  'The experimental specimens and bonding steps are described in the paper — study the figure and table rather than every clause.';
+}
+function refsTableOrFig(s){
+ return /\b(table|tables|fig\.?|figure|figures)\s*\d+/i.test(s||'');
+}
+function smartBoardBullet(s){
+ const t=cleanPdfText(s||'');
+ // Dense material / dimension dumps → short pointer on the board (never a wall of numbers)
+ if(isMaterialPropertyDump(t)){
+  if(/\b(specimen|dimension|layers?|pzt\s*patch|total\s+specimen)\b/i.test(t))
+   return 'Specimen and PZT dimensions are listed in the table — look at the values there; do not invent numbers.';
+  if(/\b(epoxy|aluminium|aluminum|pzt|adhesive)\b/i.test(t))
+   return 'Material properties (epoxy / aluminium / PZT) are in the table — look at the values there.';
+  return 'Material properties and measured values are in the table or PDF crop — look there; numbers are not repeated on the board.';
+ }
+ if(isDenseNumericText(t)){
+  return 'Several measured values appear here. Look at the table or the PDF on the right for the exact numbers.';
+ }
+ // Long fabrication / setup paragraphs → one teaching line
+ if(isExperimentalSetupStory(t)){
+  return summarizeExperimentalStory(t);
+ }
+ return t;
+}
+function smartSpeakBullet(s){
+ const t=cleanPdfText(s||'');
+ // Never read property dumps or dimension lists aloud
+ if(isMaterialPropertyDump(t) || isDenseNumericText(t)){
+  if(refsTableOrFig(t) || /\btable\b/i.test(t))
+   return 'Material or specimen values are listed in the table — look at that table for the exact numbers; I will not read every cell.';
+  return 'Look at the table or the PDF crop on the right for the exact numbers. I will not read every figure aloud.';
+ }
+ if(isExperimentalSetupStory(t)){
+  return summarizeExperimentalStory(t);
+ }
+ // Soften equation-number chatter already handled in spoken()
+ return t;
+}
+function bulletsFromText(txt,max=8){
+ const cleaned=cleanPdfText(txt||'');
+ // Prefer numbered-list extraction when present
+ const norm=normalizeNumberedList(cleaned);
+ let ss;
+ if(norm.indexOf('\n')>=0){
+  ss=norm.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>=2);
+ } else {
+  ss=splitSentences(cleaned).map(s=>stripAuthorPrefix(s.trim()))
+   .filter(s=>!isJunkText(s)&&!looksLikeAuthorLine(s)&&!isReferenceBullet(s)&&s.length>=20&&s.length<520);
+ }
+ const out=[];const seen=new Set();
+ let propertyPointerAdded=false;
+ let setupStoryAdded=false;
+ for(const s of ss){
+  if(isJunkText(s)&&s.length>40) continue;
+  if(looksLikeAuthorLine&&looksLikeAuthorLine(s)) continue;
+  // Collapse repeated property dumps into a single board pointer
+  if(isMaterialPropertyDump(s) || isDenseNumericText(s)){
+   if(propertyPointerAdded) continue;
+   propertyPointerAdded=true;
+   const ptr=smartBoardBullet(s);
+   const k=ptr.slice(0,48).toLowerCase();
+   if(!seen.has(k)){ seen.add(k); out.push(ptr); }
+   if(out.length>=max)break;
+   continue;
+  }
+  // Collapse long fabrication paragraphs into one teaching sentence
+  if(isExperimentalSetupStory(s)){
+   if(setupStoryAdded) continue;
+   setupStoryAdded=true;
+   const story=summarizeExperimentalStory(s);
+   const k=story.slice(0,48).toLowerCase();
+   if(!seen.has(k)){ seen.add(k); out.push(story); }
+   if(out.length>=max)break;
+   continue;
+  }
+  const board=smartBoardBullet(s);
+  const k=board.slice(0,48).toLowerCase();
+  if(seen.has(k))continue;seen.add(k);
+  out.push(board);
+  if(out.length>=max)break;
+ }
+ return out;
+}
+function findSec(names){
+ if(!S.doc||!S.doc.sections)return null;
+ const re=new RegExp(names.join('|'),'i');
+ return S.doc.sections.find(s=>re.test(s.name))||null
+}
+function secText(s){return s?secFullText(s):''}
+
+/* Crop a rectangular region of a PDF page → PNG data URL (for green board) */
+async function cropPageRegion(pageNum, rect, pad=10, scale=2.4){
+ if(!S.pdf||S.kind!=='pdf'||!rect) return '';
+ try{
+  const page=await S.pdf.getPage(pageNum);
+  const vp1=page.getViewport({scale:1});
+  // PDF.js text geometry is in the same space as viewport scale 1
+  let x=Math.max(0,(rect.x-pad));
+  let y=Math.max(0,(rect.y-pad));
+  let w=Math.min(vp1.width-x, Math.max(rect.w+pad*2, vp1.width*0.5));
+  let h=Math.min(vp1.height-y, Math.max(rect.h+pad*2, 40));
+  // Guard against tiny crops (eq number only)
+  if(h<28){ h=Math.min(vp1.height-y, 56); }
+  if(w<vp1.width*0.35){ x=Math.max(0,vp1.width*0.08); w=vp1.width*0.84; }
+  // Tables often need more vertical room — never clip a short band too aggressively
+  if(h < vp1.height*0.18 && rect.h > 40){ h=Math.min(vp1.height-y, Math.max(h, rect.h+pad*2, vp1.height*0.22)); }
+  if(w<12||h<12) return '';
+  const vp=page.getViewport({scale});
+  const full=document.createElement('canvas');
+  full.width=Math.ceil(vp.width); full.height=Math.ceil(vp.height);
+  const ctx=full.getContext('2d');
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,full.width,full.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  const sx=x*scale, sy=y*scale, sw=w*scale, sh=h*scale;
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(sw)); c.height=Math.max(1,Math.round(sh));
+  c.getContext('2d').drawImage(full,sx,sy,sw,sh,0,0,c.width,c.height);
+  return c.toDataURL('image/png');
+ }catch(e){console.warn('crop',e);return ''}
+}
+
+/* Expand a figure caption into a large vertical band that covers the image */
+function figureCaptionsOnPage(page){
+ const out=[];
+ const P=S.pages[page]; if(!P) return out;
+ (P.blocks||[]).forEach(b=>{
+  const t=(b.text||'').trim();
+  const m=/^(?:Figure|Fig\.?)\s*(\d+[a-z]?)\b\s*[.:—–-]\s*(.+)$/i.exec(t);
+  if(m && (m[2]||'').trim().length>=8){
+   out.push({n:m[1], y:b.y||0, x:b.x||0, w:b.w||P.W*0.4, h:b.h||14, text:t});
+  }
+ });
+ out.sort((a,b)=>a.y-b.y);
+ return out;
+}
+function figureBand(block){
+ const page=block&&block.page?block.page:1;
+ const P=S.pages[page]||{W:600,H:800};
+ const H=P.H||800, W=P.W||600;
+ if(!block || block.y==null){
+  return {x:W*0.06, y:H*0.12, w:W*0.55, h:H*0.28, page};
+ }
+ const y=block.y, ch=Math.max(block.h||14, 12);
+ const caps=figureCaptionsOnPage(page);
+ // Find this caption among page captions (by number or nearest y)
+ let idx=caps.findIndex(c=>block.n && String(c.n)===String(block.n));
+ if(idx<0) idx=caps.findIndex(c=>Math.abs(c.y-y)<12);
+ if(idx<0){
+  let best=-1, bd=1e9;
+  caps.forEach((c,i)=>{ const d=Math.abs(c.y-y); if(d<bd){bd=d; best=i;} });
+  idx=best;
+ }
+ // Density of non-caption content above vs below this caption (images leave sparse text blocks)
+ const blocks = (P.blocks||[]).filter(b=>{
+  if(!b || b.type==='note' || b.type==='eqnum') return false;
+  if(b.type==='figure' || b.type==='table') return false;
+  return true;
+ });
+ function dens(y0, y1){
+  let score=0, chars=0;
+  blocks.forEach(b=>{
+   const by=b.y||0, bh=b.h||12;
+   if(by+bh < y0 || by > y1) return;
+   const txt=(b.text||'');
+   score += 1 + (txt.length>40?0.5:0);
+   chars += txt.length;
+  });
+  return {score, chars};
+ }
+ const maxH=H*0.58, minH=H*0.16;
+ const belowH=Math.min(H*0.55, H-(y+ch+4));
+ const aboveH=Math.min(H*0.55, y-4);
+ const below=dens(y+ch+2, y+ch+2+belowH);
+ const above=dens(Math.max(0,y-aboveH), y-2);
+ // Prefer ABOVE for figures (caption usually under image). Use below only if clearly denser (caption on top of image).
+ const preferAbove = above.score >= below.score * 0.7 || above.chars > 20 || below.score < 1.5;
+ let yTop, yBot;
+ if(preferAbove){
+  yBot = Math.max(0, y - 2); // include up to caption
+  if(idx>0) yTop = Math.max(H*0.02, caps[idx-1].y + (caps[idx-1].h||14) + 2);
+  else yTop = Math.max(H*0.02, yBot - maxH);
+  if(yBot-yTop > maxH) yTop = yBot - maxH;
+  if(yBot-yTop < minH) yTop = Math.max(0, yBot - minH);
+ } else {
+  // Caption is above the figure body
+  yTop = Math.max(0, y - 2);
+  yBot = Math.min(H, y + ch + Math.max(minH, Math.min(belowH, maxH)));
+  const nextCap = caps.filter(c=>(c.y||0) > y+ch+6).sort((a,b)=>(a.y||0)-(b.y||0))[0];
+  if(nextCap && nextCap.y < yBot) yBot = Math.max(yTop + minH, nextCap.y - 4);
+  if(yBot-yTop < minH) yBot = Math.min(H, yTop + minH);
+ }
+ if(yTop >= yBot){ yTop=Math.max(0,y-minH); yBot=y; }
+
+ // Horizontal: column of this caption
+ const capX = block.x!=null ? block.x : (idx>=0?caps[idx].x:W*0.08);
+ const capW = Math.max(block.w||(idx>=0?caps[idx].w:W*0.4), W*0.25);
+ let x0 = Math.max(0, capX - W*0.03);
+ let x1 = Math.min(W, capX + capW + W*0.05);
+ if(x1-x0 < W*0.32){
+  x0 = Math.max(0, (capX+capW/2) - W*0.28);
+  x1 = Math.min(W, x0 + W*0.55);
+ }
+ if(x1-x0 > W*0.72){
+  const mid=(capX+capW/2)/W;
+  if(mid<0.45){ x0=W*0.03; x1=W*0.68; }
+  else if(mid>0.55){ x0=W*0.30; x1=W*0.97; }
+  else { x0=W*0.05; x1=W*0.95; }
+ }
+ // Caption near very top of page → image may be previous page bottom
+ if(preferAbove && y < H*0.10 && page>1 && idx<=0){
+  const Pp=S.pages[page-1]||P;
+  return {x:x0*(Pp.W/W), y:Pp.H*0.55, w:(x1-x0)*(Pp.W/W), h:Pp.H*0.38, page:page-1, captionPage:page};
+ }
+ return {x:x0, y:yTop, w:x1-x0, h:Math.max(minH, yBot-yTop), page, captionPage:page};
+}
+
+function figureImagePage(f){
+ const b=figureBand(f);
+ return (b&&b.page)||f.page||1;
+}
+
+/* Smart table crop: captions may be ABOVE or BELOW the body (no fixed rule).
+   Uses density of nearby text/numbers to decide direction; prefers the denser side. */
+function tableBand(t){
+ const page = (t && t.page) ? t.page : 1;
+ const P = S.pages[page] || {W:600, H:800};
+ const H = P.H || 800, W = P.W || 600;
+ const cy = (t && t.y != null) ? t.y : H * 0.35;
+ const cx = (t && t.x != null) ? t.x : W * 0.4;
+ const cw = Math.max((t && t.w) || W * 0.4, W * 0.28);
+ const ch = Math.max((t && t.h) || 14, 12);
+
+ // Scan page blocks near the caption to decide direction (below vs above)
+ const blocks = (P.blocks || []).filter(b => {
+  if (!b || b.type === 'note' || b.type === 'eqnum') return false;
+  const ty = b.y || 0;
+  // same column-ish
+  const bx = b.x || 0, bw = b.w || 40;
+  const overlap = Math.min(cx + cw, bx + bw) - Math.max(cx - W * 0.05, bx);
+  if (overlap < W * 0.08) return false;
+  return true;
+ });
+
+ // Score density of text/numbers just below vs just above caption
+ function dens(y0, y1){
+  let score = 0, chars = 0;
+  blocks.forEach(b => {
+   const by = b.y || 0, bh = b.h || 12;
+   if (by + bh < y0 || by > y1) return;
+   const txt = (b.text || '');
+   const nums = (txt.match(/[\d.,]+/g) || []).length;
+   const short = txt.length < 80 ? 1.2 : 1;
+   score += (1 + nums * 2) * short;
+   chars += txt.length;
+  });
+  return {score, chars};
+ }
+
+ const belowH = Math.min(H * 0.58, H - (cy + ch + 4));
+ const aboveH = Math.min(H * 0.45, cy - 4);
+ const below = dens(cy + ch + 2, cy + ch + 2 + belowH);
+ const above = dens(Math.max(0, cy - aboveH), cy - 2);
+
+ // Prefer the denser side. Slight bias toward below (common in journals) but no hard rule.
+ const preferBelow = below.score >= above.score * 0.75 || (below.chars > above.chars + 15) || (above.score < 1.5 && below.score > 0);
+ let y0, y1;
+ if (preferBelow) {
+  y0 = Math.max(0, cy - 2);                    // include caption line
+  y1 = Math.min(H, cy + ch + Math.max(H * 0.22, Math.min(belowH, H * 0.55)));
+  // If next table/figure caption appears soon, stop before it
+  const nextCap = blocks
+   .filter(b => (b.y || 0) > cy + ch + 8 && /^(Table|TABLE|Figure|Fig\.?)\s*\d/i.test((b.text || '').trim()))
+   .sort((a, b) => (a.y || 0) - (b.y || 0))[0];
+  if (nextCap && nextCap.y < y1) y1 = Math.max(y0 + H * 0.12, nextCap.y - 4);
+ } else {
+  y1 = Math.max(0, cy - 2);
+  y0 = Math.max(0, y1 - Math.max(H * 0.2, Math.min(aboveH, H * 0.48)));
+ }
+
+ if (y1 - y0 < H * 0.14) {
+  // Guarantee a usable band
+  if (preferBelow) y1 = Math.min(H, y0 + H * 0.28);
+  else y0 = Math.max(0, y1 - H * 0.28);
+ }
+
+ // Horizontal: prefer caption column but widen for multi-column property tables
+ let x0 = Math.max(0, cx - W * 0.04);
+ let x1 = Math.min(W, cx + cw + W * 0.08);
+ if (x1 - x0 < W * 0.35) {
+  x0 = Math.max(0, (cx + cw / 2) - W * 0.32);
+  x1 = Math.min(W, x0 + W * 0.64);
+ }
+ // Many material-property tables are nearly full width
+ if (x1 - x0 < W * 0.55 && (below.chars + above.chars) > 80) {
+  x0 = Math.max(0, W * 0.04);
+  x1 = Math.min(W, W * 0.96);
+ }
+ if (x1 - x0 > W * 0.92) {
+  x0 = W * 0.03; x1 = W * 0.97;
+ }
+
+ return {x: x0, y: y0, w: x1 - x0, h: Math.max(H * 0.12, y1 - y0), page};
+}
+
+function eqRectFromDoc(eq){
+ // Prefer full equation region built by buildEquations
+ if(eq.eq&&eq.eq.rect) return expandEqRect(eq.eq.rect, eq.page);
+ if(eq.rect) return expandEqRect(eq.rect, eq.page);
+ if(eq.reg&&eq.reg.rect) return expandEqRect(eq.reg.rect, eq.page);
+ // Look up page-level equation list
+ const page=eq.page||1;
+ const regs=(S.pages[page]&&S.pages[page].eqs)||[];
+ if(eq.n){
+  const hit=regs.find(r=>String(r.n)===String(eq.n));
+  if(hit&&hit.rect) return expandEqRect(hit.rect, page);
+ }
+ if(regs.length){
+  // nearest region by y
+  const y=eq.y||0;
+  let best=regs[0],bd=1e9;
+  for(const r of regs){const d=Math.abs((r.rect.y+r.rect.h/2)-y);if(d<bd){bd=d;best=r}}
+  if(best&&best.rect) return expandEqRect(best.rect, page);
+ }
+ // Fallback: expand the tiny eqnum / equation block into a wide band
+ if(eq.x!=null){
+  const P=S.pages[page]||{};
+  const W=P.W||600, H=P.H||800;
+  const bandH=Math.max(eq.h||20, 36)*2.8;
+  return {
+   x: Math.max(0, W*0.08),
+   y: Math.max(0, (eq.y||0) - bandH*0.35),
+   w: W*0.84,
+   h: Math.min(H - Math.max(0,(eq.y||0)-bandH*0.35), bandH*1.4)
+  };
+ }
+ return null;
+}
+function expandEqRect(r, page){
+ if(!r) return null;
+ const P=S.pages[page]||{};
+ const W=P.W||600, H=P.H||800;
+ // Widen short equation boxes so matrices / multi-line eqs are fully captured
+ const minW=W*0.55, minH=Math.max(28, (r.h||20)*1.4);
+ const x=Math.max(0, Math.min(r.x, W*0.1));
+ const w=Math.max(r.w, minW);
+ const h=Math.max(r.h, minH);
+ const y=Math.max(0, r.y - (h-r.h)*0.25);
+ return {x, y, w: Math.min(W-x, w), h: Math.min(H-y, h)};
+}
+
+/* Dense Offline Class slide builder
+   level 'ug'  → ~2 slides per page
+   level 'pg'  → ~3–4+ slides per page (PG / Faculty / Researcher)
+*/
+function pageBlocks(n){
+ const P=S.pages&&S.pages[n]; return (P&&P.blocks)||[];
+}
+function pageText(n){
+ // Only real paragraphs / headings – never figure-axis garbage
+ return pageBlocks(n)
+  .filter(b=>{
+   if(b.type==='note'||b.type==='eqnum') return false;
+   if(b.type==='figure'||b.type==='table') return false;
+   const t=b.text||'';
+   if(isJunkText(t)) return false;
+   if(b.type==='heading') return t.length>3;
+   return (b.type==='para'||!b.type) && t.length>40;
+  })
+  .map(b=>b.text)
+  .join(' ');
+}
+function chunkBullets(text, maxPerSlide, maxSlides){
+ // Prefer fuller slides: pack more sentences per slide (less empty space)
+ const want=Math.max(4, maxPerSlide);
+ const parts=bulletsFromText(text, want*maxSlides);
+ if(!parts.length) return [];
+ const out=[]; const size=Math.max(4, Math.ceil(parts.length/Math.max(1,maxSlides)));
+ for(let i=0;i<parts.length;i+=size){
+  const piece=parts.slice(i,i+size);
+  if(piece.length) out.push(piece);
+ }
+ return out.slice(0,maxSlides);
+}
+function collectEqs(){
+ const list=[];
+ if(S.pages){ Object.keys(S.pages).forEach(pn=>{(S.pages[pn].eqs||[]).forEach(reg=>{if(reg&&reg.rect) list.push({n:reg.n,page:+pn,text:reg.text,rect:reg.rect,eq:reg});});}); }
+ if(!list.length && S.doc&&S.doc.eqs) S.doc.eqs.forEach(e=>list.push(e));
+ return list;
+}
+function buildClassSlides(level){
+ const D=S.doc; if(!D) return [];
+ const deep = (level==='pg' || level==='phd' || level==='fac');
+ const title=bestTitleFromDoc();
+ const nPages = (S.pdf&&S.pdf.numPages) || Math.max(1, ...Object.keys(S.pages||{}).map(Number), 1);
+ const slides=[];
+ try{ if(title && $('title')){ $('title').value=title; D.title=title; } }catch(e){}
+
+ // Opening — teacher presence, learning goals, how the hour will run
+ const goals=deep
+  ? ['State the research problem and gap in your own words.','Explain the method choices and main equations.','Interpret figures/tables critically.','Name one limitation and one open question.']
+  : ['Know what problem the paper solves.','Follow the main method in plain language.','Read the key figures and results.','State the main conclusion.'];
+ slides.push({
+  title: deep ? 'Welcome — Deep class (PG / Faculty)' : 'Welcome — Offline Class (Undergraduate)',
+  meta: title,
+  bullets: [
+   'Today’s paper: '+title,
+   deep
+    ? 'I will teach this like a research seminar: we pause on assumptions, equations, and what the evidence actually supports.'
+    : 'I will teach this like a clear classroom lecture: main ideas first, then figures and equations, in simple language.',
+   'Learning goals:',
+   ...goals.map((g,i)=>(i+1)+'. '+g),
+   'On the right: the PDF page — zoom and magnify anytime. Press Start Class when you are ready.'
+  ],
+  speak: 'Welcome. I am Professor Garrf Anna. Today we study: '+title+'. '
+    +(deep
+      ? 'This is a postgraduate-level class. I will push on methods, assumptions, and what the evidence really shows. '
+      : 'This is an undergraduate class. I will keep the language clear and build the story step by step. ')
+    +'Our goals are: '+goals.join('. ')+'. Keep the PDF on the right in view. When you are ready, we begin.',
+  page:1
+ });
+ // Soft orientation slide so the first content does not feel abrupt
+ slides.push({
+  title:'How this class runs',
+  meta:'Pedagogy',
+  bullets: deep
+   ? ['We move section by section, not as a robotic page dump.','When a figure or equation appears, I stop and teach it — then return to the argument.','I will ask interpretation questions out loud; think along with me.','After class, ask me anything from this paper — or from other papers in your library.']
+   : ['We follow the paper’s story: problem → method → results → conclusion.','Figures and tables are taught, not skipped.','I speak in full sentences so you can listen like a real lecture.','After class, type or speak any question about this paper.'],
+  speak: deep
+   ? 'Here is how we work. We follow the paper’s argument. When a figure or equation matters, we stop and examine it. I will pose interpretation questions; try to answer them in your head. After the class ends, you may ask me anything about this paper, or about other papers you have uploaded to the library.'
+   : 'Here is how we work. We follow the story of the paper: the problem, the method, the results, and the conclusion. When a figure or table appears, I will explain it. Listen as if you are in a live classroom. When we finish, you can ask me any question about the paper.',
+  page:1
+ });
+
+
+ const capDisc=discoverCaptions();
+ // Prefer caption-based discovery; only keep D.figs that look like real captions
+ function isRealCaption(f){
+  const t=(f&&f.text)||'';
+  if(/see PDF page|some figures in this article/i.test(t)) return false;
+  return /^(Figure|Fig\.?|FIG\.?)\s*\d+/i.test(t.trim()) && t.trim().length>=12;
+ }
+ let figs=capDisc.figs.slice();
+ (D.figs||[]).forEach(f=>{ if(isRealCaption(f)) figs.push(f); });
+ let tabs=capDisc.tabs.concat(D.tabs||[]);
+ const seenF=new Set();
+ figs=figs.filter(f=>{
+  if(!f||!f.n) return false;
+  if(!isRealCaption(f) && !(f.y>0 && /^(Figure|Fig)/i.test(f.text||''))) return false;
+  const k=String(f.n);
+  if(seenF.has(k)) return false;
+  seenF.add(k); return true;
+ });
+ const seenT=new Set();
+ tabs=tabs.filter(t=>{ const k=String(t.n); if(!t||!t.n||seenT.has(k))return false; seenT.add(k); return true; });
+ const eqList=collectEqs();
+
+ function pushFig(f){
+  let band;
+  try{ band=figureBand(f); }catch(e){ const P=S.pages[f.page]||{W:600,H:800}; band={x:P.W*0.05,y:P.H*0.1,w:P.W*0.6,h:P.H*0.35,page:f.page||1}; }
+  const imgPage=(band&&band.page)||f.page||1;
+  const capTxt=cap((f.text||'').replace(/^Venu Gopal[\s\S]{0,80}?(?=Figure|Fig\.?)/i,''),320);
+  const bullets=deep
+   ? ['Look carefully at Figure '+(f.n||'')+' on the board (cropped from the PDF).','Caption: '+capTxt,'Teacher: What quantities are on the axes or in the schematic?','What claim in the surrounding text does this figure support?','Would the conclusion still hold if this figure looked different?']
+   : ['Here is Figure '+(f.n||'')+' — study the diagram on the board.','Caption: '+capTxt,'Ask yourself: what is being shown, and why did the authors include it?','Zoom the PDF on the right if any label is hard to read.'];
+  slides.push({
+   title:'Figure '+(f.n||'')+' — pause and look',
+   meta:'Page '+imgPage+' · cropped from PDF',
+   bullets:bullets,
+   speak: deep
+    ? 'Pause with me on this figure. '+cap(cleanPdfText(f.text||''),140)+'. What is plotted or drawn here, and which claim in the paper does it support? Keep the PDF on the right open if you need a closer look.'
+    : 'Now look at the figure on the board. '+cap(cleanPdfText(f.text||''),140)+'. In your own words: what does this figure show, and why is it in the paper?',
+   page:imgPage, cropRect:band, cropLabel:'Figure '+(f.n||''), isFig:true
+  });
+ }
+
+ function pushTab(t){
+  let tr;
+  try{ tr = tableBand(t); }catch(e){
+   const P=S.pages[t.page]||{W:600,H:800};
+   const H=P.H||800, W=P.W||600;
+   const cy=t.y!=null?t.y:H*0.35;
+   tr={x:W*0.04, y:cy, w:W*0.92, h:Math.min(H*0.45, H-cy-8), page:t.page||1};
+  }
+  const capTxt=cap(cleanPdfText(t.text||''),160);
+  // Title + speech stress: LOOK at the crop — do not listen to every cell
+  slides.push({
+   title:'Table '+(t.n||'')+' — look, do not listen to every cell',
+   meta:'Page '+(t.page||'?')+' · cropped from PDF',
+   bullets:[
+    'Caption: '+capTxt,
+    'Numbers stay on the crop — the board does not repeat every cell.',
+    'Use the table for material properties, specimen sizes, or measured values.',
+    deep?'Teacher: Which comparison carries the argument? Does the magnitude support the claim?':'Pick one important row or column and connect it to the main result.',
+    'Zoom or use the magnifier on the PDF if any cell is unclear.'
+   ],
+   // Smart speech: short; never read table cells aloud
+   speak: 'Look at Table '+(t.n||'')+' on the board — a direct crop from the PDF. '
+     +'I will not read every number. '
+     +'Use the table for properties, dimensions, or measured values. '
+     +(deep?'Ask yourself: which comparison carries the argument, and does the magnitude support the claim?':'Find one number that matters for the result and remember why it matters.'),
+   page:t.page||1, cropRect:tr, cropLabel:'Table '+(t.n||''), isTab:true
+  });
+ }
+ function pushEq(e){
+  const rect=eqRectFromDoc(e)||figureBand({page:e.page||1,y:(S.pages[e.page]||{}).H*0.35,h:24});
+  const n=e.n?String(e.n):'';
+  // Prefer direct PDF crop; never read symbols aloud
+  const role=deep
+   ? ['Equation shown as a direct crop from the PDF — we do not read symbols.','Think: how was this relation derived, and from which assumptions?','You understand an equation by working through it yourself, not by hearing it once.','Teacher: state the purpose of this equation in one plain sentence.']
+   : ['The equation is on the board as printed (cropped from the PDF).','We do not read the symbols aloud.','Ask: what is set equal to what, and why was this form chosen?','Understanding comes from deriving or checking it yourself later.'];
+  slides.push({
+   title: n ? ('Equation ('+n+') — idea, not spelling') : 'Equation — idea, not spelling',
+   meta: 'Page '+(e.page||'?')+' · cropped from PDF',
+   bullets:role,
+   tex:null,
+   speak: deep
+    ? 'Look at the equation on the board. I will not read the symbols. Ask how it was derived and which assumptions it rests on. One presentation is not enough to own an equation — you need to work it yourself later.'
+    : 'Look at the equation on the board. I will not read it aloud. Ask what is set equal to what, and why the authors needed this form. Work through it yourself when you revise.',
+   page:e.page||1, cropRect:rect, cropLabel: n ? ('Equation ('+n+')') : 'Equation', isEq:true
+  });
+ }
+
+
+ /* PAGE BY PAGE — teacher order by importance on that page
+   Heuristic (like a good lecturer):
+   - If the page is figure-driven → show figure(s) FIRST, then the text that explains them
+   - If the page is equation-heavy → short setup text, then equations, then rest of text
+   - If the page is results/tables → brief context, then table/figure, then discussion text
+   - Title/abstract pages → text only (no fake figures)
+*/
+ function pageHasFig(p){ return figs.some(f=>+f.page===p); }
+ function pageHasTab(p){ return tabs.some(t=>+t.page===p); }
+ function pageHasEq(p){ return eqList.some(e=>+e.page===p); }
+ function isFigureDrivenPage(p, bullets){
+  if(!pageHasFig(p)) return false;
+  // If this page hosts a figure image, teach the figure first (clearer for students)
+  return true;
+ }
+ function isTableDrivenPage(p, bullets){
+  if(!pageHasTab(p)) return false;
+  const ref=(bullets||[]).filter(b=>/\btable\s*\d|listed in|summaris|summariz|results are/i.test(b)).length;
+  return ref>=1 || (bullets||[]).length<=5;
+ }
+ function isEqDrivenPage(p, bullets){
+  if(!pageHasEq(p)) return false;
+  const ref=(bullets||[]).filter(b=>/\bequation|govern|constitutive|we obtain|given by|where\b.*=/i.test(b)).length;
+  return ref>=1 || eqList.filter(e=>+e.page===p).length>=2;
+ }
+ function pushTextChunks(p, bullets, label){
+  if(!bullets||!bullets.length) return;
+  const sec=(typeof sectionMap!=='undefined' && sectionMap[p]) || sectionTitleForPage(p) || '';
+  let heading=sec && sec!=='References' ? sec : (label||('Key points'));
+  // Never show encoding garbage as a section title (e.g. "RRR1R")
+  if(isGarbledHeading(heading)) heading='Key points';
+  heading=cleanPdfText(heading).replace(/\s+/g,' ').trim()||'Key points';
+  const perSlide = deep ? 6 : 5;
+  const maxParts = deep ? 5 : 3;
+  for(let i=0, part=1; i<bullets.length && part<=maxParts; i+=perSlide, part++){
+   const piece=bullets.slice(i, i+perSlide)
+    .map(b=>smartBoardBullet(String(b||'')))
+    .filter(b=>b && !isReferenceBullet(b) && !isGarbledHeading(b));
+   if(piece.length<2 && part>1) break;
+   if(!piece.length) continue;
+   const isFirst=part===1;
+   const teacher = isFirst
+     ? (deep
+        ? ['Teacher focus: state the main idea of this block in one clear sentence.','What assumption, limit, or definition is doing the real work here?']
+        : ['In plain words: what is the one thing this part wants you to remember?'])
+     : (deep ? ['Connect this to the previous point — does it support, limit, or extend it?'] : []);
+   const lead = isFirst
+     ? (deep
+        ? (heading!=='Key points' ? 'We are in the '+heading+' section. Listen for the core claim, then the support.' : 'Listen for the core claim in this part, then the support.')
+        : (heading!=='Key points' ? 'Now the '+heading+'. I will walk through the main points clearly.' : 'I will walk through the main points clearly.'))
+     : (deep
+        ? 'Continuing. Stay with the argument.'
+        : 'Here is the next part of the idea.');
+   // Smart speech: skip dense number dumps; point to tables/figures instead
+   const speakParts=piece.slice(0, Math.min(5, piece.length)).map(smartSpeakBullet);
+   const speakBody=speakParts.join(' ');
+   slides.push({
+    title: heading+(part>1?' (continued)':''),
+    meta: 'Page '+p+(deep?' · PG/Faculty':' · Undergraduate'),
+    bullets: piece.concat(teacher).slice(0, perSlide+2),
+    speak: lead+' '+speakBody,
+    page: p
+   });
+  }
+ }
+
+
+ const usedSent=new Set();
+ const sectionMap=trackSectionAcrossPages();
+ let refsNoteAdded=false;
+ for(let p=1; p<=nPages; p++){
+  // Trim publisher waste pages (IOP cover, TOC notice, terms…)
+  if(isWastePage(p)) continue;
+  if(isReferencesPage(p) || sectionMap[p]==='References'){
+   if(!refsNoteAdded){
+    slides.push({
+     title:'References',
+     meta:'Not taught in Offline Class',
+     bullets:['Read the References section as shown in the PDF pages. That is all for citations.'],
+     speak:'Please read the references in the PDF. We do not discuss them in class.',
+     page:p
+    });
+    refsNoteAdded=true;
+   }
+   continue;
+  }
+
+  // Split page text by Abstract / Introduction — recover full abstract body
+  const blocks=pageBlocks(p)||[];
+  let absY=-1, introY=-1, absBlock=null;
+  blocks.forEach(b=>{
+   const t=(b.text||'').trim();
+   if(/\babstract\b/i.test(t) && (t.length<30 || /^abstract\b/i.test(t) || /^abstract\s*:/i.test(t) || t.length>80 && /^abstract\b/i.test(t))){
+    if(absY<0 || (b.y||0)<absY){ absY=b.y||0; absBlock=b; }
+   }
+   if(/^\s*\d*\.?\s*introduction\b/i.test(t) || (b.type==='heading' && /^introduction\b/i.test(t))){
+    if(introY<0 || (b.y||0)<introY) introY=b.y||0;
+   }
+  });
+  function extractAbstractText(){
+   // 1) Block that starts with ABSTRACT: may contain the whole abstract
+   if(absBlock){
+    let t=(absBlock.text||'').replace(/^\s*abstract\s*:?\s*/i,'').trim();
+    if(t.length>80 && !/^doi\b/i.test(t) && !/ce database subject/i.test(t)) return t;
+   }
+   // 2) Full page text between Abstract and Introduction / DOI / CE Database
+   const raw=blocks.map(b=>b.text||'').join('\n');
+   let m=raw.match(/\babstract\s*:?\s*([\s\S]+?)(?=\b(?:doi\s*:|ce database subject|introduction|1\.\s*introduction)\b)/i);
+   if(m && m[1].trim().length>80) return m[1].trim();
+   // 3) y-range blocks (include non-heading abstract body)
+   const parts=[];
+   blocks.forEach(b=>{
+    const y=b.y||0, t=(b.text||'').trim();
+    if(absY>=0 && y<absY-4) return;
+    if(introY>=0 && y>=introY-2) return;
+    if(/^doi\s*:/i.test(t) || /ce database subject/i.test(t)) return;
+    if(/^\s*introduction\b/i.test(t) && t.length<40) return;
+    if(b.type==='figure'||b.type==='table') return;
+    let body=t.replace(/^\s*abstract\s*:?\s*/i,'').trim();
+    if(body.length>=40 && !isJunkText(body)) parts.push(body);
+   });
+   return parts.join(' ');
+  }
+  function textBetween(y0, y1){
+   return blocks.filter(b=>{
+    const y=b.y||0;
+    if(y0>=0 && y<y0-2) return false;
+    if(y1>=0 && y>=y1-2) return false;
+    if(b.type==='figure'||b.type==='table') return false;
+    const t=(b.text||'').trim();
+    if(/^doi\s*:/i.test(t) || /ce database subject/i.test(t)) return false;
+    if(b.type==='heading' && t.length<50 && !/\babstract\b/i.test(t)) return false;
+    return !isJunkText(t);
+   }).map(b=>(b.text||'').replace(/^\s*abstract\s*:?\s*/i,'').trim()).join(' ');
+  }
+  let absBullets=[], introBullets=[], allBullets=[];
+  if(absY>=0 || /\babstract\s*:/i.test(blocks.map(b=>b.text||'').join(' '))){
+   absBullets=bulletsFromText(extractAbstractText(), deep?12:10)
+    .filter(b=>!/ce database subject|^\s*doi\b/i.test(b));
+   if(introY>=0) introBullets=bulletsFromText(textBetween(introY, -1), deep?12:10);
+   else {
+    // Introduction may start after CE Database without a strong y mark
+    const raw=blocks.map(b=>b.text||'').join('\n');
+    const m=raw.match(/\bintroduction\b\s*([\s\S]+)/i);
+    if(m) introBullets=bulletsFromText(m[1], deep?12:10);
+   }
+  } else {
+   const txt=pageText(p);
+   allBullets=bulletsFromText(txt, deep?16:12);
+  }
+  absBullets=absBullets.filter(b=>!usedSent.has(b.slice(0,50).toLowerCase()));
+  introBullets=introBullets.filter(b=>!usedSent.has(b.slice(0,50).toLowerCase()));
+  allBullets=allBullets.filter(b=>!usedSent.has(b.slice(0,50).toLowerCase()));
+  [...absBullets,...introBullets,...allBullets].forEach(b=>usedSent.add(b.slice(0,50).toLowerCase()));
+
+  const pageFigs=figs.filter(f=>figureImagePage(f)===p);
+  const pageTabs=tabs.filter(t=>+t.page===p);
+  const pageEqs=eqList.filter(e=>+e.page===p);
+  const pool=allBullets.length?allBullets:absBullets.concat(introBullets);
+
+  const figFirst=isFigureDrivenPage(p, pool);
+  const tabFirst=isTableDrivenPage(p, pool);
+  const eqHeavy=isEqDrivenPage(p, pool);
+
+  let pagePlan='';
+  if(figFirst) pagePlan='Teacher order: figure first, then the theory that explains it.';
+  else if(absBullets.length) pagePlan='Abstract first, then Introduction when present.';
+  else if(tabFirst) pagePlan='Teacher order: table first, then discussion.';
+  else if(eqHeavy) pagePlan='Teacher order: setup, equations, then text.';
+  if(pageFigs.length) pagePlan+=(pagePlan?' ':'')+'Figs '+pageFigs.map(f=>f.n).join(', ')+'.';
+  if(pageTabs.length) pagePlan+=(pagePlan?' ':'')+'Tables '+pageTabs.map(t=>t.n).join(', ')+'.';
+
+  const _pushFig=pushFig, _pushTab=pushTab, _pushEq=pushEq, _pushText=pushTextChunks;
+  const pushFigP=f=>{ const before=slides.length; _pushFig(f); if(slides[before]&&pagePlan){ slides[before].plan=pagePlan; pagePlan=''; } };
+  const pushTabP=t=>{ const before=slides.length; _pushTab(t); if(slides[before]&&pagePlan){ slides[before].plan=pagePlan; pagePlan=''; } };
+  const pushEqP=e=>{ const before=slides.length; _pushEq(e); if(slides[before]&&pagePlan){ slides[before].plan=pagePlan; pagePlan=''; } };
+  const pushTextP=(pp,bul,lab)=>{ const before=slides.length; _pushText(pp,bul,lab); if(slides[before]&&pagePlan){ slides[before].plan=pagePlan; pagePlan=''; } };
+
+  // ORDER: Abstract → Introduction → figures (or figures first if figure-driven without abstract)
+  if(absBullets.length){
+   // Force section map label for abstract slides
+   sectionMap[p]='Abstract';
+   pushTextP(p, absBullets, 'Abstract');
+   if(introBullets.length){
+    sectionMap[p]='Introduction';
+    pushTextP(p, introBullets, 'Introduction');
+   }
+   pageFigs.forEach(pushFigP);
+   pageEqs.forEach(pushEqP);
+   pageTabs.forEach(pushTabP);
+  } else if(figFirst){
+   pageFigs.forEach(pushFigP);
+   pushTextP(p, allBullets, sectionMap[p]||('Page '+p));
+   pageEqs.forEach(pushEqP);
+   pageTabs.forEach(pushTabP);
+  } else if(tabFirst){
+   const brief=allBullets.slice(0,3);
+   const rest=allBullets.slice(3);
+   pushTextP(p, brief, sectionMap[p]||('Page '+p));
+   pageTabs.forEach(pushTabP);
+   pageFigs.forEach(pushFigP);
+   pushTextP(p, rest, sectionMap[p]||('Page '+p));
+   pageEqs.forEach(pushEqP);
+  } else if(eqHeavy){
+   const setup=allBullets.slice(0, Math.min(5, allBullets.length));
+   const rest=allBullets.slice(setup.length);
+   pushTextP(p, setup, sectionMap[p]||('Page '+p));
+   pageEqs.forEach(pushEqP);
+   pushTextP(p, rest, sectionMap[p]||('Page '+p));
+   pageFigs.forEach(pushFigP);
+   pageTabs.forEach(pushTabP);
+  } else {
+   if(allBullets.length) pushTextP(p, allBullets, sectionMap[p]||('Page '+p));
+   pageFigs.forEach(pushFigP);
+   pageEqs.forEach(pushEqP);
+   pageTabs.forEach(pushTabP);
+  }
+ }
+
+ // Leftover media only if never placed
+ figs.filter(f=>!slides.some(s=>s.isFig && s.cropLabel==='Figure '+(f.n||''))).forEach(pushFig);
+ tabs.forEach(t=>{ if(!slides.some(s=>s.cropLabel==='Table '+(t.n||''))) pushTab(t); });
+ eqList.forEach(e=>{ if(!slides.some(s=>s.isEq && String(s.page)===String(e.page))) pushEq(e); });
+
+ slides.push({
+  title:'Closing — what you should take away',
+  meta: (deep?'PG/Faculty':'UG')+' · '+slides.length+' teaching slides',
+  bullets: deep
+   ? ['Recap: can you state the research gap, the method, and the strongest result in three sentences?','Name one assumption you would stress-test and one figure that carries the argument.','References are in the PDF — use them when you cite.','After you exit, ask me anything about this paper — or about other papers in your library.','Restart for another pass, or Exit Class.']
+   : ['Recap: what problem did the paper solve, how, and what was the main result?','Remember one key figure or table and the conclusion in your own words.','References are in the PDF if you need citations.','After class, type or speak any question about this paper.','Restart for another pass, or Exit Class.'],
+  speak: deep
+   ? 'We close here. In your own words: the gap, the method, and the strongest result. Which assumption would you test next, and which figure carries the claim? References stay in the PDF. When you exit, ask me any question about this paper, or about other papers in your library. Thank you.'
+   : 'That is the end of our class. Remember the problem, the method, and the main result. Keep one figure or table in mind. When you leave this class, you can ask me any question about the paper. Thank you for listening.',
+
+  page:1
+ });
+ return slides;
+}
+function buildOfflineSlides(){ return buildClassSlides('ug'); }
+function buildFullLectureSlides(){ return buildClassSlides('pg'); }
+
+
+async function ocRenderPage(n){
+ if(!S.pdf||S.kind!=='pdf'){ $('ocCanvasWrap').style.display='none'; return }
+ try{
+  const page=await S.pdf.getPage(n);
+  const base=page.getViewport({scale:1});
+  const sideW=Math.max(200, ($('ocPdfSide').clientWidth||360)-28);
+  const fit=sideW/base.width;
+  // zoom 1 = fit width; allow up to 500% for large readable text
+  const logical=fit*Math.max(0.5, OC.zoom);
+  const dpr=window.devicePixelRatio||1;
+  const renderScale=Math.min(8, Math.max(0.5, logical*dpr));
+  const vp=page.getViewport({scale:renderScale});
+  const cv=$('ocCv');
+  cv.width=vp.width; cv.height=vp.height;
+  const cssW=Math.round(base.width*fit*OC.zoom);
+  const cssH=Math.round(base.height*fit*OC.zoom);
+  cv.style.width=cssW+'px';
+  cv.style.height=cssH+'px';
+  const wrap=$('ocCanvasWrap');
+  if(wrap){ wrap.style.width=cssW+'px'; wrap.style.height=cssH+'px'; }
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx,viewport:vp}).promise;
+  if(wrap) wrap.style.display='inline-block';
+  $('ocZoomVal').textContent=Math.round(OC.zoom*100)+'%';
+  // Keep scroll box focused so user can pan left/right/up/down
+  const box=$('ocScrollBox');
+  if(box) box.scrollTop=0;
+ }catch(e){console.warn('oc page',e);$('ocCanvasWrap').style.display='none'}
+}
+
+async function ocRenderSlide(){
+ const s=OC.slides[OC.idx]; if(!s)return;
+ $('ocSlideTitle').textContent=s.title;
+ // Always show page number on the slide meta (visible) — speech skips page numbers via spoken()
+ const pageBit = s.page ? ('Page '+s.page+' · ') : '';
+ $('ocSlideMeta').textContent=s.meta || (pageBit+'Slide '+(OC.idx+1)+' of '+OC.slides.length);
+ const planHtml=s.plan?('<div class="plan">'+esc(s.plan)+'</div>'):'';
+ let html=planHtml+'<ul>'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
+ // Cropped figure / equation / table on the green board
+ if(s.cropRect && S.kind==='pdf'){
+  html+='<p class="note">Loading image from PDF…</p>';
+  $('ocSlideBody').innerHTML=html;
+  const cropPage=(s.cropRect&&s.cropRect.page)||s.page||1;
+  const cropPad = s.isEq ? 8 : (s.isTab ? 12 : 14);
+  const cropScale = s.isEq ? 2.8 : (s.isTab ? 2.4 : 2.2);
+  let url=await cropPageRegion(cropPage, s.cropRect, cropPad, cropScale);
+  // If crop is suspiciously small (e.g. only eq number), force a wide horizontal strip
+  if(url){
+   try{
+    const im=new Image();
+    await new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=url;});
+    if(im.naturalHeight<40 || im.naturalWidth<80){
+     const P=S.pages[s.page]||{};
+     const W=P.W||600, H=P.H||800;
+     const y=s.cropRect.y||0;
+     const wide={x:W*0.06, y:Math.max(0,y-30), w:W*0.88, h:Math.min(120, H-y+30)};
+     const url2=await cropPageRegion(s.page||1, wide, 4, 2.6);
+     if(url2) url=url2;
+    }
+   }catch(ex){}
+  }
+  if(!url){
+   // Last resort: upper portion of the page
+   const P=S.pages[s.page]||{W:600,H:800};
+   url=await cropPageRegion(s.page||1, {x:P.W*0.04,y:P.H*0.06,w:P.W*0.92,h:P.H*0.48}, 4, 2.0);
+  }
+  if(url){
+   html=planHtml+'<ul>'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
+   html+='<img class="cutimg" alt="'+(s.cropLabel||'from PDF')+'" src="'+url+'"/>';
+   if(s.cropLabel) html+='<div class="cutcap">'+esc(s.cropLabel)+' · page '+(s.page||'?')+'</div>';
+  } else {
+   html=planHtml+'<ul>'+s.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>';
+   html+='<p class="note">Image crop failed — use 🔍 Magnifier on the PDF page to the right.</p>';
+  }
+ }
+ if(s.tex){
+  const clean=String(s.tex).replace(/^\$+|\$+$/g,'').trim();
+  html+='<div class="tex">$$'+clean+'$$</div><p class="note">Typeset with MathJax when possible. Always verify against the cropped image / PDF.</p>';
+ }
+ if(s.isFig) html+='<p class="note">→ Zoom the PDF page on the right for a closer look at the figure.</p>';
+ if(s.isTab) html+='<p class="note">→ If any cell is cut off, zoom or use 🔍 Magnifier on the PDF page to the right.</p>';
+ $('ocSlideBody').innerHTML=html;
+ $('ocIdx').textContent='Slide '+(OC.idx+1)+' / '+OC.slides.length;
+ $('ocBarFill').style.width=((OC.idx+1)/Math.max(1,OC.slides.length)*100)+'%';
+ if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([$('ocSlideBody')]).catch(()=>{});
+ OC.page=s.page||1;
+ ocRenderPage(OC.page);
+}
+
+function ocSpeakCurrent(){
+ const s=OC.slides[OC.idx]; if(!s)return;
+ // Soft stop: cancel current speech without killing the mobile audio session harder than needed
+ try{ speakTok++; clearInterval(keepAlive); if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}
+ clearSay();
+ const body=s.speak||s.bullets.join('. ');
+ const keep=S.lesson;
+ S.lesson={target:{},steps:[{title:s.title,body:body}],idx:0,fullText:body};
+ unlock(true);
+ speak();
+ S.lesson=keep;
+ clearInterval(OC._chk);
+ clearTimeout(OC.timer);
+ // Auto-advance when speech finishes. Short gap on mobile so the engine stays warm.
+ const gap=isMobileUA()?600:1600;
+ OC._chk=setInterval(()=>{
+  if(!('speechSynthesis' in window)) return;
+  if(speechSynthesis.speaking||speechSynthesis.pending) return;
+  clearInterval(OC._chk);
+  if(OC.playing&&!OC.paused){
+   OC.timer=setTimeout(()=>{
+    if(OC.playing&&!OC.paused) ocNext(true);
+   }, gap);
+  }
+ },400);
+}
+function ocNext(auto){
+ if(OC.idx>=OC.slides.length-1){ OC.playing=false; $('ocStatus').textContent='Class finished'; $('ocStart').textContent='▶ Start Class'; return }
+ OC.idx++;
+ ocRenderSlide();
+ if(auto){ if(OC.playing&&!OC.paused) ocSpeakCurrent(); }
+ else { unlock(true); ocSpeakCurrent(); }
+}
+function ocPrev(){ stopSpeech(); clearTimeout(OC.timer); clearInterval(OC._chk); if(OC.idx>0){ OC.idx--; ocRenderSlide(); } }
+function ocStart(){
+ if(!OC.slides.length) return;
+ unlock(true);
+ OC.playing=true; OC.paused=false;
+ $('ocStart').textContent='▶ Playing…';
+ $('ocStatus').textContent=isMobileUA()?'Teaching… (raise media volume)':'Teaching…';
+ $('ocPause').textContent='⏸ Pause';
+ ocRenderSlide();
+ ocSpeakCurrent();
+}
+function ocPause(){
+ if(!('speechSynthesis' in window)) return;
+ unlock(true);
+ if(OC.paused){
+  OC.paused=false;
+  try{ speechSynthesis.resume(); }catch(e){}
+  $('ocPause').textContent='⏸ Pause'; $('ocStatus').textContent='Teaching…';
+  // If nothing is speaking after resume, restart current slide speech (helps mobile)
+  setTimeout(()=>{
+   if(OC.playing&&!OC.paused&&!speechSynthesis.speaking&&!speechSynthesis.pending) ocSpeakCurrent();
+  }, 200);
+ } else {
+  OC.paused=true; clearTimeout(OC.timer); clearInterval(OC._chk);
+  try{ if(speechSynthesis.speaking) speechSynthesis.pause(); }catch(e){}
+  $('ocPause').textContent='▶ Resume'; $('ocStatus').textContent='Paused';
+ }
+}
+function ocRestart(){
+ stopSpeech(); clearTimeout(OC.timer); clearInterval(OC._chk);
+ OC.idx=0; OC.playing=false; OC.paused=false;
+ $('ocStart').textContent='▶ Start Class';
+ $('ocPause').textContent='⏸ Pause';
+ $('ocStatus').textContent='Ready – press Start Class';
+ ocRenderSlide();
+}
+function ocExit(){
+ stopSpeech(); clearTimeout(OC.timer); clearInterval(OC._chk);
+ OC.playing=false; OC.paused=false;
+ $('ocOverlay').classList.remove('on');
+ $('ocOverlay').setAttribute('aria-hidden','true');
+}
+function firstContentPage(){
+ const n=(S.pdf&&S.pdf.numPages)||1;
+ for(let p=1;p<=n;p++){
+  if(typeof isWastePage==='function' && isWastePage(p)) continue;
+  if(isReferencesPage(p)) continue;
+  return p;
+ }
+ return 1;
+}
+function openOfflineClass(){
+ if(!S.doc){ toast('Upload a paper first.'); return }
+ stopSpeech();
+ OC.mode='ug';
+ try{ OC.slides=buildClassSlides('ug'); }
+ catch(err){ console.error(err); toast('UG class error: '+(err.message||err),8000); return; }
+ if(!OC.slides.length){ toast('Could not build slides.'); return }
+ OC.idx=0; OC.playing=false; OC.paused=false; OC.zoom=1.25; OC.page=firstContentPage();
+ const tTitle=bestTitleFromDoc();
+ if(tTitle && looksLikePaperTitle(tTitle)){ S.doc.title=tTitle; try{$('title').value=tTitle;}catch(e){} const E=activeEntry(); if(E){E.title=tTitle; if(E.doc) E.doc.title=tTitle;} }
+ $('ocPaperTitle').textContent=(tTitle||S.doc.title||'Offline Class')+' · UG Class';
+ $('ocPaperMeta').textContent=OC.slides.length+' slides · teacher-led · listen then ask';
+ $('ocStart').textContent='▶ Start Class';
+ $('ocStatus').textContent='UG – '+OC.slides.length+' slides · press Start Class';
+ toast('Undergraduate teacher-led class: '+OC.slides.length+' slides',3500);
+ $('ocOverlay').classList.add('on');
+ $('ocOverlay').setAttribute('aria-hidden','false');
+ if(S.kind==='pdf'&&S.pdf) showPage(OC.page).catch(()=>{});
+ ocRenderSlide();
+}
+function openFullLecture(){
+ if(!S.doc){ toast('Upload a paper first.'); return }
+ stopSpeech();
+ OC.mode='pg';
+ try{ OC.slides=buildClassSlides('pg'); }
+ catch(err){
+  console.error('PG class error',err);
+  toast('PG class error: '+(err&&err.message?err.message:err),8000);
+  return;
+ }
+ if(!OC.slides.length){ toast('Could not build PG class.'); return }
+ OC.idx=0; OC.playing=false; OC.paused=false; OC.zoom=1.25; OC.page=firstContentPage();
+ const tTitle=bestTitleFromDoc();
+ if(tTitle && looksLikePaperTitle(tTitle)){ S.doc.title=tTitle; try{$('title').value=tTitle;}catch(e){} const E=activeEntry(); if(E){E.title=tTitle; if(E.doc) E.doc.title=tTitle;} }
+ $('ocPaperTitle').textContent=(tTitle||S.doc.title||'Deep Class')+' · PG / Faculty';
+ if(S.kind==='pdf'&&S.pdf) showPage(OC.page).catch(()=>{});
+ $('ocPaperMeta').textContent=OC.slides.length+' slides · deep teacher-led · listen then ask';
+ $('ocStart').textContent='▶ Start Class';
+ $('ocStatus').textContent='PG/Faculty – '+OC.slides.length+' slides · press Start Class';
+ toast('PG / Faculty teacher-led class: '+OC.slides.length+' deep slides',4000);
+ $('ocOverlay').classList.add('on');
+ $('ocOverlay').setAttribute('aria-hidden','false');
+ ocRenderSlide();
+}
+
+
+function openMediaGallery(kind){
+ if(!S.doc){ toast('Upload a paper first.'); return; }
+ stopSpeech();
+ const deep=false;
+ const slides=[];
+ const capDisc=(typeof discoverCaptions==='function')?discoverCaptions():{figs:[],tabs:[]};
+ let figs=capDisc.figs||[];
+ let tabs=capDisc.tabs||[];
+ function pushFig(f){
+  let band;
+  try{ band=figureBand(Object.assign({},f,{n:f.n})); }catch(e){ band={x:20,y:40,w:400,h:200,page:f.page||1}; }
+  slides.push({
+   title:'Figure '+(f.n||''),
+   meta:'Figure gallery',
+   bullets:['Caption: '+cap(f.text||'',280),'Study the diagram cropped from the PDF.'],
+   speak:'Figure '+(f.n||'')+'.',
+   page:(band&&band.page)||f.page||1, cropRect:band, cropLabel:'Figure '+(f.n||''), isFig:true
+  });
+ }
+ function pushTab(t){
+  let tr;
+  try{ tr = tableBand(t); }catch(e){
+   const P=S.pages[t.page]||{W:600,H:800};
+   const H=P.H||800, W=P.W||600;
+   const cy=t.y!=null?t.y:H*0.35;
+   tr={x:W*0.04, y:cy, w:W*0.92, h:Math.min(H*0.45, H-cy-8), page:t.page||1};
+  }
+  slides.push({
+   title:'Table '+(t.n||'')+' — look, do not listen to every cell',
+   meta:'Table gallery',
+   bullets:[
+    'Caption: '+cap(t.text||'',160),
+    'Numbers stay on the crop — look at the values; I will not read every cell.',
+    'Zoom the PDF on the right if any cell is unclear.'
+   ],
+   speak:'Look at Table '+(t.n||'')+' on the board. I will not read every number — use the crop for properties and values.',
+   page:t.page||1, cropRect:tr, cropLabel:'Table '+(t.n||''), isTab:true
+  });
+ }
+ if(kind==='figs'){
+  if(!figs.length){ toast('No figure captions detected in this PDF.'); return; }
+  figs.forEach(pushFig);
+ } else {
+  if(!tabs.length){ toast('No table captions detected in this PDF.'); return; }
+  tabs.forEach(pushTab);
+ }
+ OC.mode='gallery'; OC.slides=slides; OC.idx=0; OC.playing=false; OC.paused=false; OC.zoom=1.25;
+ OC.page=slides[0]?slides[0].page:1;
+ $('ocPaperTitle').textContent=(kind==='figs'?'Figures':'Tables')+' · '+(bestTitleFromDoc()||'PDF');
+ $('ocPaperMeta').textContent=slides.length+' items';
+ $('ocStart').textContent='▶ Start';
+ $('ocStatus').textContent=slides.length+' '+(kind==='figs'?'figures':'tables');
+ $('ocOverlay').classList.add('on');
+ $('ocOverlay').setAttribute('aria-hidden','false');
+ if(S.kind==='pdf'&&S.pdf) showPage(OC.page).catch(()=>{});
+ ocRenderSlide();
+}
+$('btnOffline').onclick=openOfflineClass;
+
+$('btnFullLecture').onclick=openFullLecture;
+if($('btnFigs'))$('btnFigs').onclick=()=>openMediaGallery('figs');
+if($('btnTabs'))$('btnTabs').onclick=()=>openMediaGallery('tabs');
+$('ocStart').onclick=()=>{ if(OC.playing&&!OC.paused) return; ocStart() };
+$('ocPause').onclick=ocPause;
+$('ocPrev').onclick=()=>{ stopSpeech(); OC.playing=false; clearTimeout(OC.timer); ocPrev() };
+$('ocNext').onclick=()=>{ stopSpeech(); clearTimeout(OC.timer); OC.playing=false; ocNext(false) };
+$('ocRestart').onclick=ocRestart;
+$('ocExit').onclick=ocExit;
+$('ocZIn').onclick=()=>{ OC.zoom=Math.min(5, +(OC.zoom+0.25).toFixed(2)); ocRenderPage(OC.page); };
+$('ocZOut').onclick=()=>{ OC.zoom=Math.max(0.5, +(OC.zoom-0.25).toFixed(2)); ocRenderPage(OC.page); };
+$('ocZFit').onclick=()=>{ OC.zoom=1; ocRenderPage(OC.page); };
+$('ocPgPrev').onclick=()=>{ if(S.pdf&&OC.page>1){ OC.page--; ocRenderPage(OC.page); } };
+$('ocPgNext').onclick=()=>{ if(S.pdf&&OC.page<S.pdf.numPages){ OC.page++; ocRenderPage(OC.page); } };
+
+/* 🔍 Magnifying glass – hover or click on the right-side PDF page */
+OC.magOn=false; OC.magPower=2.8;
+function ocMagHide(){ const L=$('ocLoupe'); if(L){ L.style.display='none'; L.setAttribute('aria-hidden','true'); } }
+function ocMagDraw(clientX, clientY){
+ const wrap=$('ocCanvasWrap'), src=$('ocCv'), L=$('ocLoupe'), lc=$('ocLoupeCv');
+ if(!wrap||!src||!src.width||!L) return;
+ const r=src.getBoundingClientRect();
+ if(clientX<r.left||clientX>r.right||clientY<r.top||clientY>r.bottom){ ocMagHide(); return; }
+ const nx=(clientX-r.left)/r.width, ny=(clientY-r.top)/r.height;
+ const size=160, power=OC.magPower;
+ const sw=size/power, sh=size/power;
+ const sx=Math.max(0, Math.min(src.width-sw, nx*src.width - sw/2));
+ const sy=Math.max(0, Math.min(src.height-sh, ny*src.height - sh/2));
+ const ctx=lc.getContext('2d');
+ ctx.fillStyle='#fff'; ctx.fillRect(0,0,size,size);
+ ctx.imageSmoothingEnabled=true;
+ ctx.drawImage(src, sx, sy, sw, sh, 0, 0, size, size);
+ // crosshair
+ ctx.strokeStyle='rgba(251,191,36,.7)'; ctx.lineWidth=1;
+ ctx.beginPath(); ctx.moveTo(size/2,0); ctx.lineTo(size/2,size); ctx.moveTo(0,size/2); ctx.lineTo(size,size/2); ctx.stroke();
+ L.style.display='block'; L.setAttribute('aria-hidden','false');
+ let lx=clientX+18, ly=clientY-size-12;
+ if(lx+size>window.innerWidth-8) lx=clientX-size-18;
+ if(ly<8) ly=clientY+18;
+ L.style.left=lx+'px'; L.style.top=ly+'px';
+}
+$('ocMag').onclick=()=>{
+ OC.magOn=!OC.magOn;
+ $('ocMag').textContent=OC.magOn?'🔍 Magnifier ON':'🔍 Magnifier';
+ if(!OC.magOn) ocMagHide();
+ toast(OC.magOn?'Magnifier ON – move finger or mouse over the PDF page':'Magnifier OFF');
+};
+(function bindMag(){
+ const wrap=$('ocCanvasWrap');
+ if(!wrap) return;
+ wrap.addEventListener('mousemove',e=>{ if(OC.magOn||e.buttons===1) ocMagDraw(e.clientX,e.clientY); else ocMagHide(); });
+ wrap.addEventListener('mouseleave',ocMagHide);
+ wrap.addEventListener('mousedown',e=>{ if(e.button===0){ OC._magClick=true; ocMagDraw(e.clientX,e.clientY);} });
+ window.addEventListener('mouseup',()=>{ OC._magClick=false; if(!OC.magOn) ocMagHide(); });
+ // Touch: drag finger on PDF page to use magnifier (when Magnifier is ON)
+ wrap.addEventListener('touchstart',e=>{
+  if(!OC.magOn||!e.touches||!e.touches[0]) return;
+  const t=e.touches[0];
+  ocMagDraw(t.clientX,t.clientY);
+ },{passive:true});
+ wrap.addEventListener('touchmove',e=>{
+  if(!OC.magOn||!e.touches||!e.touches[0]) return;
+  const t=e.touches[0];
+  ocMagDraw(t.clientX,t.clientY);
+ },{passive:true});
+ wrap.addEventListener('touchend',()=>{ if(!OC.magOn) ocMagHide(); });
+ wrap.addEventListener('touchcancel',ocMagHide);
+ // click toggles a pinned stronger zoom step as well
+ wrap.addEventListener('dblclick',e=>{
+  const r=$('ocCv').getBoundingClientRect();
+  if(e.clientX>=r.left&&e.clientX<=r.right){ OC.zoom=Math.min(5, +(OC.zoom+0.5).toFixed(2)); ocRenderPage(OC.page); }
+ });
+})();
+// hide loupe when leaving overlay
+const _ocExit=ocExit;
+ocExit=function(){ ocMagHide(); OC.magOn=false; if($('ocMag'))$('ocMag').textContent='🔍 Magnifier'; _ocExit(); };
+document.addEventListener('keydown',e=>{
+ if(!$('ocOverlay').classList.contains('on')) return;
+ if(e.key==='Escape') ocExit();
+ if(e.key==='ArrowRight') $('ocNext').click();
+ if(e.key==='ArrowLeft') $('ocPrev').click();
+ if(e.key===' '){ e.preventDefault(); ocPause() }
+ if(e.key==='+'||e.key==='=') $('ocZIn').click();
+ if(e.key==='-') $('ocZOut').click();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prof. GARRF-Anna v73 — Same-Folder Pose Presenter, Figures &amp; LaTeX Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1120;--panel:#111827;--line:#1f2937;--ink:#f1f5f9;--mut:#94a3b8;
+  --acc:#2563eb;--acc2:#0ea5e9;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.5 'Inter',system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 11px;font-weight:600;font-size:12px;transition:all .15s}
+button:hover:not(:disabled){border-color:var(--acc2);background:#263349}
+button:disabled{opacity:.4;cursor:default}
+button.pri{background:linear-gradient(135deg,#2563eb,#1d4ed8);border-color:#3b82f6;color:#fff}
+button.pri:hover:not(:disabled){background:linear-gradient(135deg,#3b82f6,#2563eb)}
+select,input[type=text],input[type=number],input[type=password],textarea{background:#0f172a;border:1px solid #334155;border-radius:8px;padding:6px 10px}
+
+header{display:flex;gap:8px;align-items:center;padding:8px 14px;background:#090d16;border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:20}
+.logo{height:42px;display:flex;align-items:center}.logo img{height:42px;border-radius:6px}
+.hdr-txt{line-height:1.25}.hdr-org{font-size:11.5px;font-weight:700;color:#cbd5e1}.hdr-course{font-size:14px;font-weight:800;color:#60a5fa;font-family:'Plus Jakarta Sans',sans-serif}.hdr-sub{font-size:11px;color:var(--mut)}
+.hdr-sub a{color:#fbbf24;text-decoration:none}
+.fl{display:inline-block;width:18px;height:12px;vertical-align:-2px;margin:0 2px;border:1px solid #475569;border-radius:2px}
+.sp{flex:1}
+#status{font:11.5px monospace;color:#38bdf8;background:#0f172a;padding:4px 8px;border-radius:6px;border:1px solid #1e293b}
+footer{padding:5px 12px;background:#090d16;border-top:1px solid var(--line);color:var(--mut);font-size:11px;text-align:center}
+
+main{flex:1;min-height:0;display:grid;grid-template-columns:310px minmax(0,1fr)}
+#left{border-right:1px solid var(--line);display:flex;flex-direction:column;background:#0f172a;min-height:0}
+#uploadBar{padding:8px 10px;background:#111827;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.bar{display:flex;gap:6px;align-items:center}
+#scroll{flex:1;overflow:auto;padding:10px;background:#1e293b;text-align:center}
+#cv{max-width:100%;height:auto;background:#fff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+#right{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(circle at 20% 20%,#172033 0%,#0b1120 100%)}
+#slideToolbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#111827;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#stageArea{flex:1;min-height:0;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow-y:auto;overflow-x:hidden}
+
+.stage-row{
+  width:100%;max-width:1260px;
+  display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:stretch;
+}
+@media(max-width:1020px){.stage-row{grid-template-columns:minmax(0,1fr)}}
+
+.deck-slide{
+  width:100%;min-height:480px;border-radius:16px;
+  padding:24px 28px 22px;display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow-wrap:break-word;word-wrap:break-word;
+}
+.deck-slide.theme-modern{background:linear-gradient(145deg,#ffffff 0%,#f8fafc 70%,#eff6ff 100%);color:#0f172a;border:1px solid #cbd5e1}
+.deck-slide.theme-modern::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#1d4ed8,#0ea5e9,#10b981)}
+.deck-slide.theme-navy{background:linear-gradient(145deg,#0f172a 0%,#1e293b 100%);color:#f8fafc;border:1px solid #334155}
+.deck-slide.theme-navy::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#38bdf8,#818cf8,#f59e0b)}
+.deck-slide.theme-ivory{background:linear-gradient(145deg,#fffbeb 0%,#fef3c7 100%);color:#1c1917;border:1px solid #fcd34d}
+.deck-slide.theme-ivory::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#b45309,#d97706,#059669)}
+
+.slide-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid rgba(148,163,184,.28);padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap}
+.slide-kicker{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2563eb}
+.theme-navy .slide-kicker{color:#38bdf8}
+.theme-ivory .slide-kicker{color:#b45309}
+.slide-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:21px;font-weight:800;margin:4px 0 0;line-height:1.3;overflow-wrap:break-word}
+.slide-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#dbeafe;color:#1e40af;flex:none}
+.theme-navy .slide-badge{background:rgba(56,189,248,.16);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+.theme-ivory .slide-badge{background:#fde68a;color:#78350f}
+
+.slide-content{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.slide-content.has-visual{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+@media(max-width:1150px){.slide-content.has-visual{grid-template-columns:minmax(0,1fr)}}
+
+.slide-bullets{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:9px;font-size:15px;line-height:1.58}
+.slide-bullets li{padding:7px 11px;border-radius:8px;background:rgba(148,163,184,.1);overflow-wrap:break-word}
+.slide-bullets li.active{background:rgba(37,99,235,.12);border-left:4px solid #2563eb;font-weight:500}
+.theme-navy .slide-bullets li.active{background:rgba(56,189,248,.15);border-left-color:#38bdf8}
+
+.eq-card{
+  margin-top:12px;padding:12px 16px;border-radius:10px;
+  background:#f1f5f9;border:1px solid #cbd5e1;border-left:4px solid #2563eb;
+  font-size:15px;max-width:100%;overflow-x:auto;
+}
+.theme-navy .eq-card{background:#0b1120;border-color:#334155;border-left-color:#38bdf8;color:#f8fafc}
+.theme-ivory .eq-card{background:#fff;border-color:#fcd34d;border-left-color:#d97706}
+.eq-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748b;margin-bottom:6px}
+.theme-navy .eq-label{color:#94a3b8}
+.katex-display{margin:4px 0!important;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+.visual-card{
+  background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;
+  text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:zoom-in;
+}
+.visual-card img{width:100%;max-height:290px;object-fit:contain;border-radius:6px;display:block;margin:0 auto}
+.visual-cap{font-size:11.5px;color:#334155;margin-top:8px;font-weight:600}
+
+#teacherStageBox{
+  background:linear-gradient(180deg,#131e33 0%,#0d1526 100%);
+  border:1px solid #334155;border-radius:16px;padding:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  box-shadow:0 16px 36px rgba(0,0,0,.45);min-height:480px;
+}
+#teacherStageBox.talking{border-color:#10b981;box-shadow:0 0 24px rgba(16,185,129,.4)}
+#teacherStageBox.talking #teacherPoseImg{animation:annaTalkAnim .6s ease-in-out infinite alternate}
+@keyframes annaTalkAnim{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-5px) scale(1.02)}}
+#teacherPoseImg{width:190px;height:250px;object-fit:contain;border-radius:10px;background:#ffffff;padding:6px;display:block;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.teacher-nameplate{text-align:center;margin-top:8px;padding:4px 10px;border-radius:999px;background:rgba(37,99,235,.2);border:1px solid rgba(96,165,250,.4);color:#93c5fd;font-size:11.5px;font-weight:700}
+#annaCaption{margin-top:8px;padding:8px 10px;border-radius:10px;background:#090d16;border:1px solid #1e293b;font-size:11.5px;color:#e2e8f0;line-height:1.4;max-height:130px;overflow-y:auto;width:100%;text-align:left}
+
+.slide-footer{display:flex;justify-content:space-between;align-items:center;padding-top:12px;margin-top:16px;border-top:1px solid rgba(148,163,184,.25);font-size:12px;color:#64748b;flex-wrap:wrap;gap:8px}
+.theme-navy .slide-footer{color:#94a3b8}
+
+dialog{background:#111827;color:#f1f5f9;border:1px solid #3b82f6;border-radius:12px;max-width:640px;width:94vw;padding:18px}
+dialog::backdrop{background:rgba(2,6,23,.82)}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.st-field label{display:block;font-size:11.5px;color:#93c5fd;font-weight:700;margin-bottom:4px}
+.st-field input,.st-field select,.st-field textarea{width:100%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;border:1px solid #38bdf8;color:#f8fafc;border-radius:8px;padding:8px 16px;display:none;z-index:9999;font-weight:600}
+@media(max-width:900px){
+  main{grid-template-columns:1fr;grid-template-rows:230px 1fr}
+  #left{border-right:0;border-bottom:1px solid var(--line)}
+  #teacherStageBox{min-height:auto;flex-direction:row;gap:12px}
+  #teacherPoseImg{width:95px;height:125px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><img src="../../../assets/logo.jpeg" alt="GARRF" onerror="this.onerror=null;this.src='https://garrf.in/images/logo.jpeg'"></div>
+  <div class="hdr-txt">
+    <div class="hdr-org">Gopalkrishna Advanced Rural Research Foundation, India <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="7" fill="#FF9933"/><rect y="7" width="30" height="6" fill="#fff"/><rect y="13" width="30" height="7" fill="#138808"/><circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".8"/></svg> / Singapore <svg class="fl" viewBox="0 0 30 20"><rect width="30" height="10" fill="#EF3340"/><rect y="10" width="30" height="10" fill="#fff"/><circle cx="7" cy="5" r="3.2" fill="#fff"/><circle cx="8.3" cy="5" r="3" fill="#EF3340"/></svg></div>
+    <div class="hdr-course">Prof. GARRF-Anna v73 · Same-Folder Pose Presenter, Figures &amp; LaTeX Studio</div>
+    <div class="hdr-sub">(Dr. APJ Abdul Kalam Research Zero Funding Initiative) · <a href="https://garrf.in" target="_blank">garrf.in</a></div>
+  </div>
+  <div class="sp"></div>
+  <button id="btnUploadDoc" type="button" class="pri">📄 Upload PDF / Word</button>
+  <button id="btnCreateSlides" type="button" class="pri">📊 Create Slides</button>
+  <button id="teacherAccessBtn" type="button">🎓 Worker URL</button>
+  <span id="status">Ready</span>
+</header>
+
+<main>
+  <section id="left">
+    <div id="uploadBar">
+      <label for="file" style="font-size:11.5px;color:#93c5fd;font-weight:700">Direct File Selector (.pdf, .docx, .doc):</label>
+      <input id="file" type="file" multiple accept=".pdf,.docx,.doc,application/pdf" style="font-size:11.5px;padding:4px">
+      <div class="bar">
+        <button id="pPrev" type="button">◀</button>
+        <span id="pLbl" style="font-size:12px;font-weight:600">Page 0 / 0</span>
+        <button id="pNext" type="button">▶</button>
+        <div class="sp"></div>
+        <span style="font-size:11px;color:#94a3b8">Source Viewer</span>
+      </div>
+    </div>
+    <div id="scroll">
+      <div id="empty" style="margin-top:10vh;color:#94a3b8;padding:12px">
+        <div style="font-size:32px">📑</div>
+        <p>Select a <b>PDF or Word (.docx) file</b> above, then click <b>📊 Create Slides</b>.</p>
+        <p style="font-size:12px">Uses your same-folder pose files (<code>anna.png</code>, <code>anna_point.jpeg</code>, <code>anna_open.jpeg</code>, <code>anna_thumbs.jpeg</code>, <code>anna_attention.jpeg</code>) right on the slide stage.</p>
+      </div>
+      <canvas id="cv" style="display:none"></canvas>
+    </div>
+  </section>
+
+  <section id="right">
+    <div id="slideToolbar">
+      <button id="btnPrevSlide" type="button" disabled>◀ Prev</button>
+      <span id="slideCounter" style="font-size:12.5px;font-weight:700;color:#93c5fd">Slide 0 / 0</span>
+      <button id="btnNextSlide" type="button" class="pri" disabled>Next ▶</button>
+      <button id="btnSpeakSlide" type="button" disabled>🔊 Explain Slide</button>
+      <button id="btnStopSpeak" type="button">⏹ Stop</button>
+      <label style="font-size:12px">Theme:
+        <select id="themeSelect">
+          <option value="theme-modern" selected>Modern Academic White</option>
+          <option value="theme-navy">Executive Deep Navy</option>
+          <option value="theme-ivory">Warm Ivory Lecture</option>
+        </select>
+      </label>
+      <button id="btnEditEq" type="button" disabled>∑ Edit Slide / Equation</button>
+      <button id="btnExportDeck" type="button" disabled>💾 Export HTML Deck</button>
+    </div>
+
+    <div id="stageArea">
+      <div class="stage-row">
+        <div id="slideCard" class="deck-slide theme-modern">
+          <div class="slide-header">
+            <div>
+              <div class="slide-kicker" id="sKicker">PROF. GARRF-ANNA RESEARCH SERIES · STRUCTURAL HEALTH MONITORING</div>
+              <h1 class="slide-title" id="sTitle">Three-Dimensional Electromechanical Impedance Model for Multiple PZT-Structure Interaction</h1>
+            </div>
+            <span class="slide-badge" id="sBadge">ASCE 2008 · Sample Deck</span>
+          </div>
+
+          <div class="slide-content" id="sContent">
+            <div>
+              <ul class="slide-bullets" id="sBullets">
+                <li class="active">Prof. Anna stands on the slide stage using your same-folder faculty photos and switches poses dynamically across slides.</li>
+                <li>Equations are verified for balanced parentheses and complete symbolic structure before KaTeX rendering.</li>
+              </ul>
+              <div class="eq-card" id="sEqBox">
+                <div class="eq-label">Rendered Mathematical Formulation — Eq. (24)</div>
+                <div class="katex-block" data-latex="D_x u = u' = A_k \cos(kx)\,e^{j\omega t}, \quad D_y v = v' = C_k \cos(ky)\,e^{j\omega t}, \quad D_z w = w' = E_k \cos(kz)\,e^{j\omega t} \qquad (24)"></div>
+              </div>
+              <div class="eq-card" style="margin-top:10px">
+                <div class="eq-label">Velocity / Time-Derivative Relation — Eq. (25)</div>
+                <div class="katex-block" data-latex="D_t u = \dot{u} = j\omega A Y R_k \sin(kx)\,e^{j\omega t}, \quad D_t v = \dot{v} = j\omega C Y R_k \sin(ky)\,e^{j\omega t}, \quad D_t w = \dot{w} = j\omega E Y R_k \sin(kz)\,e^{j\omega t} \qquad (25)"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="slide-footer">
+            <span id="sFooterLeft">Gopalkrishna Advanced Rural Research Foundation (GARRF)</span>
+            <span id="sFooterRight">Slide 1 of 1 · PG Research Mode</span>
+          </div>
+        </div>
+
+        <aside id="teacherStageBox">
+          <div>
+            <img id="teacherPoseImg" src="../../../assets/anna.png" alt="Prof. Anna">
+            <div class="teacher-nameplate">👨‍🏫 Prof. GARRF-Anna</div>
+          </div>
+          <div id="annaCaption">Ready on stage. Select a PDF &amp; click Create Slides.</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><b>Proprietary Product — Copyright © Dr. Annamdas Venu Gopal Madhav</b> · GARRF 2026 Same-Folder Pose Presenter, Figures &amp; LaTeX Studio</footer>
+<div id="toast"></div>
+
+<dialog id="createSlidesDlg">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <h3 style="margin:0;color:#60a5fa">📊 Create Clean Presentation Slides (75–80% PDF + 20–25% Online)</h3>
+    <p style="margin:0;font-size:12.5px;color:#cbd5e1">
+      Synthesizes human-readable titles, clean prose bullets, page figures/diagrams, and balanced KaTeX equations from your uploaded document, plus optional 20–25% online enrichment via your Cloudflare Worker.
+    </p>
+    <div class="st-grid">
+      <div class="st-field">
+        <label for="slideCountInput">Number of Slides</label>
+        <input id="slideCountInput" type="number" min="3" max="40" value="10" required />
+      </div>
+      <div class="st-field">
+        <label for="slideLevelSelect">Academic Depth</label>
+        <select id="slideLevelSelect">
+          <option value="UG">Undergraduate (Conceptual + Intuition)</option>
+          <option value="PG" selected>Postgraduate / Research (Full Equations + Figures)</option>
+        </select>
+      </div>
+    </div>
+    <div class="st-field">
+      <label for="slideTopicInput">Deck Title / Focus Topic (optional)</label>
+      <input id="slideTopicInput" type="text" placeholder="Auto-detected from PDF if left blank" />
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#93c5fd">
+      <input id="slideWebEnrichChk" type="checkbox" checked />
+      Include 20–25% online benchmarks &amp; applications via GARRF Cloudflare Worker
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+      <button id="cancelCreateSlidesBtn" type="button">Cancel</button>
+      <button id="confirmCreateSlidesBtn" class="pri" type="button">🚀 Build Presentation Deck</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="editSlideDlg">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h3 style="margin:0 0 4px;color:#60a5fa">∑ Edit Slide Text &amp; LaTeX Equations</h3>
+    <div class="st-field"><label>Slide Title</label><input id="edTitle" type="text"></div>
+    <div class="st-field"><label>Bullet Points (one per line)</label><textarea id="edBullets" rows="5"></textarea></div>
+    <div class="st-field"><label>Display LaTeX Equation (optional)</label><textarea id="edLatex" rows="3" placeholder="e.g. D_x u = u' = A_k \cos(kx)\,e^{j\omega t} \qquad (24)"></textarea></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button id="cancelEditBtn" type="button">Cancel</button>
+      <button id="saveSlideEditBtn" class="pri" type="button">Apply &amp; Render</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="zoomFigDlg" style="max-width:860px;text-align:center">
+  <img id="zoomFigImg" src="" style="max-width:100%;max-height:78vh;border-radius:8px;background:#fff">
+  <div id="zoomFigCap" style="margin:8px 0;font-size:13px;color:#cbd5e1"></div>
+  <button id="closeZoomBtn" type="button" class="pri">Close Preview</button>
+</dialog>
+
+<dialog id="teacherAccessDlg">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h3 style="margin:0 0 4px;color:#60a5fa">🎓 Cloudflare Worker URL</h3>
+    <p style="font-size:12px;color:#94a3b8;margin:0">Used to synthesize non-verbatim slides, format equations into LaTeX, and add 20–25% live research context.</p>
+    <input id="teacherWorkerUrl" type="text" style="width:100%" placeholder="https://garrfclass.annamdas-ntu.workers.dev/">
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+      <button id="closeWorkerBtn" type="button">Close</button>
+      <button id="saveTeacherUrlBtn" class="pri" type="button">Save URL</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s || '').replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  };
+  var DEFAULT_WORKER = 'https://garrfclass.annamdas-ntu.workers.dev/';
+  var SAME_FOLDER_POSES = ['../../../assets/anna.png', '../../../assets/anna_point.jpeg', '../../../assets/anna_open.jpeg', '../../../assets/anna_attention.jpeg', '../../../assets/anna_thumbs.jpeg'];
+  var FALLBACK_DATA_URL = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 240"><rect width="200" height="240" rx="12" fill="#f8fafc"/><circle cx="100" cy="70" r="32" fill="#f1c29b"/><path d="M52 225 C56 150 144 150 148 225 Z" fill="#1d4ed8"/><text x="100" y="130" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#0f172a">Prof. Anna</text></svg>');
+
+  function openDlg(dlg) {
+    if (!dlg) return;
+    try {
+      if (typeof dlg.showModal === 'function') { dlg.showModal(); return; }
+    } catch (e) {}
+    dlg.setAttribute('open', '');
+  }
+
+  function closeDlg(dlg) {
+    if (!dlg) return;
+    try {
+      if (typeof dlg.close === 'function' && dlg.open) { dlg.close(); }
+    } catch (e) {}
+    dlg.removeAttribute('open');
+  }
+
+  function setTeacherPoseForSlide(slideIdx, isLastSlide) {
+    var img = $('teacherPoseImg');
+    if (!img) return;
+    var candidate = isLastSlide ? '../../../assets/anna_thumbs.jpeg' : SAME_FOLDER_POSES[slideIdx % SAME_FOLDER_POSES.length];
+    var queue = [candidate].concat(SAME_FOLDER_POSES.filter(function (x) { return x !== candidate; }), ['anna.jpeg']);
+    var qPos = 0;
+    img.onerror = function () {
+      qPos += 1;
+      if (qPos < queue.length) {
+        img.src = queue[qPos];
+      } else {
+        img.onerror = null;
+        img.src = FALLBACK_DATA_URL;
+      }
+    };
+    img.src = candidate;
+  }
+
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  var STATE = { pdf: null, page: 1, docs: [], deck: null, idx: 0 };
+
+  function toast(m) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = m;
+    t.style.display = 'block';
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.style.display = 'none'; }, 3200);
+  }
+
+  function setStatus(m) {
+    if ($('status')) $('status').textContent = m;
+  }
+
+  function smartTruncate(str, maxLen) {
+    var s = String(str || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= maxLen) return s;
+    var sub = s.slice(0, maxLen);
+    var lastSpace = sub.lastIndexOf(' ');
+    return (lastSpace > maxLen * 0.5 ? sub.slice(0, lastSpace) : sub).replace(/[,;:\-]+$/, '') + '...';
+  }
+
+  function cleanPdfText(raw) {
+    if (!raw) return '';
+    return String(raw)
+      .replace(/([a-zA-Z]{2,})-\s+([a-zA-Z]{2,})/g, '$1$2')
+      .replace(/[\uf028\ue028]/g, '(')
+      .replace(/[\uf029\ue029]/g, ')')
+      .replace(/[\uf05b]/g, '[')
+      .replace(/[\uf05d]/g, ']')
+      .replace(/[\uf077\ue077]/g, '\u03c9')
+      .replace(/[\uf071]/g, '\u03b8')
+      .replace(/[\uf061]/g, '\u03b1')
+      .replace(/[\uf062]/g, '\u03b2')
+      .replace(/[\uf067]/g, '\u03b3')
+      .replace(/[\uf064\uf044]/g, '\u0394')
+      .replace(/[\uf073]/g, '\u03c3')
+      .replace(/[\uf065]/g, '\u03b5')
+      .replace(/[\uf06d]/g, '\u03bc')
+      .replace(/[\uf072]/g, '\u03c1')
+      .replace(/[\uf06c]/g, '\u03bb')
+      .replace(/[\uf070]/g, '\u03c0')
+      .replace(/[\uf0b6]/g, '\u2202')
+      .replace(/[\uf0d1]/g, '\u2207')
+      .replace(/[\uf0e5]/g, '\u2211')
+      .replace(/[\uf0f2]/g, '\u222b')
+      .replace(/[\uf0b1]/g, '\u00b1')
+      .replace(/[\uf0b4]/g, '\u00d7')
+      .replace(/[\uf0b7]/g, '\u00b7')
+      .replace(/[\uf0a2]/g, "'")
+      .replace(/[\uf02b]/g, '+')
+      .replace(/[\uf02d]/g, '-')
+      .replace(/[\uf03d]/g, '=')
+      .replace(/[\ue000-\uf8ff]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function isReadableProse(s) {
+    var txt = String(s || '').trim();
+    if (txt.length < 30 || txt.length > 260) return false;
+    if (/https?:\/\/|www\.|sagepub\.com|doi\s*:|10\.\d{4,9}\//i.test(txt)) return false;
+    if (/^(?:V\s*G\s*M\s*Annamdas|Annamdas\s+and\s+Soh|Smart\s+Mater\.\s+Struct\.|Journal\s+of|The\s+online\s+version\s+of\s+this\s+article|doi:|PII:|©)/i.test(txt)) return false;
+    var tokens = txt.split(/\s+/);
+    if (tokens.length < 5) return false;
+    var realWords = tokens.filter(function (t) { return /^[A-Za-z]{3,}[.,;:?!]?$/.test(t); });
+    var singleOrNum = tokens.filter(function (t) { return /^[A-Za-z0-9\(\)\-\+]{1,2}$/.test(t); });
+    if (realWords.length < 4) return false;
+    if (realWords.length / tokens.length < 0.6) return false;
+    if (singleOrNum.length > realWords.length * 0.55) return false;
+    return true;
+  }
+
+  function deriveCleanSlideTitle(pageText, sents, deckTopic, slideNum, pageNum) {
+    var cleanTopic = smartTruncate(deckTopic, 48);
+    var stdHeadings = pageText.match(/\b(Abstract|Introduction|Theoretical Formulation|Electromechanical Impedance Model|Experimental Investigation|Experimental Setup|Results and Discussion|Parametric Study|Numerical Validation|Conclusions|Summary)\b/i);
+    if (stdHeadings) {
+      return stdHeadings[1].replace(/\b\w/g, function (c) { return c.toUpperCase(); }) + ' — ' + cleanTopic;
+    }
+    var themes = [
+      'Core Principle & Physical Mechanism',
+      'Modeling Assumptions & Formulation',
+      'System Architecture & Signal Flow',
+      'Experimental Setup & Sensing Strategy',
+      'Key Observations & Performance Trends',
+      'Comparative Analysis & Limitations',
+      'Practical Engineering Significance'
+    ];
+    return themes[(slideNum - 1) % themes.length] + ' — ' + cleanTopic;
+  }
+
+  // Verify balanced parentheses/brackets/braces and reject truncated fragments like "R = Y (1"
+  function isBalancedAndCompleteFormula(expr) {
+    var s = String(expr || '').trim();
+    if (s.length < 7 || s.length > 95) return false;
+    if (/[\ue000-\uf8ff\ufffd]/.test(s)) return false;
+    // Reject dangling operators or open brackets at the end
+    if (/[=+\-*/^(\[{,]$/.test(s)) return false;
+    // Reject prose sentences accidentally captured inside equations
+    var words = s.split(/[^A-Za-z]+/).filter(Boolean);
+    if (words.some(function (w) { return w.length >= 8; })) return false;
+    var proseStopwords = words.filter(function (w) { return /^(the|and|for|with|from|where|which|that|this|into|using)$/i.test(w); });
+    if (proseStopwords.length > 0) return false;
+
+    var pDepth = 0, bDepth = 0, cDepth = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s[i];
+      if (ch === '(') pDepth++;
+      else if (ch === ')') { pDepth--; if (pDepth < 0) return false; }
+      else if (ch === '[') bDepth++;
+      else if (ch === ']') { bDepth--; if (bDepth < 0) return false; }
+      else if (ch === '{') cDepth++;
+      else if (ch === '}') { cDepth--; if (cDepth < 0) return false; }
+    }
+    return pDepth === 0 && bDepth === 0 && cDepth === 0;
+  }
+
+  function extractCleanLatex(text) {
+    // Protect decimal numbers (e.g., 1.5 -> 1_DEC_5) so periods inside decimals never cut an equation in half
+    var cleaned = cleanPdfText(text).replace(/(\d)\.(\d)/g, '$1_DEC_$2');
+    var segments = cleaned.split(/[.;]\s+/);
+    for (var i = 0; i < segments.length; i++) {
+      var seg = segments[i].replace(/_DEC_/g, '.').trim();
+      var eqMatch = seg.match(/\b([A-Za-z][A-Za-z0-9_']{0,5}\s*=\s*(?:[A-Za-z0-9_+\-*/^()\[\].,\s]|sin|cos|tan|exp|log|ln|\u03c9|\u03b8|\u03b1|\u03b2|\u03b3|\u0394|\u03c3|\u03b5|\u03bc|\u03c1|\u03bb|\u03c0|\u2202|\u2207|\u00b1|\u00d7|\u00b7)+)/);
+      if (!eqMatch) continue;
+      var candidate = eqMatch[1].replace(/\s*\(\d+\)\s*$/, '').trim();
+      if (!isBalancedAndCompleteFormula(candidate)) continue;
+      return candidate
+        .replace(/\u03c9/g, '\\omega ')
+        .replace(/\u03b8/g, '\\theta ')
+        .replace(/\u03b1/g, '\\alpha ')
+        .replace(/\u03b2/g, '\\beta ')
+        .replace(/\u03b3/g, '\\gamma ')
+        .replace(/\u0394/g, '\\Delta ')
+        .replace(/\u03c3/g, '\\sigma ')
+        .replace(/\u03b5/g, '\\varepsilon ')
+        .replace(/\u03bc/g, '\\mu ')
+        .replace(/\u03c1/g, '\\rho ')
+        .replace(/\u03bb/g, '\\lambda ')
+        .replace(/\u03c0/g, '\\pi ')
+        .replace(/\u2202/g, '\\partial ')
+        .replace(/\u2207/g, '\\nabla ')
+        .replace(/\u00b1/g, '\\pm ')
+        .replace(/\u00d7/g, '\\times ')
+        .replace(/\u00b7/g, '\\cdot ')
+        .replace(/\b(sin|cos|tan|exp|log|ln)\b/g, '\\$1 ');
+    }
+    return '';
+  }
+
+  function renderKatexInElement(el) {
+    if (!el) return;
+    var blocks = el.querySelectorAll('.katex-block');
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var tex = (b.getAttribute('data-latex') || b.textContent || '').replace(/[\ue000-\uf8ff]/g, '');
+      if (!tex.trim()) continue;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(tex, b, { displayMode: true, throwOnError: false });
+        } catch (e) { b.textContent = tex; }
+      } else {
+        b.textContent = tex;
+      }
+    }
+  }
+
+  async function renderPdfPreview(num) {
+    if (!STATE.pdf) return;
+    STATE.page = Math.max(1, Math.min(num, STATE.pdf.numPages));
+    $('pLbl').textContent = 'Page ' + STATE.page + ' / ' + STATE.pdf.numPages;
+    var page = await STATE.pdf.getPage(STATE.page);
+    var vp = page.getViewport({ scale: 1.1 });
+    var cv = $('cv');
+    cv.width = vp.width;
+    cv.height = vp.height;
+    cv.style.display = 'inline-block';
+    $('empty').style.display = 'none';
+    await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  }
+
+  function getWorkerUrl() {
+    try { return localStorage.getItem('garrf_teacher_worker_url_v1') || DEFAULT_WORKER; } catch (e) { return DEFAULT_WORKER; }
+  }
+
+  async function generateSlidesFromWorker(docText, topic, totalCount, level, useWeb) {
+    var url = getWorkerUrl();
+    var onlineCount = useWeb ? Math.max(1, Math.round(totalCount * 0.22)) : 0;
+    var docCount = Math.max(1, totalCount - onlineCount);
+    var prompt = 'Create a ' + totalCount + '-slide logical academic presentation for "' + topic + '" (' + level + ' level). ' +
+      'First ' + docCount + ' slides MUST synthesize the uploaded document into short, logical, easy-to-read points (NEVER copy URLs, DOIs, or raw boilerplate). ' +
+      'For "latex", include ONLY complete, balanced, syntactically valid KaTeX equations (never truncated fragments; leave "" if no complete equation applies). ' +
+      'Last ' + onlineCount + ' slides MUST provide concise, practical real-world applications and benchmarks. ' +
+      'Return ONLY a JSON array of objects: [{"title":"Short Logical Title","page":1,"origin":"PDF Document (78%)","bullets":["Concise logical point 1.","Concise logical point 2."],"latex":"","narration":"Natural spoken explanation"}]. ' +
+      'Document excerpt: ' + docText.slice(0, 9000);
+    try {
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 6000);
+      var res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: topic, prompt: prompt, mode: 'slides_enrichment', count: totalCount }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var data = await res.json();
+      var raw = Array.isArray(data.slides) ? JSON.stringify(data.slides) : (data.answer || data.text || data.result || JSON.stringify(data));
+      var m = String(raw).match(/\[[\s\S]*\]/);
+      if (m) {
+        var parsed = JSON.parse(m[0]);
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function buildLocalFallbackSlides(pages, topic, totalCount, level, useWeb) {
+    var onlineCount = useWeb ? Math.max(1, Math.round(totalCount * 0.22)) : 0;
+    var docCount = Math.max(1, totalCount - onlineCount);
+    var slides = [];
+    var safePages = pages.length ? pages : [{ page: 1, text: topic, img: '', figCaption: '' }];
+
+    for (var i = 0; i < docCount; i++) {
+      var pg = safePages[Math.floor((i / docCount) * safePages.length)];
+      var readableSents = (pg.text || '')
+        .split(/(?<=[.!?])\s+/)
+        .map(function (s) { return s.trim(); })
+        .filter(isReadableProse);
+
+      var title = deriveCleanSlideTitle(pg.text || '', readableSents, topic, i + 1, pg.page);
+      var chosen = readableSents.slice(0, 2);
+      var bullets = chosen.length
+        ? chosen.map(function (b) { return smartTruncate(b, 155); })
+        : [
+            'Examines how ' + smartTruncate(topic, 45) + ' behaves under structural and sensing conditions (Page ' + pg.page + ').',
+            'Summarizes key analytical and experimental takeaways for clear classroom discussion.'
+          ];
+      var latex = extractCleanLatex(pg.text || '');
+      slides.push({
+        title: title,
+        page: pg.page,
+        origin: 'Document \u00b7 Page ' + pg.page + ' (78%)',
+        bullets: bullets,
+        latex: latex,
+        imageUrl: pg.img || '',
+        figCaption: pg.figCaption || ('Page ' + pg.page + ' Figure'),
+        narration: title + '. ' + bullets.join('. ')
+      });
+    }
+
+    for (var j = 0; j < onlineCount; j++) {
+      var webTitle = (j === 0 ? 'Practical Engineering Applications' : 'Research Benchmarks & Next Steps') + ' — ' + smartTruncate(topic, 42);
+      var webBullets = j === 0
+        ? [
+            'Applied in real-time structural health monitoring of bridges, aerospace panels, and civil infrastructure.',
+            'Helps engineers detect early stiffness changes and boundary shifts before failure escalates.'
+          ]
+        : [
+            'Current research focuses on multi-sensor integration, noise robustness, and automated diagnostic analytics.',
+            'Combines analytical models with field measurements for reliable decision-making.'
+          ];
+      slides.push({
+        title: webTitle,
+        page: 1,
+        origin: 'Online Context (22%)',
+        bullets: webBullets,
+        latex: '',
+        imageUrl: '',
+        figCaption: '',
+        narration: webTitle + '. ' + webBullets.join('. ')
+      });
+    }
+    return slides;
+  }
+
+  window.zoomFigure = function (src, cap) {
+    if (!src) return;
+    $('zoomFigImg').src = src;
+    $('zoomFigCap').textContent = cap || 'Source Page Figure';
+    openDlg($('zoomFigDlg'));
+  };
+
+  function renderSlide(idx) {
+    var deck = STATE.deck;
+    if (!deck || !deck.slides.length) return;
+    STATE.idx = Math.max(0, Math.min(idx, deck.slides.length - 1));
+    var s = deck.slides[STATE.idx];
+
+    $('slideCounter').textContent = 'Slide ' + (STATE.idx + 1) + ' / ' + deck.slides.length;
+    $('btnPrevSlide').disabled = STATE.idx === 0;
+    $('btnNextSlide').disabled = STATE.idx === deck.slides.length - 1;
+    ['btnSpeakSlide', 'btnEditEq', 'btnExportDeck'].forEach(function (id) { if ($(id)) $(id).disabled = false; });
+
+    setTeacherPoseForSlide(STATE.idx, STATE.idx === deck.slides.length - 1);
+
+    $('sKicker').textContent = deck.title + ' \u00b7 ' + deck.level;
+    $('sTitle').textContent = s.title;
+    $('sBadge').textContent = s.origin || 'PDF + AI Deck';
+
+    if (s.page && STATE.pdf) renderPdfPreview(s.page);
+
+    var hasImg = !!s.imageUrl;
+    var contentEl = $('sContent');
+    contentEl.className = 'slide-content' + (hasImg ? ' has-visual' : '');
+
+    var bulletsHtml = '<ul class="slide-bullets">' +
+      (s.bullets || []).map(function (b, bi) { return '<li class="' + (bi === 0 ? 'active' : '') + '">' + esc(b) + '</li>'; }).join('') +
+      '</ul>';
+    var eqHtml = s.latex
+      ? '<div class="eq-card"><div class="eq-label">Mathematical Formulation (LaTeX)</div><div class="katex-block" data-latex="' + esc(s.latex) + '"></div></div>'
+      : '';
+    var imgHtml = hasImg
+      ? '<div class="visual-card" onclick="zoomFigure(\'' + s.imageUrl + '\',\'' + esc(s.figCaption || 'Page Figure') + '\')" title="Click to enlarge figure"><img src="' + s.imageUrl + '" alt="Source figure"><div class="visual-cap">\ud83d\uddbc\ufe0f ' + esc(s.figCaption || 'Source Page Figure') + ' (Click to zoom)</div></div>'
+      : '';
+
+    contentEl.innerHTML = '<div>' + bulletsHtml + eqHtml + '</div>' + imgHtml;
+    $('sFooterRight').textContent = 'Slide ' + (STATE.idx + 1) + ' of ' + deck.slides.length + ' \u00b7 ' + deck.level;
+
+    renderKatexInElement($('slideCard'));
+    $('annaCaption').textContent = s.narration || s.title;
+  }
+
+  function pickNaturalIndianVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    var indianVoices = voices.filter(function (v) {
+      return /en[-_]?IN|hi[-_]?IN|te[-_]?IN|ta[-_]?IN|kn[-_]?IN|India|Ravi|Prabhat|Rishi|Heera|Neerja|Raveena/i.test((v.lang || '') + ' ' + (v.name || ''));
+    });
+    if (indianVoices.length) {
+      var indMale = indianVoices.find(function (v) { return /Ravi|Prabhat|Rishi|Male|Google/i.test(v.name || ''); });
+      return indMale || indianVoices[0];
+    }
+    return voices.find(function (v) { return /en/i.test(v.lang || ''); }) || voices[0];
+  }
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
+  }
+
+  function speakCurrentSlide() {
+    var deck = STATE.deck;
+    if (!deck) return;
+    var s = deck.slides[STATE.idx];
+    var text = s.narration || (s.title + '. ' + (s.bullets || []).join('. '));
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    if ($('teacherStageBox')) $('teacherStageBox').classList.add('talking');
+    var u = new SpeechSynthesisUtterance(text);
+    var voice = pickNaturalIndianVoice();
+    if (voice) {
+      u.voice = voice;
+      u.lang = voice.lang || 'en-IN';
+    } else {
+      u.lang = 'en-IN';
+    }
+    u.rate = 0.94;
+    u.pitch = 1.0;
+    u.onend = function () { if ($('teacherStageBox')) $('teacherStageBox').classList.remove('talking'); };
+    u.onerror = function () { if ($('teacherStageBox')) $('teacherStageBox').classList.remove('talking'); };
+    window.speechSynthesis.speak(u);
+  }
+
+  $('btnUploadDoc').addEventListener('click', function () {
+    if ($('file')) $('file').click();
+  });
+  $('btnCreateSlides').addEventListener('click', function () {
+    openDlg($('createSlidesDlg'));
+  });
+  $('cancelCreateSlidesBtn').addEventListener('click', function () {
+    closeDlg($('createSlidesDlg'));
+  });
+
+  $('pPrev').addEventListener('click', function () { if (STATE.pdf && STATE.page > 1) renderPdfPreview(STATE.page - 1); });
+  $('pNext').addEventListener('click', function () { if (STATE.pdf && STATE.page < STATE.pdf.numPages) renderPdfPreview(STATE.page + 1); });
+
+  $('file').addEventListener('change', async function (e) {
+    var files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    setStatus('Extracting text & figures from all pages...');
+    STATE.docs = [];
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var ext = f.name.split('.').pop().toLowerCase();
+      if (ext === 'pdf' && window.pdfjsLib) {
+        var buf = await f.arrayBuffer();
+        var pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        STATE.pdf = pdf;
+        var pages = [];
+        for (var p = 1; p <= pdf.numPages; p++) {
+          setStatus('Extracting page ' + p + ' / ' + pdf.numPages + '...');
+          var pg = await pdf.getPage(p);
+          var tc = await pg.getTextContent();
+          var rawTxt = tc.items.map(function (it) { return it.str; }).join(' ');
+          var cleanTxt = cleanPdfText(rawTxt);
+          var img = '';
+          if (p <= 50) {
+            var vp = pg.getViewport({ scale: 1.05 });
+            var c = document.createElement('canvas');
+            c.width = vp.width;
+            c.height = vp.height;
+            await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            img = c.toDataURL('image/jpeg', 0.82);
+          }
+          var figMatch = cleanTxt.match(/(Fig(?:ure)?\.?\s*\d+[^.]{0,90})/i);
+          var figCaption = figMatch && isReadableProse(figMatch[1] + ' diagram')
+            ? figMatch[1].trim()
+            : 'Source Document \u2014 Page ' + p + ' Diagram & Layout';
+          pages.push({ page: p, text: cleanTxt, img: img, figCaption: figCaption });
+        }
+        var niceTitle = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/^\d+\s*/, '').trim();
+        STATE.docs.push({ title: niceTitle || 'Research Document', pages: pages });
+        await renderPdfPreview(1);
+      } else if ((ext === 'docx' || ext === 'doc') && window.mammoth) {
+        var buf2 = await f.arrayBuffer();
+        var res = await mammoth.extractRawText({ arrayBuffer: buf2 });
+        var cleanTxt2 = cleanPdfText(res.value || '');
+        var chunks = cleanTxt2.match(/.{1,1200}(\s|$)/g) || [cleanTxt2];
+        var niceTitle2 = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').trim();
+        STATE.docs.push({
+          title: niceTitle2 || 'Word Document',
+          pages: chunks.map(function (c, idx) { return { page: idx + 1, text: c.trim(), img: '', figCaption: '' }; })
+        });
+      }
+    }
+    setStatus('Loaded ' + STATE.docs.length + ' file(s)');
+    toast('Document & page figures ready! Click "Create Slides" to build your presentation.');
+  });
+
+  $('btnPrevSlide').addEventListener('click', function () { renderSlide(STATE.idx - 1); });
+  $('btnNextSlide').addEventListener('click', function () { renderSlide(STATE.idx + 1); });
+  $('btnSpeakSlide').addEventListener('click', speakCurrentSlide);
+  $('btnStopSpeak').addEventListener('click', function () {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if ($('teacherStageBox')) $('teacherStageBox').classList.remove('talking');
+  });
+  $('themeSelect').addEventListener('change', function (e) { $('slideCard').className = 'deck-slide ' + e.target.value; });
+
+  $('teacherAccessBtn').addEventListener('click', function () {
+    $('teacherWorkerUrl').value = getWorkerUrl();
+    openDlg($('teacherAccessDlg'));
+  });
+  $('closeWorkerBtn').addEventListener('click', function () { closeDlg($('teacherAccessDlg')); });
+  $('saveTeacherUrlBtn').addEventListener('click', function () {
+    var v = $('teacherWorkerUrl').value.trim();
+    if (v) { try { localStorage.setItem('garrf_teacher_worker_url_v1', v); } catch (e) {} }
+    closeDlg($('teacherAccessDlg'));
+    toast('Worker URL saved.');
+  });
+
+  $('btnEditEq').addEventListener('click', function () {
+    if (!STATE.deck) return;
+    var s = STATE.deck.slides[STATE.idx];
+    $('edTitle').value = s.title || '';
+    $('edBullets').value = (s.bullets || []).join('\n');
+    $('edLatex').value = s.latex || '';
+    openDlg($('editSlideDlg'));
+  });
+  $('cancelEditBtn').addEventListener('click', function () { closeDlg($('editSlideDlg')); });
+  $('closeZoomBtn').addEventListener('click', function () { closeDlg($('zoomFigDlg')); });
+  $('saveSlideEditBtn').addEventListener('click', function () {
+    if (!STATE.deck) return;
+    var s = STATE.deck.slides[STATE.idx];
+    s.title = $('edTitle').value.trim() || s.title;
+    s.bullets = $('edBullets').value.split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    s.latex = $('edLatex').value.trim();
+    closeDlg($('editSlideDlg'));
+    renderSlide(STATE.idx);
+    toast('Slide & LaTeX equation updated.');
+  });
+
+  $('confirmCreateSlidesBtn').addEventListener('click', async function () {
+    var count = Math.max(3, Math.min(150, parseInt(($('slideCountInput') && $('slideCountInput').value) || '10', 10)));
+    var level = ($('slideLevelSelect') && $('slideLevelSelect').value) || 'PG';
+    var useWeb = !!($('slideWebEnrichChk') && $('slideWebEnrichChk').checked);
+    var allPages = STATE.docs.reduce(function (acc, d) { return acc.concat(d.pages || []); }, []);
+    var topic = (($('slideTopicInput') && $('slideTopicInput').value) || '').trim() ||
+      (STATE.docs[0] && STATE.docs[0].title) ||
+      'GARRF Research Presentation';
+
+    var btn = $('confirmCreateSlidesBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Generating Slides...'; }
+    setStatus('Generating slides...');
+
+    var fullText = allPages.map(function (p) { return '[Page ' + p.page + '] ' + p.text; }).join('\n');
+    var slides = null;
+    if (useWeb && fullText.trim().length > 40) {
+      slides = await generateSlidesFromWorker(fullText, topic, count, level, useWeb);
+    }
+    if (!slides || !slides.length) {
+      slides = buildLocalFallbackSlides(allPages, topic, count, level, useWeb);
+    } else {
+      var docSlideCount = useWeb ? Math.max(1, count - Math.max(1, Math.round(count * 0.22))) : count;
+      slides.forEach(function (sl, idx) {
+        if (allPages.length && idx < docSlideCount) {
+          var pgNum = parseInt(sl.page, 10);
+          var pg = allPages.find(function (p) { return p.page === pgNum; }) || allPages[Math.floor((idx / docSlideCount) * allPages.length)];
+          if (pg) {
+            sl.page = pg.page;
+            if (pg.img) sl.imageUrl = pg.img;
+            sl.figCaption = pg.figCaption || ('Source Page ' + pg.page + ' Figure');
+          }
+        }
+        if (sl.latex) {
+          sl.latex = cleanPdfText(sl.latex);
+          if (!isBalancedAndCompleteFormula(sl.latex)) sl.latex = '';
+        }
+      });
+    }
+
+    STATE.deck = { title: topic, level: level, slides: slides };
+    if (btn) { btn.disabled = false; btn.textContent = '\ud83d\ude80 Build Presentation Deck'; }
+    closeDlg($('createSlidesDlg'));
+    setStatus('Ready \u00b7 ' + slides.length + ' slides');
+    renderSlide(0);
+    speakCurrentSlide();
+  });
+
+  $('btnExportDeck').addEventListener('click', function () {
+    var blob = new Blob([document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'GARRF_Presentation_Studio_v73.html';
+    a.click();
+  });
+
+  renderKatexInElement($('slideCard'));
+})();
+</script>
+</body>
+</html>
